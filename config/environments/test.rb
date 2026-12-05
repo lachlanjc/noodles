@@ -41,4 +41,10 @@ Rails.application.configure do
   config.action_view.raise_on_missing_translations = true
 
   Rails.application.routes.default_url_options[:host] = 'getnoodl.es'
+
+  config.paperclip_defaults = {
+    storage: :filesystem,
+    path: Rails.root.join('tmp/paperclip_test/:class/:attachment/:id_partition/:style/:filename').to_s,
+    url: '/paperclip_test/:class/:attachment/:id_partition/:style/:filename'
+  }
 end

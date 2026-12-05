@@ -14,3 +14,5 @@ node_modules/
 passenger.3000.pid
 /public/packs
 /public/packs-test
+/tmp/paperclip_test
+/tmp/screenshots

@@ -52,3 +52,9 @@ group :development do
   gem 'foreman'
   gem 'web-console'
 end
+
+group :test do
+  gem 'capybara', '~> 3.35'
+  gem 'selenium-webdriver', '~> 3.142'
+  gem 'webmock', '~> 3.18'
+end
