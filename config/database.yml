@@ -2,6 +2,18 @@ default: &default
   adapter: postgresql
   encoding: unicode
   pool: 5
+<% if ENV['PGHOST'].present? %>
+  host: <%= ENV['PGHOST'] %>
+<% end %>
+<% if ENV['PGPORT'].present? %>
+  port: <%= ENV['PGPORT'] %>
+<% end %>
+<% if ENV['PGUSER'].present? %>
+  username: <%= ENV['PGUSER'] %>
+<% end %>
+<% if ENV['PGPASSWORD'].present? %>
+  password: <%= ENV['PGPASSWORD'] %>
+<% end %>
 
 development:
   <<: *default
@@ -16,3 +28,6 @@ production:
   database: noodles_production
   username: noodles
   password: <%= ENV['NOODLES_DATABASE_PASSWORD'] %>
+<% if ENV['DATABASE_URL'].present? %>
+  url: <%= ENV['DATABASE_URL'] %>
+<% end %>

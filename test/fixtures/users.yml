@@ -3,3 +3,10 @@ one:
   first_name: 'Lachlan'
   email: 'noodles@lachlanjc.com'
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+
+two:
+  id: 2
+  first_name: 'Julia'
+  email: 'other@example.com'
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
+

@@ -1,0 +1,17 @@
+{
+  "name": "Sheet-Pan Grilled Cheese",
+  "description": "Make a whole batch of crisp, gooey grilled cheese sandwiches at once on a single sheet pan in the oven.",
+  "ingredients": [
+    "12 slices sturdy white sandwich bread",
+    "6 tablespoons unsalted butter, softened",
+    "8 ounces sharp cheddar cheese, coarsely grated",
+    "4 ounces Gruyère cheese, coarsely grated",
+    "1 tablespoon Dijon mustard"
+  ],
+  "instructions": [
+    "Preheat the oven to 425°F and place a large rimmed baking sheet inside to preheat for 5 minutes.",
+    "Butter one side of each slice of bread, spread half the slices with Dijon mustard on the unbuttered side, and top with the grated cheeses and remaining bread.",
+    "Transfer the sandwiches to the hot baking sheet and bake, flipping halfway through, until golden brown and crisp."
+  ],
+  "yield": "6 servings"
+}

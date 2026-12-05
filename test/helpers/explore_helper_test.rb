@@ -3,6 +3,10 @@ require 'test_helper'
 class ExploreHelperTest < ActionView::TestCase
   include ExploreHelper
 
+  setup do
+    stub_explore_searches!
+  end
+
   test 'nyt explore results' do
     assert_not_empty find_explore_results('nyt', 'pancakes')
   end

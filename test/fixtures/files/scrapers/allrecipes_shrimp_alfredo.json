@@ -1,0 +1,20 @@
+{
+  "name": "Peppered Shrimp Alfredo",
+  "description": "Tender shrimp tossed with fettuccine in a creamy garlic Parmesan sauce kicked up with freshly cracked black pepper.",
+  "ingredients": [
+    "12 ounces fettuccine pasta",
+    "1 pound large shrimp, peeled and deveined",
+    "3 tablespoons unsalted butter",
+    "3 cloves garlic, minced",
+    "1 1/2 cups heavy cream",
+    "1 cup freshly grated Parmesan cheese",
+    "1 teaspoon coarsely cracked black pepper",
+    "2 tablespoons chopped fresh parsley"
+  ],
+  "instructions": [
+    "Cook the fettuccine in salted boiling water according to package directions until al dente, then drain.",
+    "Saute the shrimp and garlic in butter until the shrimp turn pink, then remove the shrimp to a plate.",
+    "Simmer the heavy cream, stir in the Parmesan cheese and cracked black pepper until smooth, toss with the pasta and shrimp, and garnish with parsley."
+  ],
+  "yield": "4 servings"
+}
