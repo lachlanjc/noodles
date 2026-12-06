@@ -1,9 +1,8 @@
 FROM node:22-slim AS node_base
 
-FROM ruby:2.7.2-slim-buster AS base
+FROM ruby:3.1.7-slim-bookworm AS base
 
-RUN sed -i 's|deb\.debian\.org|archive.debian.org|g; s|security\.debian\.org|archive.debian.org|g; /buster-updates/d' /etc/apt/sources.list \
- && apt-get -o Acquire::Check-Valid-Until=false update -qq \
+RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
     libpq5 \
     imagemagick \
@@ -31,10 +30,12 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -sf /opt/yarn-*/bin/yarnpkg /usr/local/bin/yarnpkg \
  && node -v && npm -v && yarn -v && yarnpkg -v
 
-RUN apt-get -o Acquire::Check-Valid-Until=false update -qq \
+RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
     build-essential \
     libpq-dev \
+    libyaml-dev \
+    pkg-config \
     git \
     zlib1g-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -52,7 +53,7 @@ RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 SKIP_YARN_IN
 
 FROM build AS test
 
-RUN apt-get -o Acquire::Check-Valid-Until=false update -qq \
+RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
     chromium \
     chromium-driver \

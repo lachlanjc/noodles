@@ -11,10 +11,7 @@ class SerializersTest < ActiveSupport::TestCase
 
   test 'RecipeListSerializer returns exact keys, types, and values' do
     recipe = recipes(:one)
-    json = ActiveModelSerializers::SerializableResource.new(
-      recipe,
-      serializer: RecipeListSerializer
-    ).as_json
+    json = RecipeListSerializer.serialize(recipe)
 
     expected_keys = %i[
       id title description path public_path
@@ -40,38 +37,24 @@ class SerializersTest < ActiveSupport::TestCase
     assert_respond_to json[:last_cooked_at], :iso8601
     assert_equal recipe.last_cooked_at, json[:last_cooked_at]
 
-    two_json = ActiveModelSerializers::SerializableResource.new(
-      recipes(:two),
-      serializer: RecipeListSerializer
-    ).as_json
+    two_json = RecipeListSerializer.serialize(recipes(:two))
     assert_instance_of TrueClass, two_json[:favorite]
     assert_instance_of TrueClass, two_json[:notes]
     assert_instance_of TrueClass, two_json[:web]
     assert_instance_of TrueClass, two_json[:collections]
     assert_nil two_json[:last_cooked_at]
 
-    no_details_json = ActiveModelSerializers::SerializableResource.new(
-      recipes(:no_details),
-      serializer: RecipeListSerializer
-    ).as_json
+    no_details_json = RecipeListSerializer.serialize(recipes(:no_details))
     assert_instance_of FalseClass, no_details_json[:notes]
 
-    wire_json = JSON.parse(
-      ActiveModelSerializers::SerializableResource.new(
-        recipe,
-        serializer: RecipeListSerializer
-      ).to_json
-    )
+    wire_json = JSON.parse(RecipeListSerializer.new(recipe).to_json)
     assert_equal expected_keys.map(&:to_s), wire_json.keys
     assert_kind_of String, wire_json['last_cooked_at']
   end
 
   test 'RecipeSerializer returns exact keys, types, and values' do
     recipe = recipes(:one)
-    json = ActiveModelSerializers::SerializableResource.new(
-      recipe,
-      serializer: RecipeSerializer
-    ).as_json
+    json = RecipeSerializer.serialize(recipe)
 
     expected_keys = %i[
       id title description photo favorite user_id
@@ -106,20 +89,14 @@ class SerializersTest < ActiveSupport::TestCase
     assert_kind_of String, json[:public_path]
     assert_equal '/s/goodcheese', json[:public_path]
 
-    two_json = ActiveModelSerializers::SerializableResource.new(
-      recipes(:two),
-      serializer: RecipeSerializer
-    ).as_json
+    two_json = RecipeSerializer.serialize(recipes(:two))
     assert_equal 'http://goodtoast.getnoodl.es/', two_json[:source]
     assert_instance_of TrueClass, two_json[:favorite]
   end
 
   test 'CollectionListSerializer returns exact keys, types, and values' do
     collection = collections(:one)
-    json = ActiveModelSerializers::SerializableResource.new(
-      collection,
-      serializer: CollectionListSerializer
-    ).as_json
+    json = CollectionListSerializer.serialize(collection)
 
     expected_keys = %i[
       id name description photo user_id shared_id path public_path
@@ -149,10 +126,7 @@ class SerializersTest < ActiveSupport::TestCase
     collection = collections(:one)
     recipes(:one).update!(collections: [collection.id.to_s])
 
-    json = ActiveModelSerializers::SerializableResource.new(
-      collection,
-      serializer: CollectionSerializer
-    ).as_json
+    json = CollectionSerializer.serialize(collection)
 
     expected_keys = %i[
       id created_at updated_at name description photo publisher recipes
@@ -197,10 +171,7 @@ class SerializersTest < ActiveSupport::TestCase
 
   test 'GrocerySerializer returns exact keys, types, and values' do
     active = groceries(:one)
-    active_json = ActiveModelSerializers::SerializableResource.new(
-      active,
-      serializer: GrocerySerializer
-    ).as_json
+    active_json = GrocerySerializer.serialize(active)
 
     assert_equal %i[id name completed_at], active_json.keys
     assert_kind_of Integer, active_json[:id]
@@ -210,10 +181,7 @@ class SerializersTest < ActiveSupport::TestCase
     assert_nil active_json[:completed_at]
 
     past = groceries(:two)
-    past_json = ActiveModelSerializers::SerializableResource.new(
-      past,
-      serializer: GrocerySerializer
-    ).as_json
+    past_json = GrocerySerializer.serialize(past)
 
     assert_equal %i[id name completed_at], past_json.keys
     assert_kind_of Integer, past_json[:id]

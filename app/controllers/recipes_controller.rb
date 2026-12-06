@@ -11,12 +11,12 @@ class RecipesController < ApplicationController
 
   def index
     @recipes = current_user.recipes
-    @recipes_json = ActiveModelSerializers::SerializableResource.new(@recipes, each_serializer: RecipeListSerializer).as_json
+    @recipes_json = RecipeListSerializer.serialize_collection(@recipes)
     respond_to do |format|
       format.html do
         safely { analytics }
-        @collections_json = ActiveModelSerializers::SerializableResource.new(current_user.collections.order(:updated_at).limit(5), each_serializer: CollectionListSerializer).as_json
-        @groceries_json = ActiveModelSerializers::SerializableResource.new(current_user.groceries.active.order(:updated_at).limit(5), each_serializer: GrocerySerializer).as_json
+        @collections_json = CollectionListSerializer.serialize_collection(current_user.collections.order(:updated_at).limit(5))
+        @groceries_json = GrocerySerializer.serialize_collection(current_user.groceries.active.order(:updated_at).limit(5))
       end
       format.json { render json: @recipes_json }
     end
@@ -28,7 +28,7 @@ class RecipesController < ApplicationController
     else
       respond_to do |format|
         format.html { @image_layout = @recipe.imaged? }
-        format.json { render json: @recipe }
+        format.json { render json: RecipeSerializer.serialize(@recipe) }
       end
     end
   end
@@ -75,11 +75,10 @@ class RecipesController < ApplicationController
   end
 
   def export_pdf
-    render template: 'recipes/show',
-           formats: [:pdf],
-           content_type: 'application/pdf',
-           filename: @recipe.title,
-           disposition: 'inline'
+    send_data RecipePdf.new(@recipe).render,
+              filename: "#{@recipe.title}.pdf",
+              type: 'application/pdf',
+              disposition: 'inline'
   end
 
   def embed_js

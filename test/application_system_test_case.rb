@@ -3,11 +3,12 @@ require 'selenium/webdriver'
 
 Capybara.register_driver :headless_chromium do |app|
   options = Selenium::WebDriver::Chrome::Options.new
-  options.add_argument('--headless')
+  options.add_argument('--headless=new')
   options.add_argument('--disable-gpu')
   options.add_argument('--no-sandbox')
   options.add_argument('--disable-dev-shm-usage')
   options.add_argument('--window-size=1400,1400')
+  options.add_option('goog:loggingPrefs', { browser: 'ALL' })
 
   if ENV['CHROME_BIN'].present?
     options.binary = ENV['CHROME_BIN']
@@ -19,21 +20,15 @@ Capybara.register_driver :headless_chromium do |app|
     options.binary = '/usr/bin/google-chrome'
   end
 
+  driver_opts = {
+    browser: :chrome,
+    options: options
+  }
   if ENV['CHROMEDRIVER_PATH'].present?
-    Selenium::WebDriver::Chrome.driver_path = ENV['CHROMEDRIVER_PATH']
+    driver_opts[:service] = Selenium::WebDriver::Service.chrome(path: ENV['CHROMEDRIVER_PATH'])
   end
 
-  capabilities = Selenium::WebDriver::Remote::Capabilities.chrome(
-    'goog:loggingPrefs' => { browser: 'ALL' },
-    loggingPrefs: { browser: 'ALL' }
-  )
-
-  Capybara::Selenium::Driver.new(
-    app,
-    browser: :chrome,
-    options: options,
-    desired_capabilities: capabilities
-  )
+  Capybara::Selenium::Driver.new(app, **driver_opts)
 end
 
 Capybara.default_max_wait_time = 5
@@ -78,7 +73,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       ignored_patterns << /#{Regexp.escape(ENV['SPLATTERED_URL'])}/i
     end
 
-    logs = page.driver.browser.manage.logs.get(:browser)
+    browser = page.driver.browser
+    logs_api = browser.respond_to?(:logs) ? browser.logs : browser.manage.logs
+    logs = logs_api.get(:browser)
     severe_logs = logs.select { |entry| entry.level == 'SEVERE' }
     unexpected = severe_logs.reject do |entry|
       msg = entry.message.to_s

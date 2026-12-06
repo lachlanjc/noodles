@@ -1,3 +1,5 @@
+require 'ostruct'
+
 class AnalyticsController < ApplicationController
   before_action :authenticate
 

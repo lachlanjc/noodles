@@ -1,5 +1,5 @@
 source 'https://rubygems.org'
-ruby '2.7.2'
+ruby '3.1.7'
 
 git_source(:github) do |repo|
   repo = "#{repo}/#{repo}" unless repo.include?("/")
@@ -8,26 +8,27 @@ end
 
 gem 'dotenv-rails'
 
-gem 'active_model_serializers'
-gem 'autoprefixer-rails'
+gem 'autoprefixer-rails', '~> 10.4'
 gem 'aws-sdk-s3', '~> 1'
 gem 'aws-sdk-ses', '~> 1'
 gem 'aws-sdk-rails', '~> 3.13'
 gem 'delayed_job', '~> 4.1.13'
 gem 'delayed_job_active_record'
 gem 'devise', '~> 4.9'
-gem 'coffee-rails'
+gem 'coffee-rails', '~> 5.0'
 gem 'hangry'
 gem 'html_to_plain_text'
 gem 'ingreedy'
 gem 'jquery-rails'
 gem 'jsbundling-rails', '~> 1.3'
+# ActiveSupport 6.1 passes quirks_mode: true to JSON (removed in json 3.0)
+gem 'json', '~> 2.6'
 gem 'mechanize'
 gem 'kt-paperclip', '~> 8.0'
 gem 'pg', '~> 1.2'
-gem 'prawnto_2', require: 'prawnto'
+gem 'prawn', '~> 2.5'
 gem 'puma', '~> 5.6'
-gem 'rails', '~> 6.0.6.1'
+gem 'rails', '~> 6.1.7.10'
 gem 'rails-controller-testing'
 gem 'rake'
 gem 'redcarpet'
@@ -54,7 +55,7 @@ group :development do
 end
 
 group :test do
-  gem 'capybara', '~> 3.35'
-  gem 'selenium-webdriver', '~> 3.142'
+  gem 'capybara', '~> 3.40'
+  gem 'selenium-webdriver', '~> 4.24'
   gem 'webmock', '~> 3.18'
 end
