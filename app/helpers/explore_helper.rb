@@ -5,14 +5,11 @@ module ExploreHelper
     query = q.to_s.squish.downcase
     case src
     when 'nyt'
-      require_relative 'explore/nyt'
-      results = NYTSearchScraper.new.scrape(query)
+      results = Explore::NytSearchScraper.new.scrape(query)
     when 'epicurious'
-      require_relative 'explore/epicurious'
-      results = EpicuriousSearchScraper.new.scrape(query)
+      results = Explore::EpicuriousSearchScraper.new.scrape(query)
     when 'allrecipes'
-      require_relative 'explore/allrecipes'
-      results = AllrecipesSearchScraper.new.scrape(query)
+      results = Explore::AllrecipesSearchScraper.new.scrape(query)
     end
     results
   end

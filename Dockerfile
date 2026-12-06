@@ -48,7 +48,7 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 bin/rails assets:precompile
+RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 SKIP_YARN_INSTALL=true bin/rails assets:precompile
 
 FROM build AS test
 
@@ -64,6 +64,7 @@ ENV BUNDLE_WITHOUT="development"
 RUN bundle install --jobs 4 --retry 3
 
 ENV RAILS_ENV=test \
+    SKIP_YARN_INSTALL=true \
     CHROME_BIN=/usr/bin/chromium \
     CHROMEDRIVER_PATH=/usr/bin/chromedriver
 
