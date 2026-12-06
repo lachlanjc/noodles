@@ -1,8 +1,5 @@
 # Settings specified here will take precedence over those in config/application.rb
 Rails.application.configure do
-  # Make javascript_pack_tag lookup digest hash to enable long-term caching
-  config.x.webpacker[:digesting] = true
-
   # Code is not reloaded between requests.
   config.cache_classes = true
 
@@ -20,8 +17,16 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
 
-  # Compress JavaScripts and CSS.
-  config.assets.js_compressor = :uglifier
+  # Compress legacy Sprockets JS with Uglifier; skip already-minified esbuild bundles.
+  esbuild_aware_compressor = Object.new
+  esbuild_aware_compressor.define_singleton_method(:compress) do |source|
+    if source.start_with?('/* esbuild-bundle */')
+      source
+    else
+      (@uglifier ||= Uglifier.new(harmony: true)).compress(source)
+    end
+  end
+  config.assets.js_compressor = esbuild_aware_compressor
   # config.assets.css_compressor = :sass
 
   # Do not fallback to assets pipeline if a precompiled asset is missed.

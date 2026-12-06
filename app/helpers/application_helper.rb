@@ -1,4 +1,6 @@
 module ApplicationHelper
+  include ReactHelper
+
   def simple_controller
     request.filtered_parameters['controller']
   end
