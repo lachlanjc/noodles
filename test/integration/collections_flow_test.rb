@@ -107,8 +107,11 @@ class CollectionsFlowTest < ActionDispatch::IntegrationTest
     json = JSON.parse(response.body)
     assert_equal 'Desserts', json['name']
 
-    # Note: app/views/collections/share.html.erb falls back to @recipe.description
-    # when @collection.description is present, so test HTML share with blank description.
+    get coll_share_path(@collection.shared_id)
+    assert_response :success
+    assert_includes response.body, 'CollectionPage'
+    assert_includes response.body, '<meta name="description" content="The sweeter the better.">'
+
     blank_desc_collection = Collection.create!(
       name: 'Weeknight Dinners',
       description: '',
@@ -118,6 +121,7 @@ class CollectionsFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, 'CollectionPage'
     assert_includes response.body, 'Weeknight Dinners'
+    assert_includes response.body, '<meta name="description" content="This collection was published on Noodles by'
   end
 
   test 'unauthorized user gets 403 on show and redirect on update and destroy' do

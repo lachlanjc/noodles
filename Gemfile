@@ -8,8 +8,6 @@ end
 
 gem 'dotenv-rails'
 
-gem 'actionpack-page_caching'
-gem 'actionpack-action_caching'
 gem 'active_model_serializers'
 gem 'autoprefixer-rails'
 gem 'aws-sdk', '~> 2'
@@ -26,7 +24,7 @@ gem 'paperclip', '5.2.1'
 gem 'pg', '~> 0.18'
 gem 'prawnto_2', require: 'prawnto'
 gem 'puma', '~> 3.4'
-gem 'rails', '5.1.4'
+gem 'rails', '~> 5.2.8.1'
 gem 'rails-controller-testing'
 gem 'rake'
 gem 'redcarpet'

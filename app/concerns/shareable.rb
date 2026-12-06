@@ -27,11 +27,11 @@ module Shareable
   end
 
   def publisher
-    user.first_name
+    user&.first_name
   end
 
   def publisher_is_subscriber?
-    user.subscriber?
+    user&.subscriber? || false
   end
 
   def media_url

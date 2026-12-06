@@ -89,13 +89,26 @@ class ReactRenderingTest < ApplicationSystemTestCase
     initial_font_size = evaluate_script('parseFloat(getComputedStyle(document.documentElement).fontSize)')
     find('[data-behavior~=font_inc]').click
     updated_font_size = evaluate_script('parseFloat(getComputedStyle(document.documentElement).fontSize)')
-    assert_operator updated_font_size, :>, initial_font_size
+    assert_equal initial_font_size + 2, updated_font_size
 
     click_link 'Exit'
 
     assert_selector 'h1', text: 'Good Cheese'
     assert_selector 'nav[data-behavior="nav"]', count: 1
     assert_selector 'svg'
+
+    # Re-enter cook mode via Turbolinks to ensure delegated handlers do not stack across visits.
+    click_link 'Cook this'
+    assert_link 'Exit'
+
+    second_checklist = find('.recipe__ingredients [data-behavior~=checklist_item]', text: 'Cheese')
+    second_checklist.click
+    assert_selector '.recipe__ingredients [data-behavior~=checklist_item].checked', text: 'Cheese'
+
+    reset_font_size = evaluate_script('parseFloat(getComputedStyle(document.documentElement).fontSize)')
+    find('[data-behavior~=font_inc]').click
+    second_updated_font_size = evaluate_script('parseFloat(getComputedStyle(document.documentElement).fontSize)')
+    assert_equal reset_font_size + 2, second_updated_font_size
   ensure
     Grocery.where(user: users(:one), name: 'Cheese').destroy_all
   end
@@ -119,13 +132,15 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector 'h1.coll__name', text: 'Soups'
     soups = Collection.find_by!(user: users(:one), name: 'Soups')
 
-    # Note: app/views/collections/share.html.erb:19-21 references @recipe.description
-    # when @collection.description is present; test public CollectionPage via Soups (blank description).
     sign_out users(:one)
     visit coll_share_path(soups.shared_id)
 
     assert_selector '[data-react-class="CollectionPage"]'
     assert_selector 'h1.coll__name', text: 'Soups'
+
+    visit coll_share_path(collections(:one).shared_id)
+    assert_selector '[data-react-class="CollectionPage"]'
+    assert_selector 'h1.coll__name', text: 'Desserts'
   ensure
     soups&.destroy
   end

@@ -26,9 +26,8 @@ class GroceryTest < ActiveSupport::TestCase
     assert_not_nil grocery.completed_at
     assert_includes Grocery.past, grocery
     assert_not_includes Grocery.active, grocery
-    # Note: Grocery#completed? currently checks completed_at.blank? in app/models/grocery.rb
-    assert_equal false, grocery.completed?
-    assert_equal true, grocery.incompleted?
+    assert_equal true, grocery.completed?
+    assert_equal false, grocery.incompleted?
   end
 
   test 'incomplete! clears completed_at and moves item from past to active' do
@@ -41,9 +40,8 @@ class GroceryTest < ActiveSupport::TestCase
     assert_nil grocery.completed_at
     assert_includes Grocery.active, grocery
     assert_not_includes Grocery.past, grocery
-    # Note: Grocery#completed? currently checks completed_at.blank? in app/models/grocery.rb
-    assert_equal true, grocery.completed?
-    assert_equal false, grocery.incompleted?
+    assert_equal false, grocery.completed?
+    assert_equal true, grocery.incompleted?
   end
 
   test 'validates presence of name and user_id' do
