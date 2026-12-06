@@ -16,3 +16,5 @@ passenger.3000.pid
 /public/packs-test
 /tmp/paperclip_test
 /tmp/screenshots
+/app/assets/builds/*
+!/app/assets/builds/.keep

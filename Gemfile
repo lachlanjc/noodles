@@ -34,8 +34,6 @@ gem 'sass-rails'
 gem 'turbolinks'
 # gem 'twilio-ruby'
 gem 'uglifier'
-gem 'webpacker', '4.0.0.rc.2'
-gem 'webpacker-react'
 
 source 'https://rails-assets.org' do
   gem 'rails-assets-clipboard', '1.7.1'

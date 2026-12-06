@@ -1,4 +1,4 @@
-FROM node:14-buster-slim AS node_base
+FROM node:22-slim AS node_base
 
 FROM ruby:2.7.2-slim-buster AS base
 
@@ -36,7 +36,6 @@ RUN apt-get -o Acquire::Check-Valid-Until=false update -qq \
     build-essential \
     libpq-dev \
     git \
-    python \
     zlib1g-dev \
  && rm -rf /var/lib/apt/lists/*
 
@@ -49,8 +48,7 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 bin/rails assets:precompile \
- && RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 bin/rails webpacker:compile
+RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 bin/rails assets:precompile
 
 FROM build AS test
 

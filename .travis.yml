@@ -9,7 +9,7 @@ before_install:
   - rails yarn:install
 script:
   - rails db:create db:migrate
-  - rails webpacker:compile
+  - rails javascript:build
   - rails test
 notifications:
   slack: getnoodles:EQiFyZq4M1Tv94DaXRN8f2Gy
