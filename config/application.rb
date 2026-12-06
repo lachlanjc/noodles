@@ -8,8 +8,9 @@ Bundler.require(*Rails.groups)
 
 module Noodles
   class Application < Rails::Application
-    # Initialize configuration defaults for Rails 5.1 (5.2 defaults in new_framework_defaults_5_2.rb).
-    config.load_defaults 5.1
+    # Initialize configuration defaults for Rails 5.2 (6.0 defaults in new_framework_defaults_6_0.rb).
+    config.load_defaults 5.2
+    config.autoloader = :zeitwerk
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers

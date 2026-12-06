@@ -46,8 +46,8 @@ This document is the shared source of truth across conversations, subagents, and
 | --- | --- | --- | --- | --- |
 | **0** | Multi-stage `Dockerfile`, Railway config, offline & React E2E tests | **Merged** | `#177` (`upgrade/phase-0-docker-and-tests`) | Zero `app/` changes; Docker test harness + Railway `Dockerfile` live on `main` |
 | **1** | Rails `5.1.4` → `5.2.8.1` + pre-existing `app/` bug fixes | **Merged** | `#179` (`upgrade/phase-1-rails-5-2`) | `134` unit/integration + `6` Chromium E2E tests; AES-256-GCM cookie rotation verified |
-| **2** | Replace Webpacker `4.0.0.rc.2` with `esbuild` (`jsbundling-rails` layout), Node `22 LTS` | **In progress** | `upgrade/phase-2-esbuild-node-22` | React pinned at `16.14.0`; `lib/tasks/javascript_build.rake` shims `jsbundling-rails` until Rails `6.0` (Phase 3) |
-| **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | Not started | — | Preserve S3 paths in `noodles-assets`; swap `javascript_build.rake` for `jsbundling-rails` |
+| **2** | Replace Webpacker `4.0.0.rc.2` with `esbuild` (`jsbundling-rails` layout), Node `22 LTS` | **Merged** | `#181` (`upgrade/phase-2-esbuild-node-22`) | React pinned at `16.14.0`; `137` unit/integration + `6` Chromium E2E tests verified |
+| **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | **In progress** | `upgrade/phase-3-rails-6-0` | Preserve S3 paths in `noodles-assets`; swap `javascript_build.rake` for `jsbundling-rails` |
 | **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | Not started | — | Move Docker base to Debian Bookworm |
 | **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | Not started | — | Remove `node` from production image once `ExecJS` is gone |
 | **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | Not started | — | Apply `new_framework_defaults` incrementally |
@@ -98,6 +98,14 @@ This document is the shared source of truth across conversations, subagents, and
   - Fix autoload naming/paths before enabling Zeitwerk (`app/helpers/explore/{allrecipes,epicurious,nyt}.rb`, `app/concerns/shareable.rb`, etc.) and verify `RAILS_ENV=production SECRET_KEY_BASE=dummy bin/rails zeitwerk:check`.
   - Review and selectively enable `new_framework_defaults_6_0.rb`.
 - **Exit gate**: `zeitwerk:check`, full Docker tests, production image boot, and Railway staging S3 image upload + existing image display all pass.
+- **Discovered notes**:
+  - `require 'logger'` added to `config/boot.rb` for `concurrent-ruby >= 1.3.5` (pulled in by `aws-sdk-rails ~> 3.13`).
+  - `aws-sdk-rails ~> 3.13` registers ActionMailer delivery method `:ses` (replacing v1's `:aws_sdk`), updated in `production.rb` and `development.rb`.
+  - `kt-paperclip ~> 8.0` + `aws-sdk-s3 ~> 1` replaces `paperclip 5.2.1` + `aws-sdk ~> 2`, dropping `mimemagic`/`cocaine` in favor of `marcel`/`terrapin` while keeping identical `//s3.amazonaws.com/noodles-assets/...` URLs.
+  - `sprockets` pinned to `~> 3.7` until Phase 5 Propshaft migration; `SKIP_YARN_INSTALL=true` set in `Dockerfile` build/test stages for `jsbundling-rails`.
+  - `action_dispatch.use_cookies_with_metadata` intentionally deferred to Phase 4 so rollback to Rails `5.2` remains session-compatible.
+  - `Explore` scrapers moved to `app/services/explore/*_search_scraper.rb` (`Explore::*SearchScraper`), `Shareable` moved to `app/models/concerns/shareable.rb`, and `application_controller_renderer.rb` wrapped in `ActiveSupport::Reloader.to_prepare` for Zeitwerk.
+  - `delayed_job` pinned to `~> 4.1.13` because `4.2.0` introduces `ActiveJob::QueueAdapters::AbstractAdapter` (Rails `7.2+`).
 
 ### Phase 4 — Rails `6.0.6.1` → `6.1.7.x` & Ruby `2.7` → `3.1` + Legacy Gem Modernization
 - **Scope**:

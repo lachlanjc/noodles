@@ -75,7 +75,8 @@ class RecipesController < ApplicationController
   end
 
   def export_pdf
-    render file: 'recipes/show.pdf',
+    render template: 'recipes/show',
+           formats: [:pdf],
            content_type: 'application/pdf',
            filename: @recipe.title,
            disposition: 'inline'

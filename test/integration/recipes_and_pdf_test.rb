@@ -97,7 +97,7 @@ class RecipesAndPdfTest < ActionDispatch::IntegrationTest
 
     get export_pdf_recipe_path(@recipe)
     assert_response :success
-    assert_equal 'application/pdf', response.content_type
+    assert_equal 'application/pdf', response.media_type
     assert response.body.start_with?('%PDF-')
     assert response.body.bytesize > 1000
   end
