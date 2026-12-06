@@ -84,6 +84,7 @@ RUN rm -rf /rails/node_modules /rails/tmp/cache \
 USER rails
 
 ENV RAILS_ENV=production \
+    RACK_ENV=production \
     BUNDLE_WITHOUT="development:test" \
     RAILS_SERVE_STATIC_FILES=true \
     RAILS_LOG_TO_STDOUT=true
