@@ -1,4 +1,4 @@
-import WebpackerReact from 'webpacker-react'
+import { setupReactComponents } from '../react_mount'
 
 import Nav from '../components/Nav'
 import FlashContainer from '../components/Flash'
@@ -15,7 +15,7 @@ import Groceries from '../components/Groceries'
 import GroceriesNew from '../components/GroceriesNew'
 import GroceriesPast from '../components/GroceriesPast'
 
-WebpackerReact.setup({
+setupReactComponents({
   Nav,
   FlashContainer,
   SuperHeading,

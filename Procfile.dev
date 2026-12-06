@@ -1,2 +1,2 @@
-hot: ./bin/webpack-dev-server
+js: yarn build --watch
 web: bundle exec rails server

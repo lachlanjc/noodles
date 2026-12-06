@@ -44,10 +44,10 @@ This document is the shared source of truth across conversations, subagents, and
 
 | Phase | Scope | Status | PR / Branch | Notes |
 | --- | --- | --- | --- | --- |
-| **0** | Multi-stage `Dockerfile`, Railway config, offline & React E2E tests | Ready locally; awaiting staging deploy & merge | `#177` (`upgrade/phase-0-docker-and-tests`) | Zero `app/` changes; `132` unit/integration tests + `6` Chromium React E2E tests passing |
-| **1** | Rails `5.1.4` → `5.2.8.1` + pre-existing `app/` bug fixes | Not started | — | Fix 8 pre-existing bugs surfaced in Phase 0 |
-| **2** | Replace Webpacker `4.0.0.rc.2` with `jsbundling-rails` (`esbuild`), Node `22 LTS` | Not started | — | Keep React pinned at `16.14.0` |
-| **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip` & AWS SDK v3 | Not started | — | Preserve S3 paths in `noodles-assets` |
+| **0** | Multi-stage `Dockerfile`, Railway config, offline & React E2E tests | **Merged** | `#177` (`upgrade/phase-0-docker-and-tests`) | Zero `app/` changes; Docker test harness + Railway `Dockerfile` live on `main` |
+| **1** | Rails `5.1.4` → `5.2.8.1` + pre-existing `app/` bug fixes | **Merged** | `#179` (`upgrade/phase-1-rails-5-2`) | `134` unit/integration + `6` Chromium E2E tests; AES-256-GCM cookie rotation verified |
+| **2** | Replace Webpacker `4.0.0.rc.2` with `esbuild` (`jsbundling-rails` layout), Node `22 LTS` | **In progress** | `upgrade/phase-2-esbuild-node-22` | React pinned at `16.14.0`; `lib/tasks/javascript_build.rake` shims `jsbundling-rails` until Rails `6.0` (Phase 3) |
+| **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | Not started | — | Preserve S3 paths in `noodles-assets`; swap `javascript_build.rake` for `jsbundling-rails` |
 | **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | Not started | — | Move Docker base to Debian Bookworm |
 | **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | Not started | — | Remove `node` from production image once `ExecJS` is gone |
 | **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | Not started | — | Apply `new_framework_defaults` incrementally |
@@ -84,6 +84,11 @@ This document is the shared source of truth across conversations, subagents, and
   - **Keep pinned**: `react` (`16.14.0`), `react-dom` (`16.14.0`), `prop-types`, `draft-js`, `draft-js-markdown-plugin`, `draft-js-plugins-editor`, `draftjs-md-converter`, `fuse.js`, `lodash`, `@hackclub/icons`.
   - Replace `webpacker-react` with a small custom `react_component` Rails helper + Turbolinks-aware `ReactDOM.render` / `unmountComponentAtNode` mounter in `app/javascript/` (`turbolinks:load` mount + `turbolinks:before-cache` cleanup) so all existing `<%= react_component ... %>` views work unchanged.
 - **Exit gate**: All 6 Chromium React E2E tests (`RecipesHome` search & `/` shortcut, blank slate, Draft.js `Composer`, `Icon` + cook mode + Turbolinks exit, `CollectionPage` modal + share, `Groceries` list/autocomplete/create/complete/delete/past) pass with zero `SEVERE` console errors; verify compiled bundle in production Docker image, Railway staging, and production.
+- **Discovered notes**:
+  - `jsbundling-rails` `1.x` requires `railties >= 6.0.0`, so `lib/tasks/javascript_build.rake` shims `javascript:build` (`assets:precompile` + `test:prepare`) until Phase 3 replaces it with `gem 'jsbundling-rails'`.
+  - Rails `5.2`'s `yarn:install` task runs `NODE_ENV=production` during `assets:precompile`, so `esbuild` is kept in `dependencies` in `package.json` (while `/rails/node_modules` is still deleted in the `production` Docker stage).
+  - `config/environments/production.rb` uses `esbuild_aware_compressor` to skip `Uglifier 4.2.0` on `/* esbuild-bundle */` bundles while still uglifying legacy Sprockets JS.
+  - `esbuild.config.js` defines `process.env.NODE_ENV="production"` in both `test` and `production` (matching Webpacker 4's test behavior) while keeping `minify: false` in `test` and `development`.
 
 ### Phase 3 — Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk Readiness & `kt-paperclip` (Ruby `2.7.x`)
 - **Scope**:
@@ -155,9 +160,9 @@ This document is the shared source of truth across conversations, subagents, and
 ### Docker Test Suite (Unit, Integration & Headless Chromium React E2E)
 ```bash
 docker compose -f docker-compose.test.yml run --rm test sh -c "
-  rm -rf public/packs-test tmp/screenshots &&
+  rm -rf tmp/screenshots app/assets/builds/components.js app/assets/builds/components.js.map &&
   bin/rails db:create db:schema:load &&
-  RAILS_ENV=test bin/rails webpacker:compile &&
+  bin/rails javascript:build &&
   bin/rails test &&
   bin/rails test:system
 "
