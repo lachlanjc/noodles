@@ -103,7 +103,7 @@ This document is the shared source of truth across conversations, subagents, and
   - `aws-sdk-rails ~> 3.13` registers ActionMailer delivery method `:ses` (replacing v1's `:aws_sdk`), updated in `production.rb` and `development.rb`.
   - `kt-paperclip ~> 8.0` + `aws-sdk-s3 ~> 1` replaces `paperclip 5.2.1` + `aws-sdk ~> 2`, dropping `mimemagic`/`cocaine` in favor of `marcel`/`terrapin` while keeping identical `//s3.amazonaws.com/noodles-assets/...` URLs.
   - `sprockets` pinned to `~> 3.7` until Phase 5 Propshaft migration; `SKIP_YARN_INSTALL=true` set in `Dockerfile` build/test stages for `jsbundling-rails`.
-  - `action_dispatch.use_cookies_with_metadata` intentionally deferred to Phase 4 so rollback to Rails `5.2` remains session-compatible.
+  - Enabled `config.load_defaults 6.0` directly in `config/application.rb` (no `new_framework_defaults_6_0.rb` file) with a temporary `config.action_dispatch.use_cookies_with_metadata = false` override so rollback to Rails `5.2` remains session-compatible until Phase 4.
   - `Explore` scrapers moved to `app/services/explore/*_search_scraper.rb` (`Explore::*SearchScraper`), `Shareable` moved to `app/models/concerns/shareable.rb`, and `application_controller_renderer.rb` wrapped in `ActiveSupport::Reloader.to_prepare` for Zeitwerk.
   - `delayed_job` pinned to `~> 4.1.13` because `4.2.0` introduces `ActiveJob::QueueAdapters::AbstractAdapter` (Rails `7.2+`).
 
