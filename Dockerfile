@@ -88,4 +88,4 @@ ENV RAILS_ENV=production \
     RAILS_SERVE_STATIC_FILES=true \
     RAILS_LOG_TO_STDOUT=true
 
-CMD ["sh", "-c", "bin/bundle exec puma --port ${PORT:-3000} --threads ${PUMA_MIN_THREADS:-0}:${PUMA_MAX_THREADS:-5} --workers ${PUMA_WORKERS:-1} --quiet"]
+CMD ["bin/start"]
