@@ -1,3 +1,3 @@
-class GrocerySerializer < ActiveModel::Serializer
+class GrocerySerializer < BaseSerializer
   attributes :id, :name, :completed_at
 end

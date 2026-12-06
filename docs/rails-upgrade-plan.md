@@ -47,8 +47,8 @@ This document is the shared source of truth across conversations, subagents, and
 | **0** | Multi-stage `Dockerfile`, Railway config, offline & React E2E tests | **Merged** | `#177` (`upgrade/phase-0-docker-and-tests`) | Zero `app/` changes; Docker test harness + Railway `Dockerfile` live on `main` |
 | **1** | Rails `5.1.4` → `5.2.8.1` + pre-existing `app/` bug fixes | **Merged** | `#179` (`upgrade/phase-1-rails-5-2`) | `134` unit/integration + `6` Chromium E2E tests; AES-256-GCM cookie rotation verified |
 | **2** | Replace Webpacker `4.0.0.rc.2` with `esbuild` (`jsbundling-rails` layout), Node `22 LTS` | **Merged** | `#181` (`upgrade/phase-2-esbuild-node-22`) | React pinned at `16.14.0`; `137` unit/integration + `6` Chromium E2E tests verified |
-| **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | **In progress** | `upgrade/phase-3-rails-6-0` | Preserve S3 paths in `noodles-assets`; swap `javascript_build.rake` for `jsbundling-rails` |
-| **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | Not started | — | Move Docker base to Debian Bookworm |
+| **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | **Merged** | `#183` (`upgrade/phase-3-rails-6-0`) | `zeitwerk:check` + `140` unit/integration + `6` Chromium E2E tests verified |
+| **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | **In progress** | `upgrade/phase-4-rails-6-1-ruby-3-1` | Rebased on `ruby:3.1.7-slim-bookworm`; direct `prawn` PDF + plain Ruby serializers |
 | **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | Not started | — | Remove `node` from production image once `ExecJS` is gone |
 | **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | Not started | — | Apply `new_framework_defaults` incrementally |
 | **7** | Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4`, simplify `EmailMeJob` | Not started | — | Remove `delayed_job_active_record` runtime dependency |
@@ -114,6 +114,18 @@ This document is the shared source of truth across conversations, subagents, and
   - Replace unmaintained `prawnto_2` with direct `prawn` rendering for `app/views/recipes/show.pdf.prawn` (`RecipesController#show` `.pdf` format verified by `test/integration/recipes_and_pdf_test.rb`).
   - Audit/replace `active_model_serializers` if it blocks Rails 7+ (using plain Ruby serializer classes keeping the exact attribute contract verified by `test/serializers/serializers_test.rb`), and verify `hangry`, `ingreedy`, `mechanize`, `html_to_plain_text`, `redcarpet` on Ruby `3.1`.
 - **Exit gate**: Full Docker test suite (including PDF + scraper + serializer + React E2E tests), staging, and production verified.
+- **Discovered notes**:
+  - Rebased `Dockerfile` from `ruby:2.7.2-slim-buster` (removing Buster `archive.debian.org` workaround) to `ruby:3.1.7-slim-bookworm`.
+  - Upgraded `coffee-rails` to `~> 5.0` (single-arity template handlers removed in Rails `6.1`).
+  - Replaced `prawnto_2` + `show.pdf.prawn` with `prawn` (`~> 2.5`, declaring `matrix` for Ruby `3.1+`) + `RecipePdf` (`app/services/recipe_pdf.rb`).
+  - Updated `net-http-persistent` (`4.0.x`) for Ruby `3.1` compatibility (`3.1.0` required `ruby ~> 2.1`).
+  - Updated `autoprefixer-rails` (`~> 10.4`, locked at `10.6.1.0`) because `9.4.3` invoked `ExecJS.runtime.eval('process.version')`, which raises `TypeError` under `execjs >= 2.8` (`2.10.2`).
+  - Replaced `active_model_serializers` with plain Ruby `BaseSerializer` (preserving exact JSON key/type contracts and caching).
+  - Upgraded `capybara` (`~> 3.40`) and `selenium-webdriver` (`~> 4.24`) for Bookworm Chromium + Ruby `3.1` (`test/application_system_test_case.rb`).
+  - Switched `config/application.rb` to `config.load_defaults 6.1` (enabling `use_cookies_with_metadata` now that Rails `6.0` is soaked in production).
+  - Pinned `json` (`~> 2.6`, locked at `2.21.2`) because `execjs 2.10.2` resolved `json 3.2.0`, which removed the `quirks_mode:` keyword argument still passed by `activesupport 6.1.7.10`.
+  - Added minimal `config/storage.yml` (`test`/`local` Disk services) required by Rails `6.1` `ActiveStorage::Blob` eager-loading during `zeitwerk:check`/production boot (Active Storage remains unused until Phase 8).
+  - Replaced deprecated `config.action_view.raise_on_missing_translations` with `config.i18n.raise_on_missing_translations` in `config/environments/{development,test}.rb`.
 
 ### Phase 5 — Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2` & Asset Pipeline Modernization (Propshaft)
 - **Scope**:

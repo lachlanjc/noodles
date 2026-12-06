@@ -45,4 +45,8 @@ class RecipesHelperTest < ActionView::TestCase
   test 'rendered notes' do
     assert_match 'cheese', notes_rendered(recipes(:one))
   end
+
+  test 'processed ingredient underlines parsed ingredient via Ingreedy' do
+    assert_includes ingredient_processed('2 cups flour'), '<u>flour</u>'
+  end
 end

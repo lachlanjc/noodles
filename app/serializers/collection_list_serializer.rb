@@ -1,5 +1,5 @@
 class CollectionListSerializer < BaseSerializer
-  cache key: 'collection_list'
+  cache_key_prefix 'collection_list'
 
   attributes :id,
              :name, :description, :photo, :user_id,

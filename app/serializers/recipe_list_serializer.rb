@@ -1,5 +1,5 @@
 class RecipeListSerializer < BaseSerializer
-  cache key: 'recipe_list'
+  cache_key_prefix 'recipe_list'
 
   attributes :id, :title, :description, :path, :public_path,
              :favorite, :notes, :photo, :web, :collections, :last_cooked_at

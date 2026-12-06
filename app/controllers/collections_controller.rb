@@ -7,7 +7,7 @@ class CollectionsController < ApplicationController
 
   def index
     @collections = current_user.collections
-    @collections_json = ActiveModelSerializers::SerializableResource.new(@collections, each_serializer: CollectionListSerializer).as_json
+    @collections_json = CollectionListSerializer.serialize_collection(@collections)
     @collection = Collection.new
     respond_to do |format|
       format.html { render :index }
@@ -17,7 +17,7 @@ class CollectionsController < ApplicationController
 
   def show
     if is_my? @collection
-      @collection_json = ActiveModelSerializers::SerializableResource.new(@collection, serializer: CollectionSerializer).as_json
+      @collection_json = CollectionSerializer.serialize(@collection)
       respond_to do |format|
         format.html { render :show }
         format.json { render json: @collection_json }
@@ -28,7 +28,7 @@ class CollectionsController < ApplicationController
   end
 
   def share
-    @collection_json = ActiveModelSerializers::SerializableResource.new(@collection, serializer: CollectionSerializer).as_json
+    @collection_json = CollectionSerializer.serialize(@collection)
     respond_to do |format|
       format.html { render :share }
       format.json { render json: @collection_json }
@@ -40,7 +40,7 @@ class CollectionsController < ApplicationController
     respond_to do |format|
       if @collection.save
         format.html { redirect_to collection_path(@collection) }
-        format.json { render json: @collection, status: :created, location: @collection }
+        format.json { render json: CollectionSerializer.serialize(@collection), status: :created, location: @collection }
       end
     end
   end

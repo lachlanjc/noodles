@@ -12,7 +12,7 @@ class CollectionSerializer < BaseSerializer
   end
 
   def recipes
-    ActiveModelSerializers::SerializableResource.new(object.recipes, each_serializer: RecipeListSerializer).as_json
+    RecipeListSerializer.serialize_collection(object.recipes)
   end
 
   def path
