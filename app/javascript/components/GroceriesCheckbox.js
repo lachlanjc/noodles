@@ -30,12 +30,13 @@ class GroceriesCheckbox extends Component {
   }
 
   handleClick(e) {
-    this.setState(a => ({
-      completedAt: _.isEmpty(a.completedAt) ? new Date().toISOString() : null
-    }))
+    const completedAt = _.isEmpty(this.state.completedAt)
+      ? new Date().toISOString()
+      : null
+    this.setState({ completedAt })
 
     const data = JSON.stringify({
-      grocery: { completed_at: this.state.completedAt }
+      grocery: { completed_at: completedAt }
     })
     $.ajax({
       url: `/groceries/${this.props.id}`,

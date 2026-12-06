@@ -37,8 +37,30 @@ class CollectionTest < ActiveSupport::TestCase
   test 'validates presence of user_id' do
     collection = Collection.new(name: 'Orphan')
     assert Collection.validators_on(:user_id).any? { |v| v.is_a?(ActiveRecord::Validations::PresenceValidator) }
-    # Note: Paperclip AttachmentSizeValidator calls Shareable#publisher_is_subscriber? -> user.subscriber?
-    # before handling nil user (pre-existing app/ bug to fix in Phase 1).
-    assert_raises(NoMethodError) { collection.valid? }
+    assert_not collection.valid?
+    assert_not_empty collection.errors[:user_id]
+  end
+
+  test 'enforces 5 MB photo size limit for free users and 25 MB limit for subscribers' do
+    free_user = users(:two)
+    assert_not free_user.subscriber?
+
+    small_collection = Collection.new(name: 'Small', user: free_user, photo_file_size: 4.megabytes)
+    assert small_collection.valid?
+
+    oversized_free = Collection.new(name: 'Too Big', user: free_user, photo_file_size: 6.megabytes)
+    assert_not oversized_free.valid?
+    assert_not_empty oversized_free.errors[:photo_file_size]
+
+    sub_user = users(:one)
+    sub_user.update!(subscribed_at: Time.zone.now)
+    assert sub_user.subscriber?
+
+    medium_sub = Collection.new(name: 'Sub OK', user: sub_user, photo_file_size: 6.megabytes)
+    assert medium_sub.valid?
+
+    oversized_sub = Collection.new(name: 'Sub Too Big', user: sub_user, photo_file_size: 26.megabytes)
+    assert_not oversized_sub.valid?
+    assert_not_empty oversized_sub.errors[:photo_file_size]
   end
 end

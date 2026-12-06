@@ -68,9 +68,8 @@ class RecipeTest < ActiveSupport::TestCase
 
     no_user = Recipe.new(title: 'Orphan Recipe')
     assert Recipe.validators_on(:user_id).any? { |v| v.is_a?(ActiveRecord::Validations::PresenceValidator) }
-    # Note: Paperclip AttachmentSizeValidator calls Shareable#publisher_is_subscriber? -> user.subscriber?
-    # before handling nil user (pre-existing app/ bug to fix in Phase 1).
-    assert_raises(NoMethodError) { no_user.valid? }
+    assert_not no_user.valid?
+    assert_not_empty no_user.errors[:user_id]
   end
 
   test 'to_param parameterizes id and title' do

@@ -1,17 +1,7 @@
 ENV['RAILS_ENV'] ||= 'test'
 require File.expand_path('../config/environment', __dir__)
 require 'rails/test_help'
-require 'rails/test_unit/reporter'
 require 'webmock/minitest'
-
-Rails::TestUnitReporter.class_eval do
-  def format_rerun_snippet(result)
-    location, line = result.source_location
-    "bin/rails test #{relative_path_for(location)}:#{line}"
-  rescue StandardError
-    "#{result.klass}##{result.name}"
-  end
-end
 
 WebMock.disable_net_connect!(allow_localhost: true)
 

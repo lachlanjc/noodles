@@ -1,10 +1,12 @@
+require 'cgi'
+
 class NYTSearchScraper
   def scrape(q)
     scraper = Mechanize.new
     scraper.history_added = proc { sleep 0.25 }
 
     results = []
-    search = URI.encode(q).gsub /\%20/, '+'
+    search = CGI.escape(q.to_s)
     raw_results = scraper.get "http://cooking.nytimes.com/search?q=#{search}"
     raw_results = raw_results.search('#search-results .recipe-card:not(.ad-container)')
     raw_results.each do |item|

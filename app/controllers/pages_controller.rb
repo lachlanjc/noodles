@@ -2,8 +2,6 @@ class PagesController < ApplicationController
   include NavHelper
   include TextHelper
 
-  # caches_page :home, :styleguide, :terms, :privacy
-
   def index
     if user_signed_in?
       redirect_to recipes_path

@@ -177,4 +177,38 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     get recipes_path
     assert_redirected_to new_user_registration_path
   end
+
+  test 'legacy Rails 5.1 AES-256-CBC encrypted session cookie authenticates and rotates cleanly' do
+    user = users(:one)
+    key_generator = ActiveSupport::KeyGenerator.new(Rails.application.secret_key_base, iterations: 1000)
+    secret = key_generator.generate_key('encrypted cookie', ActiveSupport::MessageEncryptor.key_len('aes-256-cbc'))
+    sign_secret = key_generator.generate_key('signed encrypted cookie')
+    legacy_encryptor = ActiveSupport::MessageEncryptor.new(
+      secret,
+      sign_secret,
+      cipher: 'aes-256-cbc',
+      digest: 'SHA1',
+      serializer: ActiveSupport::MessageEncryptor::NullSerializer
+    )
+
+    session_payload = {
+      'session_id' => SecureRandom.hex(16),
+      'warden.user.user.key' => [[user.id], user.authenticatable_salt],
+      'user_id' => user.id
+    }
+    legacy_cookie = legacy_encryptor.encrypt_and_sign(ActiveSupport::JSON.encode(session_payload))
+
+    cookies['_noodles_session'] = legacy_cookie
+    get recipes_path
+    assert_response :success
+    assert_includes response.body, 'Good Cheese'
+
+    rotated_cookie = response.cookies['_noodles_session']
+    assert rotated_cookie.present?
+    assert_not_equal legacy_cookie, rotated_cookie
+
+    get recipes_path
+    assert_response :success
+    assert_includes response.body, 'Good Cheese'
+  end
 end

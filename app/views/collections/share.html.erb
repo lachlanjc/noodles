@@ -15,10 +15,10 @@
   <meta property="og:url" content="<%= @collection.public_url %>">
   <meta name="twitter:title" content="<%= @collection.name %>">
   <meta property="og:title" content="<%= @collection.name %>">
-  <% @description = "This collection was published on Noodles by #{@collection.publisher}." if @collection.description.blank? %>
-  <meta property="og:description" content="<%= @description || @recipe.description %>">
-  <meta name="twitter:description" content="<%= @description || @recipe.description %>">
-  <meta name="description" content="<%= @description || @recipe.description %>">
+  <% @description = @collection.description.presence || "This collection was published on Noodles by #{@collection.publisher}." %>
+  <meta property="og:description" content="<%= @description %>">
+  <meta name="twitter:description" content="<%= @description %>">
+  <meta name="description" content="<%= @description %>">
 <% end -%>
 
 <%= react_component 'CollectionPage',

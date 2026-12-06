@@ -7,7 +7,7 @@ class Grocery < ApplicationRecord
   scope :past,   -> { where('completed_at IS NOT NULL').order(name: :desc) }
 
   def completed?
-    completed_at.blank?
+    completed_at.present?
   end
 
   def incompleted?
