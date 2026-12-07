@@ -49,9 +49,9 @@ This document is the shared source of truth across conversations, subagents, and
 | **2** | Replace Webpacker `4.0.0.rc.2` with `esbuild` (`jsbundling-rails` layout), Node `22 LTS` | **Merged** | `#181` (`upgrade/phase-2-esbuild-node-22`) | React pinned at `16.14.0`; `137` unit/integration + `6` Chromium E2E tests verified |
 | **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | **Merged** | `#183` (`upgrade/phase-3-rails-6-0`) | `zeitwerk:check` + `140` unit/integration + `6` Chromium E2E tests verified |
 | **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | **Merged** | `#184` (`upgrade/phase-4-rails-6-1-ruby-3-1`) | Rebased on `ruby:3.1.7-slim-bookworm`; direct `prawn` PDF + plain Ruby serializers; `142` + `6` Chromium E2E tests |
-| **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | **In progress** | `upgrade/phase-5-rails-7-0-ruby-3-2-propshaft` | Removed `node` from production image (`Propshaft` + `cssbundling-rails` + `esbuild`) |
-| **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | Not started | — | Apply `new_framework_defaults` incrementally |
-| **7** | Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4`, simplify `EmailMeJob` | Not started | — | Remove `delayed_job_active_record` runtime dependency |
+| **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | **Merged** | `#185` (`upgrade/phase-5-rails-7-0-ruby-3-2-propshaft`) | `142` unit/integration + `7` Chromium E2E tests; no `node` in production |
+| **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | **In progress** | `upgrade/phase-6-7-rails-8-1-ruby-3-4` | Combined with Phase 7 directly to Rails `8.1.4.1` & Ruby `3.4.13` |
+| **7** | Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4`, simplify `EmailMeJob` | **In progress** | `upgrade/phase-6-7-rails-8-1-ruby-3-4` | Rails `8.1.4.1`, Ruby `3.4.13`, `:async` `EmailMeJob` + `safely`; `delayed_jobs` table retained until Phase 8 |
 | **8** | Zero-downtime `kt-paperclip` → Active Storage migration & legacy cleanup | Not started | — | In-place S3 backfill before column drops |
 
 ---
@@ -149,12 +149,19 @@ This document is the shared source of truth across conversations, subagents, and
 - **Scope**:
   - Step cleanly through `7.1.x` and `7.2.x` on Ruby `3.3` (`new_framework_defaults_7_1.rb` / `7_2.rb` applied incrementally).
   - Verify Devise, `kt-paperclip`, Postgres compatibility, and Puma health on staging before each production deploy.
+- **Discovered notes**:
+  - Executed together with Phase 7 directly to Ruby `3.4.13` (`ruby:3.4.13-slim-bookworm`) and Rails `~> 8.1.4.1` (`config.load_defaults 8.1` in `config/application.rb`, enabling YJIT in production).
+  - Upgraded `devise` (`~> 5.0` / `5.0.4`) and `puma` (`~> 7.2` / `7.2.1`); replaced `aws-sdk-rails` with `aws-actionmailer-ses` (`~> 1.2` / `1.2.0`) so ActionMailer continues using `:ses` (`Aws::ActionMailer::SES::Mailer`) without pulling DynamoDB/SQS gems.
+  - Updated environment configs for Rails `7.1`–`8.1`: `config.enable_reloading` replacing `config.cache_classes`, `config.action_dispatch.show_exceptions = :none` in `test.rb`, `config.active_support.report_deprecations = false` in `production.rb`, removed deprecated `config/secrets.yml`, replaced `OpenStruct` with `Data.define(:type)` in `AnalyticsController`, and removed the `minitest ~> 5.1` pin (`Rails::LineFiltering::MT6` natively supports Minitest `6.x`).
 
 ### Phase 7 — Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4` & Simplify `EmailMeJob`
 - **Scope**:
   - Upgrade Ruby → `3.4` and step Rails `7.2` → `8.0` → `8.1.x`.
   - Simplify `EmailMeJob` (`app/jobs/email_me_job.rb`, called at `app/controllers/save_controller.rb:20`) to a simple self-contained path (e.g., `:async` Active Job adapter or synchronous SES delivery wrapped in `safely_block`) and remove `delayed_job_active_record` + `config/initializers/delayed_job_config.rb`.
   - Keep the `delayed_jobs` table intact during this release; drop it in Phase 8 cleanup after confirming production stability.
+- **Discovered notes**:
+  - Simplified `EmailMeJob` (`app/jobs/email_me_job.rb`) to run on Rails' default `:async` Active Job adapter with `safely { ... }` around `Aws::SES::Client#send_email`, added unit coverage in `test/jobs/email_me_job_test.rb`, and removed `delayed_job`, `delayed_job_active_record`, `config/initializers/delayed_job_config.rb`, and `bin/delayed_job`.
+  - Retained the `delayed_jobs` table in `db/schema.rb` until Phase 8 cleanup.
 
 ### Phase 8 — Zero-Downtime `kt-paperclip` → Active Storage Migration
 - **Release A (Schema + Backfill)**:

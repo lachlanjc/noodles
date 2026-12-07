@@ -1,5 +1,5 @@
 source 'https://rubygems.org'
-ruby '3.2.11'
+ruby '3.4.13'
 
 git_source(:github) do |repo|
   repo = "#{repo}/#{repo}" unless repo.include?("/")
@@ -8,13 +8,11 @@ end
 
 gem 'dotenv-rails'
 
+gem 'aws-actionmailer-ses', '~> 1.2'
 gem 'aws-sdk-s3', '~> 1'
 gem 'aws-sdk-ses', '~> 1'
-gem 'aws-sdk-rails', '~> 3.13'
 gem 'cssbundling-rails', '~> 1.4'
-gem 'delayed_job', '~> 4.1.13'
-gem 'delayed_job_active_record'
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
 gem 'hangry'
 gem 'html_to_plain_text'
 gem 'ingreedy'
@@ -24,8 +22,8 @@ gem 'kt-paperclip', '~> 8.0'
 gem 'pg', '~> 1.2'
 gem 'prawn', '~> 2.5'
 gem 'propshaft', '~> 1.3'
-gem 'puma', '~> 5.6'
-gem 'rails', '~> 7.0.10'
+gem 'puma', '~> 7.2'
+gem 'rails', '~> 8.1.4.1'
 gem 'rails-controller-testing'
 gem 'rake'
 gem 'redcarpet', '~> 3.6'
@@ -43,8 +41,6 @@ end
 
 group :test do
   gem 'capybara', '~> 3.40'
-  # Rails 7.0 LineFiltering#run is incompatible with minitest 6
-  gem 'minitest', '~> 5.1'
   gem 'selenium-webdriver', '~> 4.24'
   gem 'webmock', '~> 3.18'
 end

@@ -40,7 +40,7 @@ class PaperclipS3AndSesTest < ActiveSupport::TestCase
   end
 
   test 'AWS SDK v3 SES delivery method and SES client are available' do
-    assert_equal Aws::Rails::SesMailer, ActionMailer::Base.delivery_methods[:ses]
+    assert_equal Aws::ActionMailer::SES::Mailer, ActionMailer::Base.delivery_methods[:ses]
     assert defined?(Aws::SES::Client)
   end
 
