@@ -2,7 +2,7 @@
   class="image-header bx bg-cover bg-center flex fc fac fjc"
   style="
     background-image: linear-gradient(rgba(0,0,0,.05), rgba(0,0,0,.25)),
-      url(<%= @recipe.img.url %>);
+      url(<%= @recipe.image_url %>);
   ">
   <div class="w-100 mw7 mx-auto bx phm phl-ns">
     <h1 class="f0 mega-ns white mbm mbl-ns dib lh">
@@ -72,5 +72,5 @@
   <div class="pointer absolute pas white r0" data-behavior="modal_close">
     <%= react_component 'Icon', glyph: 'view-close' %>
   </div>
-  <%= image_tag @recipe.img.url, alt: @recipe.title %>
+  <%= image_tag @recipe.image_url, alt: @recipe.title %>
 </section>

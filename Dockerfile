@@ -5,8 +5,6 @@ FROM ruby:3.4.13-slim-bookworm AS base
 RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
     libpq5 \
-    imagemagick \
-    file \
     tzdata \
     curl \
     ca-certificates \
@@ -47,7 +45,7 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 bin/rails assets:precompile
+RUN RAILS_ENV=production SECRET_KEY_BASE=dummy AWS_REGION=us-east-1 AWS_EC2_METADATA_DISABLED=true bin/rails assets:precompile
 
 FROM build AS test
 
@@ -73,8 +71,8 @@ COPY --from=build /rails /rails
 
 RUN rm -rf /rails/node_modules /rails/tmp/cache \
  && useradd --create-home --shell /bin/bash rails \
- && mkdir -p db log tmp public \
- && chown -R rails:rails db log tmp public
+ && mkdir -p db log tmp public storage \
+ && chown -R rails:rails db log tmp public storage
 
 USER rails
 

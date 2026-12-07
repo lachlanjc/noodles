@@ -74,15 +74,8 @@ Rails.application.configure do
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
 
-  Rails.application.routes.default_url_options[:host] = 'getnoodl.es'
+  Rails.application.routes.default_url_options[:host] = ENV['APP_HOST'].presence || 'getnoodl.es'
 
-  # Paperclip Settings
-  config.paperclip_defaults = {
-    storage: :s3,
-    bucket: 'noodles-assets',
-    s3_credentials: {
-      access_key_id:     ENV['AWS_ACCESS_KEY_ID'],
-      secret_access_key: ENV['AWS_SECRET_ACCESS_KEY']
-    }
-  }
+  # Store uploaded files on Amazon S3 (see config/storage.yml).
+  config.active_storage.service = :amazon
 end

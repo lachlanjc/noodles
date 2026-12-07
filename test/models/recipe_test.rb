@@ -84,4 +84,77 @@ class RecipeTest < ActiveSupport::TestCase
   ensure
     ENV['SPLATTERED_URL'] = prev
   end
+
+  test 'enforces 5 MB img size limit for free users, 25 MB limit for subscribers, and image content type' do
+    png_bytes = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82".b
+    build_png_blob = lambda do |byte_size:|
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: StringIO.new(png_bytes),
+        filename: 'photo.png',
+        content_type: 'image/png'
+      )
+      blob.update_column(:byte_size, byte_size)
+      blob
+    end
+
+    free_user = users(:two)
+    assert_not free_user.subscriber?
+
+    assert Recipe.new(title: 'Small Photo', user: free_user, img: build_png_blob.call(byte_size: 4.megabytes)).valid?
+
+    oversized_free = Recipe.new(title: 'Too Big Photo', user: free_user, img: build_png_blob.call(byte_size: 6.megabytes))
+    assert_not oversized_free.valid?
+    assert oversized_free.errors[:img].any? { |m| m.include?('less than') }
+
+    sub_user = users(:one)
+    sub_user.update!(subscribed_at: Time.zone.now)
+    assert sub_user.subscriber?
+
+    assert Recipe.new(title: 'Sub OK Photo', user: sub_user, img: build_png_blob.call(byte_size: 6.megabytes)).valid?
+
+    oversized_sub = Recipe.new(title: 'Sub Too Big Photo', user: sub_user, img: build_png_blob.call(byte_size: 26.megabytes))
+    assert_not oversized_sub.valid?
+    assert oversized_sub.errors[:img].any? { |m| m.include?('less than') }
+
+    invalid_type_blob = ActiveStorage::Blob.create_and_upload!(
+      io: StringIO.new('not an image'),
+      filename: 'note.txt',
+      content_type: 'text/plain'
+    )
+    invalid_type = Recipe.new(title: 'Bad Type Photo', user: free_user, img: invalid_type_blob)
+    assert_not invalid_type.valid?
+    assert invalid_type.errors[:img].any? { |m| m.include?('image') }
+  end
+
+  test 'duplicate_for resets legacy Paperclip columns on duplicated recipe' do
+    original = Recipe.create!(
+      title: 'Legacy Imaged Recipe',
+      user: users(:one),
+      img_file_name: 'legacy.jpg',
+      img_content_type: 'image/jpeg',
+      img_file_size: 1234
+    )
+
+    original.duplicate_for(users(:two))
+    copy = users(:two).recipes.order(:id).last
+    assert_nil copy.img_file_name
+    assert_nil copy.img_content_type
+    assert_nil copy.img_file_size
+    assert_not copy.imaged?
+  end
+
+  test 'media_url returns absolute URL when attached and falls back cleanly when unimaged' do
+    prev = ENV['SPLATTERED_URL']
+    ENV['SPLATTERED_URL'] = nil
+    unimaged = recipes(:one)
+    assert_equal '/Good Cheese', unimaged.media_url
+
+    png_bytes = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82".b
+    unimaged.img.attach(io: StringIO.new(png_bytes), filename: 'thumb.png', content_type: 'image/png')
+    unimaged.reload
+
+    assert_match %r{\Ahttp://getnoodl\.es/rails/active_storage/blobs/redirect/}, unimaged.media_url
+  ensure
+    ENV['SPLATTERED_URL'] = prev
+  end
 end

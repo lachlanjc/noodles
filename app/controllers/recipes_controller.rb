@@ -10,12 +10,12 @@ class RecipesController < ApplicationController
   protect_from_forgery except: :embed_js
 
   def index
-    @recipes = current_user.recipes
+    @recipes = current_user.recipes.with_attached_img
     @recipes_json = RecipeListSerializer.serialize_collection(@recipes)
     respond_to do |format|
       format.html do
         safely { analytics }
-        @collections_json = CollectionListSerializer.serialize_collection(current_user.collections.order(:updated_at).limit(5))
+        @collections_json = CollectionListSerializer.serialize_collection(current_user.collections.with_attached_photo.order(:updated_at).limit(5))
         @groceries_json = GrocerySerializer.serialize_collection(current_user.groceries.active.order(:updated_at).limit(5))
       end
       format.json { render json: @recipes_json }
@@ -91,7 +91,7 @@ class RecipesController < ApplicationController
   end
 
   def remove_image
-    @recipe.update_attribute(:img, nil)
+    @recipe.remove_attached_image!
     redirect_to params[:cook] ? cook_recipe_path(@recipe) : edit_recipe_path(@recipe)
   end
 
@@ -103,7 +103,7 @@ class RecipesController < ApplicationController
   private
 
   def set_recipe
-    @recipe = Recipe.includes(:user).find_by regular_or_shared_id
+    @recipe = Recipe.includes(:user).with_attached_img.find_by regular_or_shared_id
     raise_not_found
   end
 

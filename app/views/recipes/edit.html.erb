@@ -23,7 +23,7 @@
       class="fr mtm <%= 'dn' if @recipe.unimaged? %>"
       data-behavior="editor_photo_cont <%= 'rehide' if @recipe.unimaged? %>"
     >
-      <img src="<%= @recipe.img.url if @recipe.imaged? %>" width="96" class="rounded oh bx" data-behavior="editor_photo_preview">
+      <img src="<%= @recipe.image_url if @recipe.imaged? %>" width="96" class="rounded oh bx" data-behavior="editor_photo_preview">
     </div>
     <div class="flex fac lh grey-3 pointer" data-behavior="photo_button">
       <%= react_component 'Icon', { glyph: 'photo-fill' }, class: 'fill-grey-3 mrs' %>
@@ -57,16 +57,16 @@
         <% end %>
       <% end %>
       <% if @errors[:img].present? %>
-        <% if @errors[:img].last.match 'less than' %>
+        <% if @errors[:img].any? { |m| m.include?('less than') } %>
           <h2 class="sans f3 white mtn">That photo is too large.</h2>
           <p class="mbn">
             Please use an image that’s less than <%= current_user.subscriber? ? 25 : 5 %> MB.
-            <% if !current_user.free? %>
+            <% if !current_user.free? && respond_to?(:subscriptions_path) %>
               Or, <%= link_to 'buy a subscription', subscriptions_path, class: 'underline white' %> to enable uploads up to 25 MB.
             <% end %>
           </p>
         <% end %>
-        <% if @errors[:img_content_type].present? %>
+        <% if @errors[:img].any? { |m| m.include?('image') } %>
           <h2 class="sans f3 white mtn">That’s not an image.</h2>
           <p class="mbn">Please pick a valid image file (such as JPG/JPEG, PNG, etc).</p>
         <% end %>

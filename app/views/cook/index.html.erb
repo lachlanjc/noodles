@@ -46,7 +46,7 @@
       <%= content_tag :div, notes_rendered, class: 'content' %>
     </section>
 
-    <%= image_tag @recipe.img, alt: @recipe.title, class: 'mx-auto rounded' if @recipe.imaged? %>
+    <%= image_tag @recipe.image_url, alt: @recipe.title, class: 'mx-auto rounded' if @recipe.imaged? %>
 
     <%= form_for(@recipe,
       url: recipe_path(@recipe, cook: true),

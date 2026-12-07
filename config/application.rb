@@ -11,6 +11,9 @@ module Noodles
     # Initialize configuration defaults for Rails 8.1.
     config.load_defaults 8.1
 
+    # Noodles serves original uploaded images without variants.
+    config.active_storage.variant_processor = :disabled
+
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded.

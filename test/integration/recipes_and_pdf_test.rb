@@ -138,7 +138,7 @@ class RecipesAndPdfTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'Desserts'
   end
 
-  test 'Paperclip image upload, remove_image, and invalid content type validation' do
+  test 'Active Storage image upload, serving, remove_image, and invalid content type validation' do
     sign_in users(:one)
 
     png_file = Tempfile.new(['recipe_photo', '.png'])
@@ -149,11 +149,34 @@ class RecipesAndPdfTest < ActionDispatch::IntegrationTest
 
     patch recipe_path(@recipe), params: { recipe: { img: uploaded_png } }
     assert_redirected_to recipe_path(@recipe)
-    assert @recipe.reload.imaged?
+    assert @recipe.reload.img.attached?
+    assert @recipe.imaged?
+
+    image_path = @recipe.image_url
+    assert image_path.start_with?('/rails/active_storage/blobs/redirect/')
+    get image_path
+    assert_response :redirect
+    follow_redirect!
+    assert_response :success
+    assert_equal 'image/png', response.media_type
+    assert_equal VALID_1X1_PNG, response.body
+
+    get recipe_path(@recipe)
+    assert_response :success
+    assert_includes response.body, image_path
+
+    get share_path(@recipe.shared_id)
+    assert_response :success
+    assert_includes response.body, @recipe.media_url
+
+    get "#{embed_path(@recipe.shared_id)}.js"
+    assert_response :success
+    assert_includes response.body, @recipe.image_url(absolute: true)
 
     get remove_image_recipe_path(@recipe)
     assert_redirected_to edit_recipe_path(@recipe)
     assert_not @recipe.reload.imaged?
+    assert_not @recipe.img.attached?
 
     txt_file = Tempfile.new(['not_image', '.txt'])
     txt_file.write('not an image payload')
@@ -164,9 +187,31 @@ class RecipesAndPdfTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, 'not an image'
     assert_not @recipe.reload.imaged?
+    assert_not @recipe.img.attached?
+
+    collection = collections(:one)
+    coll_png_file = Tempfile.new(['collection_photo', '.png'])
+    coll_png_file.binmode
+    coll_png_file.write(VALID_1X1_PNG)
+    coll_png_file.rewind
+    uploaded_coll_png = Rack::Test::UploadedFile.new(coll_png_file.path, 'image/png')
+
+    patch collection_path(collection), params: { collection: { photo: uploaded_coll_png } }
+    assert_redirected_to collection_path(collection)
+    assert collection.reload.photo.attached?
+    assert collection.imaged?
+
+    get collection_path(collection)
+    assert_response :success
+    assert_includes response.body, collection.image_url
+
+    get coll_share_path(collection.shared_id)
+    assert_response :success
+    assert_includes response.body, collection.media_url
   ensure
     png_file&.close!
     txt_file&.close!
+    coll_png_file&.close!
   end
 
   test 'unauthorized user gets 403 on show and cook and redirect on update and destroy' do

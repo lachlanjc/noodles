@@ -42,9 +42,6 @@ Rails.application.configure do
 
   Rails.application.routes.default_url_options[:host] = 'getnoodl.es'
 
-  config.paperclip_defaults = {
-    storage: :filesystem,
-    path: Rails.root.join('tmp/paperclip_test/:class/:attachment/:id_partition/:style/:filename').to_s,
-    url: '/paperclip_test/:class/:attachment/:id_partition/:style/:filename'
-  }
+  # Store uploaded files on the local file system in a temporary directory.
+  config.active_storage.service = :test
 end

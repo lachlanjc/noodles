@@ -41,26 +41,46 @@ class CollectionTest < ActiveSupport::TestCase
     assert_not_empty collection.errors[:user_id]
   end
 
-  test 'enforces 5 MB photo size limit for free users and 25 MB limit for subscribers' do
+  test 'enforces 5 MB photo size limit for free users, 25 MB limit for subscribers, and image content type' do
+    png_bytes = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82".b
+    build_png_blob = lambda do |byte_size:|
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: StringIO.new(png_bytes),
+        filename: 'photo.png',
+        content_type: 'image/png'
+      )
+      blob.update_column(:byte_size, byte_size)
+      blob
+    end
+
     free_user = users(:two)
     assert_not free_user.subscriber?
 
-    small_collection = Collection.new(name: 'Small', user: free_user, photo_file_size: 4.megabytes)
+    small_collection = Collection.new(name: 'Small', user: free_user, photo: build_png_blob.call(byte_size: 4.megabytes))
     assert small_collection.valid?
 
-    oversized_free = Collection.new(name: 'Too Big', user: free_user, photo_file_size: 6.megabytes)
+    oversized_free = Collection.new(name: 'Too Big', user: free_user, photo: build_png_blob.call(byte_size: 6.megabytes))
     assert_not oversized_free.valid?
-    assert_not_empty oversized_free.errors[:photo_file_size]
+    assert oversized_free.errors[:photo].any? { |m| m.include?('less than') }
 
     sub_user = users(:one)
     sub_user.update!(subscribed_at: Time.zone.now)
     assert sub_user.subscriber?
 
-    medium_sub = Collection.new(name: 'Sub OK', user: sub_user, photo_file_size: 6.megabytes)
+    medium_sub = Collection.new(name: 'Sub OK', user: sub_user, photo: build_png_blob.call(byte_size: 6.megabytes))
     assert medium_sub.valid?
 
-    oversized_sub = Collection.new(name: 'Sub Too Big', user: sub_user, photo_file_size: 26.megabytes)
+    oversized_sub = Collection.new(name: 'Sub Too Big', user: sub_user, photo: build_png_blob.call(byte_size: 26.megabytes))
     assert_not oversized_sub.valid?
-    assert_not_empty oversized_sub.errors[:photo_file_size]
+    assert oversized_sub.errors[:photo].any? { |m| m.include?('less than') }
+
+    invalid_type_blob = ActiveStorage::Blob.create_and_upload!(
+      io: StringIO.new('not an image'),
+      filename: 'note.txt',
+      content_type: 'text/plain'
+    )
+    invalid_type = Collection.new(name: 'Invalid Type', user: free_user, photo: invalid_type_blob)
+    assert_not invalid_type.valid?
+    assert invalid_type.errors[:photo].any? { |m| m.include?('image') }
   end
 end
