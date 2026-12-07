@@ -9,6 +9,9 @@ en:
       not_found_in_database: "Invalid email or password."
       timeout: "Your session expired. Please sign in again to continue."
       unauthenticated: "You need to sign in or sign up before continuing."
+      passkey_not_found: "We couldn’t find a matching passkey."
+      passkey_verification_failed: "Passkey verification failed. Please try again."
+      passkey_deletion_failed: "We couldn’t remove that passkey."
     mailer:
       confirmation_instructions:
         subject: "Confirmation instructions"
@@ -17,6 +20,9 @@ en:
     omniauth_callbacks:
       failure: "Could not authenticate you from %{kind} because \"%{reason}\"."
       success: "Successfully authenticated from %{kind} account."
+    passkeys:
+      passkey_created: "Passkey added!"
+      passkey_deleted: "Passkey removed."
     passwords:
       no_token: "You can’t access this page without coming from a password reset email. If you do come from a password reset email, please make sure you used the full URL provided."
       send_instructions: "You’ll get a password reset email in a few seconds, so go check your inbox!"

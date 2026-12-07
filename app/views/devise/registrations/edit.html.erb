@@ -41,7 +41,56 @@
     <% end %>
   </div>
   <div class="meta-split__col meta-split__col--right">
-    <%= section_header 'Help', 2, class: 'mtn mbs grey-2 f3' %>
+    <%= section_header 'Passkeys', 2, class: 'mtn mbs grey-2 f3' %>
+    <div data-passkey-container>
+      <p class="f5 grey-3 mbm">
+        Sign in without a password using Touch ID, Face ID, or a security key.
+      </p>
+
+      <% passkeys = resource.passkeys.order(created_at: :desc) %>
+      <% if passkeys.any? %>
+        <ul class="passkeys__list list-reset pan mtm mbm">
+          <% passkeys.each do |passkey| %>
+            <li class="passkeys__item">
+              <div class="passkeys__meta">
+                <div class="b sans f4 grey-1 truncate"><%= passkey.name %></div>
+                <div class="f5 sans grey-3">Added <%= passkey.created_at.strftime('%b %-d, %Y') %></div>
+              </div>
+              <%= button_to 'Remove',
+                passkey_path(resource_name, passkey),
+                method: :delete,
+                class: 'btn btn-sm bg-red',
+                form: { class: 'dib man' },
+                data: { confirm: "Remove passkey \"#{passkey.name}\"?" } %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="f5 grey-3 mbm" data-passkey-empty>No passkeys added yet.</p>
+      <% end %>
+
+      <%= passkey_creation_form_for(resource_name, class: 'passkeys__form') do |form| %>
+        <div class="passkeys__field">
+          <%= form.label :name, 'Passkey name', for: 'passkey_name', class: 'label mtn' %>
+          <%= form.text_field :name,
+            id: 'passkey_name',
+            required: true,
+            pattern: '.*\S.*',
+            title: 'Enter a name for this passkey',
+            placeholder: 'e.g. MacBook Pro, iPhone',
+            class: 'text-input passkeys__input',
+            autocomplete: 'off' %>
+        </div>
+        <%= form.submit 'Add passkey',
+          class: 'btn bg-blue',
+          data: { disable_with: false, passkey_submit: true } %>
+      <% end %>
+
+      <p class="passkeys__error f5 red mts mbn dn" role="alert" data-passkey-error></p>
+      <p class="f5 grey-3 mts mbn dn" data-passkey-unsupported>Passkeys aren’t supported in this browser.</p>
+    </div>
+
+    <%= section_header 'Help', 2, class: 'mtl mbs grey-2 f3' %>
     <%= render 'shared/help', hide_footer: true %>
 
     <%= section_header 'Delete your account', 2, class: 'mtl mbs grey-2 f3' %>
