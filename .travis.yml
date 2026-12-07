@@ -2,14 +2,14 @@ language: ruby
 services:
   - postgresql
 rvm:
-  - 3.1.7
+  - 3.2.11
 before_install:
   - gem install bundler -v '2.4.22'
   - bundle install --without development --jobs=3 --retry=3
-  - rails yarn:install
+  - yarn install --frozen-lockfile
 script:
   - rails db:create db:migrate
-  - rails javascript:build
+  - rails javascript:build css:build
   - rails test
 notifications:
   slack: getnoodles:EQiFyZq4M1Tv94DaXRN8f2Gy

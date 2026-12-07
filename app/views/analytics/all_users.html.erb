@@ -19,9 +19,9 @@
           <li>Groceries: <%= user.groceries.count %></li>
           <li>Sessions: <%= user.sign_in_count %></li>
           <% if user.last_sign_in_at.present? %>
-            <li>Last seen: <%= user.last_sign_in_at.to_s(:short) %></li>
+            <li>Last seen: <%= user.last_sign_in_at.to_fs(:short) %></li>
           <% end %>
-          <li>Signed up: <%= user.created_at.to_s(:short) %></li>
+          <li>Signed up: <%= user.created_at.to_fs(:short) %></li>
           <% if user.referring_url.present? %>
             <li class="oh">Referring URL: <%= link_to user.referring_url, user.referring_url.truncate(140) %></li>
           <% end %>

@@ -33,7 +33,7 @@ header {
 }
 
 mark {
-  background: transparent url(<%= asset_path 'underline.svg' %>) bottom left no-repeat;
+  background: transparent url('underline.svg') bottom left no-repeat;
   background-size: 100% 0.75rem;
   padding-bottom: 2px;
   color: $white;
@@ -52,18 +52,18 @@ section {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   display: inline-block;
-  padding: ($space-1 / 2) $space-2;
+  padding: ($space-1 * 0.5) $space-2;
   text-align: center;
-  background-image: url(<%= asset_path 'smear-highlight.svg' %>);
+  background-image: url('smear-highlight.svg');
   color: $white;
 }
 /*
 .smear--light {
-  background-image: url(<%= asset_path 'smear-light.svg' %>);
+  background-image: url('smear-light.svg');
   color: $grey-2;
 }
 .smear--dark {
-  background-image: url(<%= asset_path 'smear-dark.svg' %>);
+  background-image: url('smear-dark.svg');
   color: $white;
 }
 */

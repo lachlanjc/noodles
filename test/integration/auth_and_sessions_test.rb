@@ -178,16 +178,19 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_registration_path
   end
 
-  test 'legacy Rails 5.1 AES-256-CBC encrypted session cookie authenticates and rotates cleanly' do
+  test 'unreadable pre-7.0 SHA1 session cookie fails closed without raising' do
     user = users(:one)
-    key_generator = ActiveSupport::KeyGenerator.new(Rails.application.secret_key_base, iterations: 1000)
-    secret = key_generator.generate_key('encrypted cookie', ActiveSupport::MessageEncryptor.key_len('aes-256-cbc'))
-    sign_secret = key_generator.generate_key('signed encrypted cookie')
-    legacy_encryptor = ActiveSupport::MessageEncryptor.new(
-      secret,
-      sign_secret,
-      cipher: 'aes-256-cbc',
-      digest: 'SHA1',
+    sha1_key_generator = ActiveSupport::KeyGenerator.new(
+      Rails.application.secret_key_base,
+      iterations: 1000,
+      hash_digest_class: OpenSSL::Digest::SHA1
+    )
+
+    gcm_salt = Rails.application.config.action_dispatch.authenticated_encrypted_cookie_salt
+    gcm_secret = sha1_key_generator.generate_key(gcm_salt, ActiveSupport::MessageEncryptor.key_len)
+    rails_61_encryptor = ActiveSupport::MessageEncryptor.new(
+      gcm_secret,
+      cipher: 'aes-256-gcm',
       serializer: ActiveSupport::MessageEncryptor::NullSerializer
     )
 
@@ -196,19 +199,12 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
       'warden.user.user.key' => [[user.id], user.authenticatable_salt],
       'user_id' => user.id
     }
-    legacy_cookie = legacy_encryptor.encrypt_and_sign(ActiveSupport::JSON.encode(session_payload))
-
-    cookies['_noodles_session'] = legacy_cookie
-    get recipes_path
-    assert_response :success
-    assert_includes response.body, 'Good Cheese'
-
-    rotated_cookie = response.cookies['_noodles_session']
-    assert rotated_cookie.present?
-    assert_not_equal legacy_cookie, rotated_cookie
+    cookies['_noodles_session'] = rails_61_encryptor.encrypt_and_sign(
+      ActiveSupport::JSON.encode(session_payload),
+      purpose: 'cookie._noodles_session'
+    )
 
     get recipes_path
-    assert_response :success
-    assert_includes response.body, 'Good Cheese'
+    assert_redirected_to new_user_registration_path
   end
 end

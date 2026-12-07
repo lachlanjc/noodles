@@ -1,5 +1,5 @@
 .busy {
-  background: url(<%=asset_path'loading.svg'%>) no-repeat;
+  background: url('loading.svg') no-repeat;
   background-size: 100%;
 
   &.btn {

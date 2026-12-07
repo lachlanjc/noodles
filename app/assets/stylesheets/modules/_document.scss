@@ -12,7 +12,7 @@
 
   @media screen and (min-width: 48em) {
     padding: $space-3;
-    width: (8/12 * 100%);
+    width: calc(8 / 12 * 100%);
   }
 }
 

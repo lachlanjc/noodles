@@ -1,11 +1,8 @@
 # Be sure to restart your server when you modify this file.
 
-# Version of your assets, change this if you want to expire all your assets.
-Rails.application.config.assets.version = '1.0'
-
-# Add additional assets to the asset load path
-Rails.application.config.assets.paths << Rails.root.join('app/assets/builds')
-
-# Precompile additional assets.
-# application.js, application.css, and all non-JS/CSS in app/assets folder are already added.
-Rails.application.config.assets.precompile += %w[components.js home.css fonts.css email.css embed.css home.js explore.js]
+# Exclude raw SCSS sources and the turbolinks gem's Sprockets bundle from Propshaft;
+# compiled JS and CSS live in app/assets/builds.
+Rails.application.config.assets.excluded_paths << Rails.root.join('app/assets/stylesheets')
+if defined?(Turbolinks::Source)
+  Rails.application.config.assets.excluded_paths << Pathname.new(Turbolinks::Source.asset_path)
+end

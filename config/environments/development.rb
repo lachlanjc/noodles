@@ -39,12 +39,6 @@ Rails.application.configure do
   # Raise an error on page load if there are pending migrations.
   config.active_record.migration_error = :page_load
 
-  # Debug mode disables concatenation and preprocessing of assets.
-  # This option may cause significant delays in view rendering with a large
-  # number of complex assets.
-  config.assets.debug = false
-  config.assets.raise_runtime_errors = true
-
   config.i18n.raise_on_missing_translations = true
 
   Rails.application.routes.default_url_options[:host] = 'localhost:5100'
@@ -58,9 +52,6 @@ Rails.application.configure do
       secret_access_key: ENV['AWS_SECRET_ACCESS_KEY']
     }
   }
-
-  # Suppress logger output for asset requests.
-  config.assets.quiet = true
 
   # Use an evented file watcher to asynchronously detect changes in source code,
   # routes, locales, etc. This feature depends on the listen gem.
