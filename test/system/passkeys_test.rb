@@ -34,7 +34,7 @@ class PasskeysSystemTest < ApplicationSystemTestCase
 
     assert_current_path settings_path
     assert_selector '[data-react-class="FlashContainer"] [data-behavior="flash"]', text: 'Passkey added!', visible: :all
-    assert_selector 'li.passkeys__item', text: 'MacBook Pro'
+    assert_selector 'li[data-passkey-item]', text: 'MacBook Pro'
     assert_no_text 'No passkeys added yet.'
 
     fill_in 'Passkey name', with: 'Duplicate Key'
@@ -50,8 +50,8 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     click_button 'Add passkey'
 
     assert_current_path settings_path
-    assert_selector 'li.passkeys__item', text: 'MacBook Pro'
-    assert_selector 'li.passkeys__item', text: 'YubiKey'
+    assert_selector 'li[data-passkey-item]', text: 'MacBook Pro'
+    assert_selector 'li[data-passkey-item]', text: 'YubiKey'
 
     sign_out user
     visit log_in_path
@@ -64,23 +64,23 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     assert_not_nil page.driver.browser.manage.cookie_named('remember_user_token')
 
     visit settings_path
-    macbook_item = find('li.passkeys__item', text: 'MacBook Pro')
+    macbook_item = find('li[data-passkey-item]', text: 'MacBook Pro')
     accept_confirm('Remove passkey "MacBook Pro"?') do
       within(macbook_item) { click_button 'Remove' }
     end
 
     assert_current_path settings_path
     assert_selector '[data-react-class="FlashContainer"] [data-behavior="flash"]', text: 'Passkey removed.', visible: :all
-    assert_no_selector 'li.passkeys__item', text: 'MacBook Pro'
-    assert_selector 'li.passkeys__item', text: 'YubiKey'
+    assert_no_selector 'li[data-passkey-item]', text: 'MacBook Pro'
+    assert_selector 'li[data-passkey-item]', text: 'YubiKey'
 
-    yubikey_item = find('li.passkeys__item', text: 'YubiKey')
+    yubikey_item = find('li[data-passkey-item]', text: 'YubiKey')
     accept_confirm('Remove passkey "YubiKey"?') do
       within(yubikey_item) { click_button 'Remove' }
     end
 
     assert_current_path settings_path
-    assert_no_selector 'li.passkeys__item'
+    assert_no_selector 'li[data-passkey-item]'
     assert_text 'No passkeys added yet.'
   end
 
@@ -98,7 +98,7 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     click_button 'Add passkey'
 
     assert_current_path settings_path
-    assert_selector 'li.passkeys__item', text: 'Travel Key'
+    assert_selector 'li[data-passkey-item]', text: 'Travel Key'
 
     sign_out users(:one)
     visit log_in_path

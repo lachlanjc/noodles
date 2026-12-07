@@ -49,10 +49,10 @@
 
       <% passkeys = resource.passkeys.order(created_at: :desc) %>
       <% if passkeys.any? %>
-        <ul class="passkeys__list list-reset pan mtm mbm">
-          <% passkeys.each do |passkey| %>
-            <li class="passkeys__item">
-              <div class="passkeys__meta">
+        <ul class="list-reset pan mtm mbm border br--sm bg-white oh">
+          <% passkeys.each_with_index do |passkey, index| %>
+            <li class="flex fac fjb pas<%= ' border-top' unless index.zero? %>" data-passkey-item>
+              <div class="flex-auto mrm">
                 <div class="b sans f4 grey-1 truncate"><%= passkey.name %></div>
                 <div class="f5 sans grey-3">Added <%= passkey.created_at.strftime('%b %-d, %Y') %></div>
               </div>
@@ -69,8 +69,8 @@
         <p class="f5 grey-3 mbm" data-passkey-empty>No passkeys added yet.</p>
       <% end %>
 
-      <%= passkey_creation_form_for(resource_name, class: 'passkeys__form') do |form| %>
-        <div class="passkeys__field">
+      <%= passkey_creation_form_for(resource_name, class: 'flex flex-rows fae', style: 'gap: 0.5rem;') do |form| %>
+        <div class="flex-auto" style="min-width: 12rem;">
           <%= form.label :name, 'Passkey name', for: 'passkey_name', class: 'label mtn' %>
           <%= form.text_field :name,
             id: 'passkey_name',
@@ -78,7 +78,8 @@
             pattern: '.*\S.*',
             title: 'Enter a name for this passkey',
             placeholder: 'e.g. MacBook Pro, iPhone',
-            class: 'text-input passkeys__input',
+            class: 'text-input w-100',
+            style: 'min-width: 0;',
             autocomplete: 'off' %>
         </div>
         <%= form.submit 'Add passkey',
@@ -86,7 +87,7 @@
           data: { disable_with: false, passkey_submit: true } %>
       <% end %>
 
-      <p class="passkeys__error f5 red mts mbn dn" role="alert" data-passkey-error></p>
+      <p class="f5 red lh-title mts mbn dn" role="alert" data-passkey-error></p>
       <p class="f5 grey-3 mts mbn dn" data-passkey-unsupported>Passkeys aren’t supported in this browser.</p>
     </div>
 
