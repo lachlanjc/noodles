@@ -48,8 +48,8 @@ This document is the shared source of truth across conversations, subagents, and
 | **1** | Rails `5.1.4` → `5.2.8.1` + pre-existing `app/` bug fixes | **Merged** | `#179` (`upgrade/phase-1-rails-5-2`) | `134` unit/integration + `6` Chromium E2E tests; AES-256-GCM cookie rotation verified |
 | **2** | Replace Webpacker `4.0.0.rc.2` with `esbuild` (`jsbundling-rails` layout), Node `22 LTS` | **Merged** | `#181` (`upgrade/phase-2-esbuild-node-22`) | React pinned at `16.14.0`; `137` unit/integration + `6` Chromium E2E tests verified |
 | **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | **Merged** | `#183` (`upgrade/phase-3-rails-6-0`) | `zeitwerk:check` + `140` unit/integration + `6` Chromium E2E tests verified |
-| **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | **In progress** | `upgrade/phase-4-rails-6-1-ruby-3-1` | Rebased on `ruby:3.1.7-slim-bookworm`; direct `prawn` PDF + plain Ruby serializers |
-| **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | Not started | — | Remove `node` from production image once `ExecJS` is gone |
+| **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | **Merged** | `#184` (`upgrade/phase-4-rails-6-1-ruby-3-1`) | Rebased on `ruby:3.1.7-slim-bookworm`; direct `prawn` PDF + plain Ruby serializers; `142` + `6` Chromium E2E tests |
+| **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | **In progress** | `upgrade/phase-5-rails-7-0-ruby-3-2-propshaft` | Removed `node` from production image (`Propshaft` + `cssbundling-rails` + `esbuild`) |
 | **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | Not started | — | Apply `new_framework_defaults` incrementally |
 | **7** | Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4`, simplify `EmailMeJob` | Not started | — | Remove `delayed_job_active_record` runtime dependency |
 | **8** | Zero-downtime `kt-paperclip` → Active Storage migration & legacy cleanup | Not started | — | In-place S3 backfill before column drops |
@@ -136,6 +136,14 @@ This document is the shared source of truth across conversations, subagents, and
     - Compile SCSS via `cssbundling-rails` / `dartsass-rails`.
     - Serve digested assets via `propshaft` (eliminating `rails-assets.org` dependency and removing `/usr/local/bin/node` from the `production` stage of `Dockerfile` once `ExecJS` is removed).
 - **Exit gate**: Full Docker test suite + headless Chromium tests (confirming jQuery/Turbolinks/Masonry/Clipboard/Modals + React still work), staging, and production verified.
+- **Discovered notes**:
+  - Upgraded Ruby to `3.2.11` (`ruby:3.2.11-slim-bookworm`) and Rails to `~> 7.0.10` with `config.load_defaults 7.0` in `config/application.rb`, removing `/usr/local/bin/node` from the `production` stage of `Dockerfile`.
+  - Upgraded `redcarpet` to `~> 3.6` (`3.6.1`, for Ruby `3.2` taint removal) and removed the Phase 4 `json ~> 2.6` pin (`activesupport 7.0.10` no longer requires `quirks_mode:`).
+  - Intentionally omitted `cookie_rotator.rb` per owner decision (`SHA1` pre-7.0 session cookies fail closed to signed-out so users sign back in cleanly).
+  - Replaced Sprockets, `coffee-rails`, `jquery-rails`, `sass-rails`, `autoprefixer-rails`, `uglifier`, and all four `rails-assets.org` gems with `propshaft (~> 1.3)`, `cssbundling-rails (~> 1.4)`, `sass.config.js` (`sass` Dart Sass compiling `application`, `home`, and `embed` into `app/assets/builds/`), and multi-entrypoint `esbuild.config.js` (`application`, `components`, `home`, `explore`).
+  - Ported `app/assets/javascripts/*.coffee` to ES modules under `app/javascript/`, replacing `jquery_ujs` with `@rails/ujs` (`Rails.start()`, `Rails.fire(form, 'submit')` for remote collection checkboxes, and a `$.ajaxPrefilter` `X-CSRF-Token` bridge for `$.ajax`/`$.post` calls) while keeping `turbolinks` `5.2` server redirection + npm `turbolinks`.
+  - Removed unused `fonts.scss` (and `elena-web-*` fonts) and `email.scss`; converted remaining `.scss.erb` stylesheets to plain `.scss` with relative `url(...)` paths for Propshaft digest rewriting, replaced deprecated Dart Sass `/` division with `* 0.5` / `calc(...)`, updated deprecated `.to_s(:short/:rfc822)` to `.to_fs(...)`, and excluded raw `app/assets/stylesheets` and `Turbolinks::Source.asset_path` in `config/initializers/assets.rb`.
+  - Pinned `minitest` to `~> 5.1` (`5.27.0`) in `:test` because Rails `7.0.10`'s `LineFiltering#run` is incompatible with `minitest 6.x`.
 
 ### Phase 6 — Rails `7.0.8.x` → `7.1.x` → `7.2.x` & Ruby `3.3`
 - **Scope**:
@@ -180,9 +188,9 @@ This document is the shared source of truth across conversations, subagents, and
 ### Docker Test Suite (Unit, Integration & Headless Chromium React E2E)
 ```bash
 docker compose -f docker-compose.test.yml run --rm test sh -c "
-  rm -rf tmp/screenshots app/assets/builds/components.js app/assets/builds/components.js.map &&
+  rm -rf tmp/screenshots app/assets/builds/*.js app/assets/builds/*.js.map app/assets/builds/*.css app/assets/builds/*.css.map &&
   bin/rails db:create db:schema:load &&
-  bin/rails javascript:build &&
+  bin/rails javascript:build css:build &&
   bin/rails test &&
   bin/rails test:system
 "

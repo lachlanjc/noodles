@@ -8,7 +8,7 @@
     &:before,
     &:after {
       bottom: -1px;
-      left: (28-20) / 2 * 1px;
+      left: (28 - 20) * 0.5 * 1px;
       border: solid transparent;
       content: '';
       position: absolute;

@@ -14,11 +14,11 @@
         <p class="c--inherit lh-title b serif f3 mbs">You’re a subscriber.<br>Thank you!</p>
         <p class="f5 grey-3">
           Active since
-          <%= unix_date(@subscription.start).to_s(:rfc822) %>
+          <%= unix_date(@subscription.start).to_fs(:rfc822) %>
           <br>
           <% unless @subscription.cancel_at_period_end %>
             Renews for <%= number_to_currency(12, precision: 0) %> on
-            <%= unix_date(@subscription.current_period_end).to_s(:rfc822) %>
+            <%= unix_date(@subscription.current_period_end).to_fs(:rfc822) %>
           <% end %>
         </p>
         <%= link_to 'Cancel', subscription_path(@subscription.id), method: :delete,

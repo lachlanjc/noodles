@@ -194,4 +194,86 @@ class ReactRenderingTest < ApplicationSystemTestCase
   ensure
     Grocery.where(user: users(:one), name: %w[Milk Spinach]).destroy_all
   end
+
+  test 'landing page modal, explore masonry preview, and jQuery AJAX CSRF header work via Propshaft and esbuild' do
+    visit root_path
+
+    assert_selector 'h1', text: 'Cook with superpowers.'
+    assert evaluate_script('document.querySelector("link[rel=stylesheet][href*=\\"/assets/home-\\"]") !== null')
+    assert evaluate_script('document.querySelector("script[src*=\\"/assets/home-\\"]") !== null')
+
+    find('a[href="#signup"]', text: 'Try Noodles').click
+    assert_selector '#signup', visible: true
+    find('body').send_keys(:escape)
+    assert_no_selector '#signup', visible: true
+
+    stub_recipe_scrapes!
+    stub_request(:get, %r{\Ahttps?://cooking\.nytimes\.com/search}).to_return(
+      status: 200,
+      body: <<~HTML,
+        <div id="search-results">
+          <div class="recipe-card">
+            <a href="/recipes/1016717-the-best-clam-chowder">
+              <h3>The Best Clam Chowder</h3>
+              <p>Warm and creamy.</p>
+              <span class="cooking-time">45 minutes</span>
+              <img data-src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=" />
+            </a>
+          </div>
+        </div>
+      HTML
+      headers: { 'Content-Type' => 'text/html; charset=utf-8' }
+    )
+
+    sign_in users(:one)
+    visit explore_path
+
+    assert_selector 'h1', text: 'Noodles Explore'
+    assert evaluate_script('document.querySelector("link[rel=stylesheet][href*=\\"/assets/application-\\"]") !== null')
+    assert evaluate_script('document.querySelector("script[src*=\\"/assets/application-\\"]") !== null')
+    assert evaluate_script('typeof window.$ === "function" && typeof window._ === "function" && typeof window.N === "object" && typeof window.Turbolinks === "object" && typeof window.Rails === "object"')
+
+    csrf_check = evaluate_script(<<~JS)
+      (() => {
+        let meta = document.querySelector('meta[name="csrf-token"]');
+        let injectedMeta = false;
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          meta.content = 'phase5-csrf-test-token';
+          document.head.appendChild(meta);
+          injectedMeta = true;
+        }
+        const expected = meta.content;
+        let sentToken = null;
+        const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
+        XMLHttpRequest.prototype.setRequestHeader = function(name, value) {
+          if (name.toLowerCase() === 'x-csrf-token') sentToken = value;
+          return origSetHeader.apply(this, arguments);
+        };
+        try {
+          window.$.ajax({ url: '/recipes.json', method: 'GET', async: false });
+        } finally {
+          XMLHttpRequest.prototype.setRequestHeader = origSetHeader;
+          if (injectedMeta) meta.remove();
+        }
+        return Boolean(expected) && sentToken === expected;
+      })()
+    JS
+    assert csrf_check, 'Expected $.ajaxPrefilter to send X-CSRF-Token matching meta[name="csrf-token"]'
+
+    find('[data-behavior~=explore_search_field]').set('clam')
+    execute_script("window.$('[data-behavior~=explore_search_field]').trigger('keypress')")
+
+    assert_selector '[data-behavior~=explore_masonry_grid] [data-behavior~=explore_result_item]', text: 'The Best Clam Chowder'
+    assert_equal 'absolute', evaluate_script("document.querySelector('[data-behavior~=explore_result_item]').style.position")
+
+    find('[data-behavior~=explore_preview]').click
+    assert_selector '#preview', visible: true
+    assert_selector '[data-behavior~=explore_preview_title]', text: 'The Best Clam Chowder'
+    assert_selector '[data-behavior~=explore_preview_body]', text: 'clams'
+
+    find('#preview [data-behavior~=modal_close]').click
+    assert_no_selector '#preview', visible: true
+  end
 end

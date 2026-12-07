@@ -1,7 +1,7 @@
 .add-grocery {
   display: inline-block;
   cursor: pointer;
-  background-image: url(<%= asset_path 'add-grocery.svg' %>);
+  background-image: url('add-grocery.svg');
   background-size: 100%;
   width: 28px;
   height: 24px;
@@ -11,7 +11,7 @@
   transition: opacity $transition;
 }
 .add-grocery--done {
-  background-image: url(<%= asset_path 'add-grocery-done.svg' %>);
+  background-image: url('add-grocery-done.svg');
   opacity: 1 !important;
 }
 

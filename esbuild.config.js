@@ -10,16 +10,20 @@ const nodeEnv = isProduction || isTest ? 'production' : 'development'
 const watch = process.argv.includes('--watch')
 
 const buildOptions = {
-  entryPoints: ['app/javascript/packs/components.js'],
+  entryPoints: {
+    application: 'app/javascript/application.js',
+    components: 'app/javascript/packs/components.js',
+    home: 'app/javascript/home.js',
+    explore: 'app/javascript/explore.js'
+  },
   outdir: 'app/assets/builds',
   bundle: true,
-  sourcemap: true,
+  sourcemap: !isProduction,
   format: 'iife',
   target: ['es2018'],
   minify: isProduction,
   loader: { '.js': 'jsx' },
   publicPath: '/assets',
-  banner: { js: '/* esbuild-bundle */' },
   define: {
     global: 'window',
     'process.env.NODE_ENV': JSON.stringify(nodeEnv)
