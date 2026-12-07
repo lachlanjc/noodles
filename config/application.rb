@@ -8,12 +8,11 @@ Bundler.require(*Rails.groups)
 
 module Noodles
   class Application < Rails::Application
-    # Initialize configuration defaults for Rails 7.0.
-    config.load_defaults 7.0
+    # Initialize configuration defaults for Rails 8.1.
+    config.load_defaults 8.1
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded.
-    config.active_job.queue_adapter = :delayed_job
   end
 end

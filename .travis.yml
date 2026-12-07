@@ -2,9 +2,8 @@ language: ruby
 services:
   - postgresql
 rvm:
-  - 3.2.11
+  - 3.4.13
 before_install:
-  - gem install bundler -v '2.4.22'
   - bundle install --without development --jobs=3 --retry=3
   - yarn install --frozen-lockfile
 script:

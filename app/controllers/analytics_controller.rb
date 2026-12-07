@@ -1,6 +1,6 @@
-require 'ostruct'
-
 class AnalyticsController < ApplicationController
+  LockedPage = Data.define(:type)
+
   before_action :authenticate
 
   def dashboard
@@ -21,6 +21,6 @@ class AnalyticsController < ApplicationController
 
   def authenticate
     a = user_signed_in? && current_user.id == 1
-    render_locked(OpenStruct.new(type: 'page')) unless a
+    render_locked(LockedPage.new(type: 'page')) unless a
   end
 end

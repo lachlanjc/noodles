@@ -1,6 +1,6 @@
 FROM node:22-slim AS node_base
 
-FROM ruby:3.2.11-slim-bookworm AS base
+FROM ruby:3.4.13-slim-bookworm AS base
 
 RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
@@ -16,8 +16,6 @@ RUN apt-get update -qq \
 WORKDIR /rails
 
 ENV BUNDLE_PATH=/usr/local/bundle
-
-RUN gem install bundler -v 2.4.22 --no-document
 
 FROM base AS build
 
