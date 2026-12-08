@@ -14,7 +14,8 @@ node_modules/
 passenger.3000.pid
 /public/packs
 /public/packs-test
-/tmp/paperclip_test
+/storage/*
+!/storage/.keep
 /tmp/screenshots
 /app/assets/builds/*
 !/app/assets/builds/.keep

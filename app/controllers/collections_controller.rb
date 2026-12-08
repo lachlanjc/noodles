@@ -6,7 +6,7 @@ class CollectionsController < ApplicationController
   before_action -> { hey_thats_my @collection }, except: %i[index create show share]
 
   def index
-    @collections = current_user.collections
+    @collections = current_user.collections.with_attached_photo
     @collections_json = CollectionListSerializer.serialize_collection(@collections)
     @collection = Collection.new
     respond_to do |format|
@@ -59,7 +59,7 @@ class CollectionsController < ApplicationController
   private
 
   def set_collection
-    @collection = Collection.includes(:user).find_by regular_or_shared_id
+    @collection = Collection.includes(:user).with_attached_photo.find_by regular_or_shared_id
     # raise_not_found
     @recipes = @collection.recipes
   end

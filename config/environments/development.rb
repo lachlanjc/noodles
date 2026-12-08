@@ -43,15 +43,8 @@ Rails.application.configure do
 
   Rails.application.routes.default_url_options[:host] = 'localhost:5100'
 
-  # Paperclip Settings
-  config.paperclip_defaults = {
-    storage: :s3,
-    bucket: 'noodles-assets-dev',
-    s3_credentials: {
-      access_key_id:     ENV['AWS_ACCESS_KEY_ID'],
-      secret_access_key: ENV['AWS_SECRET_ACCESS_KEY']
-    }
-  }
+  # Store uploaded files on S3 when AWS credentials are configured, or local disk otherwise.
+  config.active_storage.service = ENV['AWS_ACCESS_KEY_ID'].present? ? :amazon_dev : :local
 
   # Use an evented file watcher to asynchronously detect changes in source code,
   # routes, locales, etc. This feature depends on the listen gem.

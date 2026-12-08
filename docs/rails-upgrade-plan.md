@@ -50,9 +50,9 @@ This document is the shared source of truth across conversations, subagents, and
 | **3** | Rails `5.2.8.1` → `6.0.6.1`, Zeitwerk readiness, `kt-paperclip`, `gem 'jsbundling-rails'` | **Merged** | `#183` (`upgrade/phase-3-rails-6-0`) | `zeitwerk:check` + `140` unit/integration + `6` Chromium E2E tests verified |
 | **4** | Rails `6.0.6.1` → `6.1.7.x`, Ruby `2.7` → `3.1`, `URI.encode`, `prawnto_2` → `prawn`, AMS audit | **Merged** | `#184` (`upgrade/phase-4-rails-6-1-ruby-3-1`) | Rebased on `ruby:3.1.7-slim-bookworm`; direct `prawn` PDF + plain Ruby serializers; `142` + `6` Chromium E2E tests |
 | **5** | Rails `6.1.7.x` → `7.0.8.x`, Ruby `3.2`, Propshaft + `dartsass`/`esbuild` (drop Sprockets/Coffee/`rails-assets`) | **Merged** | `#185` (`upgrade/phase-5-rails-7-0-ruby-3-2-propshaft`) | `142` unit/integration + `7` Chromium E2E tests; no `node` in production |
-| **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | **In progress** | `upgrade/phase-6-7-rails-8-1-ruby-3-4` | Combined with Phase 7 directly to Rails `8.1.4.1` & Ruby `3.4.13` |
-| **7** | Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4`, simplify `EmailMeJob` | **In progress** | `upgrade/phase-6-7-rails-8-1-ruby-3-4` | Rails `8.1.4.1`, Ruby `3.4.13`, `:async` `EmailMeJob` + `safely`; `delayed_jobs` table retained until Phase 8 |
-| **8** | Zero-downtime `kt-paperclip` → Active Storage migration & legacy cleanup | Not started | — | In-place S3 backfill before column drops |
+| **6** | Rails `7.0.8.x` → `7.1.x` → `7.2.x`, Ruby `3.3` | **Merged** | `#188` (`upgrade/phase-6-7-rails-8-1-ruby-3-4`) | Combined with Phase 7 directly to Rails `8.1.4.1` & Ruby `3.4.13` |
+| **7** | Rails `7.2.x` → `8.0.x` → `8.1.x`, Ruby `3.4`, simplify `EmailMeJob` | **Merged** | `#188` (`upgrade/phase-6-7-rails-8-1-ruby-3-4`) | Rails `8.1.4.1`, Ruby `3.4.13`, `:async` `EmailMeJob` + `safely`; `delayed_jobs` table retained |
+| **8** | Zero-downtime `kt-paperclip` → Active Storage migration & legacy cleanup | **In progress (Release A+B)** | `upgrade/phase-8-active-storage` | Active Storage S3 + legacy fallback + in-place backfill; Release C column drops follow soak |
 
 ---
 
@@ -171,7 +171,13 @@ This document is the shared source of truth across conversations, subagents, and
   - Attach `has_one_attached :img` on `Recipe` and `has_one_attached :photo` on `Collection` (preserving 5 MB / 25 MB subscriber validations and fallback S3 URLs while cutting over).
   - Verify existing production photos, new uploads, deletes, and public share pages on Railway staging and production.
 - **Release C (Post-soak cleanup)**:
-  - Remove `kt-paperclip` and Paperclip configuration; add a cleanup migration dropping legacy `img_*` / `photo_*` columns (and `delayed_jobs` table).
+  - Remove `AttachableImage` legacy Paperclip URL fallback and `ActiveStoragePaperclipBackfill` / `active_storage:backfill_from_paperclip`; add a cleanup migration dropping legacy `img_*` / `photo_*` columns and the `delayed_jobs` table.
+- **Discovered notes**:
+  - Combined Releases A & B behind `AttachableImage` (`app/models/concerns/attachable_image.rb`): new uploads write to Active Storage (`has_one_attached`), reads prefer persisted Active Storage blobs (`rails_blob_path` / `rails_blob_url`), and un-backfilled records transparently fall back to legacy S3 URLs (`https://s3.amazonaws.com/<bucket>/<key>`) without touching existing Paperclip columns.
+  - Added `20261207120000_create_active_storage_tables.rb` (`active_storage_blobs`, `active_storage_attachments`, `active_storage_variant_records`) without dropping any columns or tables, and configured `config/storage.yml` `:amazon` / `:amazon_dev` S3 services with `AWS_S3_BUCKET` override support (`public: false` so uploads work with ACL-disabled buckets).
+  - Set `config.active_storage.variant_processor = :disabled` in `config/application.rb`, silencing the Rails 8.1 `image_processing` warning, and removed `kt-paperclip` from `Gemfile` and `imagemagick` / `file` from `Dockerfile` base stage.
+  - Added idempotent in-place backfill `ActiveStoragePaperclipBackfill` (`bin/rails active_storage:backfill_from_paperclip`, supporting `DRY_RUN=1`) using S3 `HeadObject` metadata and pre-marking `identified`/`analyzed` so existing S3 keys are registered with zero re-uploads.
+  - Fixed `Shareable#generate_shared_id` to assign `shared_id` in memory `before_validation` rather than calling `update_attribute` (which previously persisted unvalidated records and cleared Active Storage `attachment_changes` on create).
 
 ---
 

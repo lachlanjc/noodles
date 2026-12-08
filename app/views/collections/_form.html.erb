@@ -16,7 +16,7 @@
       </span>
     </div>
 
-    <%= link_to 'Open photo ↗', @collection.photo.url, target: '_blank', class: 'mlm grey-3 f5 lh' if @collection.imaged? %>
+    <%= link_to 'Open photo ↗', @collection.image_url, target: '_blank', class: 'mlm grey-3 f5 lh' if @collection.imaged? %>
   </div>
 
   <footer class="modal__footer">

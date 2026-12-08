@@ -7,7 +7,7 @@ class RecipeSerializer < BaseSerializer
              :shared_id, :path, :public_path
 
   def photo
-    object.img.url
+    object.image_url
   end
 
   def path

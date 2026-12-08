@@ -12,13 +12,18 @@ module Shareable
 
     before_validation :generate_shared_id,
                       on: :create
-    after_validation :regenerate_shared_id,
-                     on: :create,
-                     if: proc { |object| object.errors.any? }
   end
 
   def generate_shared_id
-    update_attribute(:shared_id, make_shared_id)
+    return if shared_id.present?
+
+    loop do
+      candidate = make_shared_id
+      if candidate.length >= 2 && !self.class.exists?(shared_id: candidate)
+        self.shared_id = candidate
+        break
+      end
+    end
   end
   alias regenerate_shared_id generate_shared_id
 
@@ -35,7 +40,8 @@ module Shareable
   end
 
   def media_url
-    photo_url || "#{root_url}/logo.png"
+    url = imaged? ? image_url(absolute: true) : photo_url
+    url.presence || "#{root_url.chomp('/')}/logo.png"
   end
 
   def twitter_url

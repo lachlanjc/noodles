@@ -2,6 +2,7 @@ class Recipe < ApplicationRecord
   belongs_to :user, touch: true
 
   include Shareable
+  include AttachableImage
 
   validates :title,
             presence: true,
@@ -9,15 +10,9 @@ class Recipe < ApplicationRecord
   validates :user_id,
             presence: true
 
-  has_attached_file :img,
-                    path: 'recipes/:id/img/:style.:extension',
-                    default_url: '',
-                    s3_region: ENV['AWS_REGION']
-  validates_attachment_content_type :img, content_type: /\Aimage\/.*\Z/
-  validates_with AttachmentSizeValidator, attributes: :img,
-                                          less_than: 5.megabytes, unless: :publisher_is_subscriber?
-  validates_with AttachmentSizeValidator, attributes: :img,
-                                          less_than: 25.megabytes, if: :publisher_is_subscriber?
+  has_one_attached_image :img,
+                         legacy_column_prefix: :img,
+                         legacy_key: ->(record, ext) { "recipes/#{record.id}/img/original.#{ext}" }
 
   before_update :collection_cleanup!
 
@@ -33,14 +28,6 @@ class Recipe < ApplicationRecord
     description.to_s.truncate(164)
   end
 
-  def imaged?
-    img.url.present?
-  end
-
-  def unimaged?
-    !imaged?
-  end
-
   def sample?
     shared_id == 'sample'
   end
@@ -52,7 +39,7 @@ class Recipe < ApplicationRecord
   end
 
   def photo_url
-    imaged? ? img.url : "#{ENV['SPLATTERED_URL']}/#{name}"
+    imaged? ? image_url : "#{ENV['SPLATTERED_URL']}/#{name}"
   end
 
   def public_url
@@ -68,6 +55,10 @@ class Recipe < ApplicationRecord
     @new.user_id = user.id
     @new.source = public_url
     @new.favorite = false
+    @new.shared_id = nil
+    %w[img_file_name img_content_type img_file_size img_updated_at].each do |col|
+      @new[col] = nil if @new.has_attribute?(col)
+    end
     @new.save
     recipe_path @new
   end

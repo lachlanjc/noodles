@@ -25,7 +25,7 @@
     dateModified: @recipe.updated_at,
     name: @recipe.title,
     description: @recipe.description,
-    image: @recipe.photo_url,
+    image: @recipe.media_url,
     recipeIngredient: @recipe.ingredients.to_s.lines.map(&:chomp!),
     recipeInstructions: @recipe.instructions.to_s.lines.map(&:chomp!),
     recipeYield: @recipe.serves,

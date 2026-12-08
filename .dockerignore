@@ -7,4 +7,5 @@ public/packs
 public/packs-test
 public/assets
 public/system
+storage/*
 .env*

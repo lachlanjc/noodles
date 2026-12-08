@@ -313,4 +313,94 @@ class ReactRenderingTest < ApplicationSystemTestCase
     find('#preview [data-behavior~=modal_close]').click
     assert_no_selector '#preview', visible: true
   end
+
+  test 'Active Storage recipe and collection photo uploads render cleanly across show, cook, share, and CollectionHeader' do
+    png_bytes = [
+      '89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C489',
+      '0000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082'
+    ].join.scan(/../).map { |x| x.to_i(16) }.pack('C*')
+
+    png_file = Tempfile.new(['system_photo', '.png'])
+    png_file.binmode
+    png_file.write(png_bytes)
+    png_file.rewind
+
+    recipe = Recipe.create!(
+      title: 'System Photo Recipe',
+      description: 'Testing Active Storage photo upload',
+      ingredients: 'Pasta',
+      instructions: '1. Boil water.',
+      user: users(:one)
+    )
+    collection = Collection.create!(
+      name: 'System Photo Collection',
+      description: 'Testing collection cover photo',
+      user: users(:one)
+    )
+
+    sign_in users(:one)
+
+    visit edit_recipe_path(recipe)
+    attach_file 'recipe_img', png_file.path, make_visible: true
+    assert_selector '[data-behavior~=editor_photo_cont]', visible: true
+    click_button 'Save'
+
+    assert_selector 'header.image-header'
+    assert_selector 'h1', text: 'System Photo Recipe'
+    assert recipe.reload.img.attached?
+    assert_equal [1, 1], evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const img = document.querySelector('#photo img');
+      if (!img) return done([0, 0]);
+      if (img.complete && img.naturalWidth > 0) return done([img.naturalWidth, img.naturalHeight]);
+      img.addEventListener('load', () => done([img.naturalWidth, img.naturalHeight]), { once: true });
+      img.addEventListener('error', () => done([-1, -1]), { once: true });
+    JS
+
+    visit cook_recipe_path(recipe)
+    assert_selector 'img.mx-auto.rounded'
+    assert_equal [1, 1], evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const img = document.querySelector('img.mx-auto.rounded');
+      if (!img) return done([0, 0]);
+      if (img.complete && img.naturalWidth > 0) return done([img.naturalWidth, img.naturalHeight]);
+      img.addEventListener('load', () => done([img.naturalWidth, img.naturalHeight]), { once: true });
+      img.addEventListener('error', () => done([-1, -1]), { once: true });
+    JS
+
+    visit collection_path(collection)
+    assert_selector '[data-react-class="CollectionPage"]'
+    find('a[href="#edit"]', text: 'Edit').click
+    assert_selector '#edit', visible: true
+    within('#edit') do
+      attach_file 'collection_photo', png_file.path, make_visible: true
+      click_button 'Save'
+    end
+
+    assert_no_selector '#edit', visible: true
+    assert_selector '[data-react-class="CollectionPage"] header.image-header[style*="/rails/active_storage/blobs/redirect/"]'
+    assert collection.reload.photo.attached?
+    expected_coll_url = collection.image_url
+    header_bg = evaluate_script("getComputedStyle(document.querySelector('[data-react-class=\"CollectionPage\"] header.image-header')).backgroundImage")
+    assert_includes header_bg, expected_coll_url
+
+    sign_out users(:one)
+    visit share_path(recipe.shared_id)
+    assert_selector 'header.image-header'
+    assert_selector 'h1', text: 'System Photo Recipe'
+    assert_equal [1, 1], evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const img = document.querySelector('#photo img');
+      if (!img) return done([0, 0]);
+      if (img.complete && img.naturalWidth > 0) return done([img.naturalWidth, img.naturalHeight]);
+      img.addEventListener('load', () => done([img.naturalWidth, img.naturalHeight]), { once: true });
+      img.addEventListener('error', () => done([-1, -1]), { once: true });
+    JS
+  ensure
+    recipe&.img&.purge
+    collection&.photo&.purge
+    recipe&.destroy
+    collection&.destroy
+    png_file&.close!
+  end
 end
