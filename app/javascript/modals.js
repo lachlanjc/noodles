@@ -27,12 +27,20 @@ export function initModals($) {
 
             $(document)
               .off('.modalize_close')
-              .on('click.modalize_close', '[data-behavior~=modal_overlay]', () => {
-                closeModal(modalId)
-              })
-              .on('click.modalize_close', '[data-behavior~=modal_close]', () => {
-                closeModal(modalId)
-              })
+              .on(
+                'click.modalize_close',
+                '[data-behavior~=modal_overlay]',
+                () => {
+                  closeModal(modalId)
+                }
+              )
+              .on(
+                'click.modalize_close',
+                '[data-behavior~=modal_close]',
+                () => {
+                  closeModal(modalId)
+                }
+              )
               .on('keydown.modalize_close', event => {
                 if (event.keyCode === 27) {
                   closeModal(modalId)
