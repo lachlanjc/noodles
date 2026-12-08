@@ -36,7 +36,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector 'h2', text: 'Let’s get cooking!'
   end
 
-  test 'recipe edit mounts Draft.js composers and saves updates' do
+  test 'recipe edit mounts Tiptap composers, supports markdown preview and paste, and saves updates' do
     recipe = Recipe.create!(
       title: 'Draft Cheese',
       description: 'Draft desc',
@@ -47,16 +47,53 @@ class ReactRenderingTest < ApplicationSystemTestCase
     sign_in users(:one)
     visit edit_recipe_path(recipe)
 
-    assert_selector '.DraftEditor-root', count: 4
-    assert_selector '.DraftEditor-root', text: 'Eat the cheese.'
-    assert_selector '.DraftEditor-root', text: 'Cheese'
+    assert_selector '.tiptap', count: 4
+    assert_selector '#recipe_instructions .tiptap ol li', text: 'Eat the cheese.'
+    assert_selector '#recipe_ingredients .tiptap', text: 'Cheese'
+
+    # Live markdown visual preview when typing
+    notes_editor = find('#recipe_notes .tiptap')
+    notes_editor.click
+    notes_editor.send_keys('# Tip', :enter, '**Serve warm**')
+    assert_selector '#recipe_notes .tiptap h1', text: 'Tip'
+    assert_selector '#recipe_notes .tiptap strong', text: 'Serve warm'
+
+    # Copy serializes selection back to Markdown text/plain
+    notes_editor.send_keys([:control, 'a'])
+    copied_markdown = evaluate_script(<<~JS)
+      (() => {
+        const el = document.querySelector('#recipe_notes .tiptap');
+        const dt = new DataTransfer();
+        const evt = new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true });
+        el.dispatchEvent(evt);
+        return dt.getData('text/plain');
+      })()
+    JS
+    assert_includes copied_markdown, '# Tip'
+    assert_includes copied_markdown, '**Serve warm**'
+
+    # Strip pasted HTML styles while parsing pasted markdown
+    execute_script(<<~JS)
+      const el = document.querySelector('#recipe_description .tiptap');
+      const dt = new DataTransfer();
+      dt.setData('text/html', '<span style="color: red; font-size: 40px;">Ignored HTML</span>');
+      dt.setData('text/plain', 'Fresh **mozzarella**');
+      const evt = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      el.dispatchEvent(evt);
+    JS
+    assert_selector '#recipe_description .tiptap strong', text: 'mozzarella'
+    assert_no_selector '#recipe_description .tiptap span[style]'
 
     fill_in 'recipe_title', with: 'Even Better Cheese'
     click_button 'Save'
 
     assert_selector 'h1', text: 'Even Better Cheese'
     assert_selector '[data-react-class="FlashContainer"] [data-behavior="flash"]', text: 'Saved!', visible: :all
-    assert_equal 'Even Better Cheese', recipe.reload.title
+    recipe.reload
+    assert_equal 'Even Better Cheese', recipe.title
+    assert_includes recipe.notes, '# Tip'
+    assert_includes recipe.notes, '**Serve warm**'
+    assert_includes recipe.description, '**mozzarella**'
   ensure
     recipe&.destroy
   end
