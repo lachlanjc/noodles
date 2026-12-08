@@ -1,4 +1,6 @@
-#!/bin/bash -i
-bundle install --quiet
-yarn --prefer-offline
-bundle exec foreman start -f Procfile.dev
+#!/usr/bin/env bash
+set -e
+
+bundle check >/dev/null 2>&1 || bundle install --quiet
+bun install --frozen-lockfile --silent 2>/dev/null || bun install
+exec bundle exec foreman start -f Procfile.dev -p 3000
