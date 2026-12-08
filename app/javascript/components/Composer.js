@@ -1,56 +1,56 @@
-import React, { Component } from 'react'
-import Editor from 'draft-js-plugins-editor'
-import createMarkdownPlugin from 'draft-js-markdown-plugin'
-import { mdToDraftjs, draftjsToMd } from 'draftjs-md-converter'
-import {
-  EditorState,
-  ContentState,
-  convertToRaw,
-  convertFromRaw
-} from 'draft-js'
+import React, { useEffect, useRef } from 'react'
+import { Editor } from '@tiptap/core'
+import StarterKit from '@tiptap/starter-kit'
+import { Markdown } from '@tiptap/markdown'
 
 const FIELD_SELECTOR = '[data-behavior~=composer_field]'
 
-class Composer extends Component {
-  state = {
-    name: '',
-    body: EditorState.createEmpty(),
-    plugins: [createMarkdownPlugin()]
-  }
+function Composer({ name, id }) {
+  const containerRef = useRef(null)
 
-  componentDidMount() {
-    this.fieldSelector = `${FIELD_SELECTOR}[name='${this.props.name}']`
-    const value = $(this.fieldSelector).val()
-    if (!_.isEmpty(value)) {
-      const raw = mdToDraftjs(value)
-      const body = EditorState.createWithContent(convertFromRaw(raw))
-      this.setState({ body })
+  useEffect(() => {
+    const fieldSelector = `${FIELD_SELECTOR}[name='${name}']`
+    const initialValue = $(fieldSelector).val() || ''
+
+    const editor = new Editor({
+      element: containerRef.current,
+      extensions: [
+        StarterKit,
+        Markdown.configure({ markedOptions: { breaks: true } })
+      ],
+      content: initialValue,
+      contentType: 'markdown',
+      editorProps: {
+        attributes: {
+          spellcheck: 'true',
+          autocapitalize: 'sentences',
+          autocomplete: 'on',
+          autocorrect: 'on'
+        },
+        clipboardTextSerializer: slice =>
+          editor.markdown.serialize({
+            type: 'doc',
+            content: slice.content.toJSON() || []
+          }),
+        handlePaste: (_view, event) => {
+          const text =
+            event.clipboardData && event.clipboardData.getData('text/plain')
+          if (!text) return false
+          editor.commands.insertContent(text, { contentType: 'markdown' })
+          return true
+        }
+      },
+      onUpdate: ({ editor: currentEditor }) => {
+        $(fieldSelector).val(currentEditor.getMarkdown())
+      }
+    })
+
+    return () => {
+      editor.destroy()
     }
-  }
+  }, [name])
 
-  changeBody = body => {
-    this.setState({ body })
-    const content = this.state.body.getCurrentContent()
-    const text = draftjsToMd(convertToRaw(content))
-    $(this.fieldSelector).val(text)
-  }
-
-  render() {
-    const { plugins, body } = this.state
-    return (
-      <Editor
-        editorState={body}
-        onChange={e => this.changeBody(e)}
-        plugins={plugins}
-        spellCheck={true}
-        autoCapitalize="sentences"
-        autoComplete="on"
-        autoCorrect="on"
-        stripPastedStyles={true}
-        {...this.props}
-      />
-    )
-  }
+  return <div ref={containerRef} id={id} />
 }
 
 export default Composer
