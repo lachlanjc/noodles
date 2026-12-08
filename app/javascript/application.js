@@ -6,6 +6,7 @@ import ClipboardJS from 'clipboard'
 
 import { initModals } from './modals'
 import { initGlobal } from './global'
+import { initPasskeys } from './passkeys'
 
 window.$ = window.jQuery = $
 window._ = _
@@ -24,6 +25,7 @@ $.ajaxPrefilter((options, _originalOptions, xhr) => {
 
 initModals($)
 const N = initGlobal($, _)
+initPasskeys()
 
 N.toggleMenu = m => {
   $(m).find('[data-behavior~=menu_content]').slideToggle(100)
