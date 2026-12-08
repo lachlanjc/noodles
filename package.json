@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bun bun.config.js",
     "build:css": "bun sass.config.js",
-    "fmt": "bunx prettier app/javascript/**/*.js --single-quote --no-semi --write",
+    "fmt": "bun fmt --no-script app/javascript bun.config.js sass.config.js",
     "start": "./bin/server"
   },
   "repository": {

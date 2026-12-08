@@ -1,0 +1,3 @@
+[fmt]
+singleQuote = true
+semi = false
