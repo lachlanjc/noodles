@@ -42,8 +42,7 @@ N.addGroceries = el => {
   }
 }
 
-N.getFontSize = () =>
-  _.toNumber(_.replace($('html').css('font-size'), 'px', ''))
+N.getFontSize = () => _.toNumber(_.replace($('html').css('font-size'), 'px', ''))
 
 N.changeFontSize = a => {
   $('html').css('font-size', N.getFontSize() + a)
@@ -75,15 +74,11 @@ $(document).on('click', '[data-behavior~=flash]', function onFlashClick() {
   $(this).fadeOut('fast')
 })
 
-$(document).on(
-  'keydown',
-  'action, [data-behavior~=r_fav]',
-  function onKeyTrigger(e) {
-    if (e.keyCode === 32 || e.keyCode === 13) {
-      $(this).click()
-    }
+$(document).on('keydown', 'action, [data-behavior~=r_fav]', function onKeyTrigger(e) {
+  if (e.keyCode === 32 || e.keyCode === 13) {
+    $(this).click()
   }
-)
+})
 
 $(document).on(
   'ajax:success',
@@ -107,40 +102,26 @@ $(document).on(
   }
 )
 
-$(document).on(
-  'ajax:error',
-  '[data-behavior~=inline_signup_form]',
-  function onSignupError() {
-    $(this).toggleClass(
-      'busy busy--large mx-auto bg-darken-1 border rounded pvm mt2 tc'
-    )
-    $('[data-behavior~=inline_signup_error]').toggleClass('dn')
-  }
-)
+$(document).on('ajax:error', '[data-behavior~=inline_signup_form]', function onSignupError() {
+  $(this).toggleClass('busy busy--large mx-auto bg-darken-1 border rounded pvm mt2 tc')
+  $('[data-behavior~=inline_signup_error]').toggleClass('dn')
+})
 
 $(document).on('click', '[data-behavior~=print]', () => {
   window.print()
 })
 
-$(document).on(
-  'click',
-  '[data-behavior~=add_grocery]',
-  function onAddGrocery() {
-    const t = $(this)
-    $.post('/groceries', { grocery: { name: t.data('value') } }, () => {
-      t.addClass('add-grocery--done')
-      t.attr('aria-label', 'Added!')
-    })
-  }
-)
+$(document).on('click', '[data-behavior~=add_grocery]', function onAddGrocery() {
+  const t = $(this)
+  $.post('/groceries', { grocery: { name: t.data('value') } }, () => {
+    t.addClass('add-grocery--done')
+    t.attr('aria-label', 'Added!')
+  })
+})
 
-$(document).on(
-  'click',
-  '[data-behavior~=grocery_suggestion]',
-  function onGrocerySuggestion() {
-    N.updateGroceryName($(this).text(), false)
-  }
-)
+$(document).on('click', '[data-behavior~=grocery_suggestion]', function onGrocerySuggestion() {
+  N.updateGroceryName($(this).text(), false)
+})
 
 $(document).on('click', '[data-behavior~=autoselect]', e => {
   const t = e.target
@@ -153,25 +134,21 @@ $(document).on('click', '[data-behavior~=photo_button]', () => {
   if (field) field.click()
 })
 
-$(document).on(
-  'click',
-  '[data-behavior~=remove_current_photo]',
-  function onRemovePhoto() {
-    const t = $(this)
-    const d = t.find('[data-behavior~=description]')
-    const p = N.s('editor_photo_preview')
-    d.text('Removing photo...')
-    const v = 'blur(1px) grayscale(1)'
-    p.css({ filter: v, '-webkit-filter': v })
-    $('[data-behavior~=photo_field]').val(null)
-    $.get($(this).data('href'), () => {
-      d.text('Removed!')
-      N.s('editor_photo_cont').hide(256, () => p.attr('style', ''))
-      t.hide('slow')
-    })
-    N.s('recipe_errors').hide(256)
-  }
-)
+$(document).on('click', '[data-behavior~=remove_current_photo]', function onRemovePhoto() {
+  const t = $(this)
+  const d = t.find('[data-behavior~=description]')
+  const p = N.s('editor_photo_preview')
+  d.text('Removing photo...')
+  const v = 'blur(1px) grayscale(1)'
+  p.css({ filter: v, '-webkit-filter': v })
+  $('[data-behavior~=photo_field]').val(null)
+  $.get($(this).data('href'), () => {
+    d.text('Removed!')
+    N.s('editor_photo_cont').hide(256, () => p.attr('style', ''))
+    t.hide('slow')
+  })
+  N.s('recipe_errors').hide(256)
+})
 
 $(document).on('click', '[data-behavior~=font_dec]', () => {
   N.changeFontSize(-2)
@@ -181,13 +158,9 @@ $(document).on('click', '[data-behavior~=font_inc]', () => {
   N.changeFontSize(2)
 })
 
-$(document).on(
-  'click',
-  '[data-behavior~=checklist_item]',
-  function onChecklistClick() {
-    $(this).toggleClass('checked')
-  }
-)
+$(document).on('click', '[data-behavior~=checklist_item]', function onChecklistClick() {
+  $(this).toggleClass('checked')
+})
 
 $(document).on('submit', '[data-behavior~=clip_form]', () => {
   N.track('clips-recipe', { URL: N.s('clip_url').val() })
@@ -225,9 +198,7 @@ $(document).on('turbolinks:load', () => {
   $(document)
     .off('click.embed_trigger')
     .one('click.embed_trigger', '[data-behavior~=embed_trigger]', () => {
-      $('#embed').append(
-        $('#embed [data-behavior~=copy]').data('clipboard-text')
-      )
+      $('#embed').append($('#embed [data-behavior~=copy]').data('clipboard-text'))
       $('.section-header').show(0)
     })
 
@@ -249,30 +220,18 @@ $(document).on('turbolinks:load', () => {
           N.s('recipe_colls_submit').remove()
           N.s('recipe_add_colls').hide()
           N.s('recipe_colls_inactive').show()
-          $(document).on(
-            'change.recipe_colls',
-            '[data-behavior~=recipe_colls_check]',
-            () => {
-              const form = N.s('recipe_colls_form')[0]
-              if (form) Rails.fire(form, 'submit')
-            }
-          )
+          $(document).on('change.recipe_colls', '[data-behavior~=recipe_colls_check]', () => {
+            const form = N.s('recipe_colls_form')[0]
+            if (form) Rails.fire(form, 'submit')
+          })
         }
-        $(document).on(
-          'click.recipe_colls',
-          '[data-behavior~=recipe_add_colls]',
-          () => {
-            N.s('recipe_add_colls').fadeOut('fast')
-            N.s('recipe_colls_inactive').fadeIn('fast')
-          }
-        )
-        $(document).on(
-          'change.recipe_colls',
-          '[data-behavior~=recipe_colls_check]',
-          () => {
-            N.s('recipe_colls_submit').fadeIn('fast')
-          }
-        )
+        $(document).on('click.recipe_colls', '[data-behavior~=recipe_add_colls]', () => {
+          N.s('recipe_add_colls').fadeOut('fast')
+          N.s('recipe_colls_inactive').fadeIn('fast')
+        })
+        $(document).on('change.recipe_colls', '[data-behavior~=recipe_colls_check]', () => {
+          N.s('recipe_colls_submit').fadeIn('fast')
+        })
         $(document).on(
           'ajax:error.recipe_colls',
           '[data-behavior~=recipe_colls_form]',
@@ -326,14 +285,10 @@ $(document).on('turbolinks:load', () => {
       r.addEventListener(
         'load',
         () => {
-          $('[data-behavior~=editor_photo]').animate(
-            { height: 64 },
-            150,
-            () => {
-              $('[data-behavior~=editor_photo_preview]').attr('src', r.result)
-              $('[data-behavior~=editor_photo_cont]').show()
-            }
-          )
+          $('[data-behavior~=editor_photo]').animate({ height: 64 }, 150, () => {
+            $('[data-behavior~=editor_photo_preview]').attr('src', r.result)
+            $('[data-behavior~=editor_photo_cont]').show()
+          })
         },
         false
       )
@@ -345,10 +300,7 @@ $(document).on('turbolinks:load', () => {
     $('html').css('font-size', 16)
   }
 
-  $('[data-behavior~=cook_photo_field]').on(
-    'change',
-    function onCookPhotoChange() {
-      $(this)[0].form.submit()
-    }
-  )
+  $('[data-behavior~=cook_photo_field]').on('change', function onCookPhotoChange() {
+    $(this)[0].form.submit()
+  })
 })

@@ -36,9 +36,7 @@ class GroceriesForm extends Component {
     if (_.isEmpty(searchText) || searchText.length < 2) {
       this.setState({ suggestions: [] })
     } else {
-      const suggestions = _.filter(allSuggestions, l =>
-        _.lowerCase(l).match(searchText)
-      )
+      const suggestions = _.filter(allSuggestions, l => _.lowerCase(l).match(searchText))
       this.setState({ suggestions })
     }
   }
@@ -85,19 +83,13 @@ class GroceriesForm extends Component {
               paddingBottom: 4
             }}
           />
-          {!hideSubmit && (
-            <Button is="input" type="submit" color="blue" sm value="Save" />
-          )}
+          {!hideSubmit && <Button is="input" type="submit" color="blue" sm value="Save" />}
         </div>
         {makeSuggestions && !_.isEmpty(suggestions) && (
           <div
             className="mts flex flex-rows fas lh-title"
             children={[
-              <div
-                className="flex-i fac mrs"
-                style={{ paddingTop: 4 }}
-                key="icon-assistant"
-              >
+              <div className="flex-i fac mrs" style={{ paddingTop: 4 }} key="icon-assistant">
                 <Icon glyph="rep" size={22} className="grey-3" />
               </div>,
               _.map(suggestions, (item, i) => (

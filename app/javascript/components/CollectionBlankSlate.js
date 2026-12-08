@@ -13,15 +13,9 @@ const CollectionBlankSlate = ({ id, pub = true }) =>
   ) : (
     <BlankSlate className="bg-white" margin="mtn">
       {heading}
-      <p className="mvm">
-        Create a new recipe, or add an existing one from its page.
-      </p>
+      <p className="mvm">Create a new recipe, or add an existing one from its page.</p>
       <footer className="flex fjc">
-        <Button
-          color="blue"
-          href={`/recipes/new?collection=${id}`}
-          children="New recipe"
-        />
+        <Button color="blue" href={`/recipes/new?collection=${id}`} children="New recipe" />
         <Spacer x={16} />
         <Button href="/recipes" color="grey-3" children="Find a recipe" />
       </footer>

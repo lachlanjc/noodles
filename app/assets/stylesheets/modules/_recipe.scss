@@ -1,12 +1,13 @@
-.DraftEditor-root .public-DraftEditor-content {
+.tiptap {
   min-height: 4rem;
   font-family: $serif-font-family;
   line-height: 1.6;
+  outline: none;
   * {
     font-style: normal !important;
   }
 }
-.DraftEditor-root .public-DraftEditor-content,
+.tiptap,
 .recipe__ingredients {
   h1,
   h2 {
@@ -17,6 +18,7 @@
     line-height: inherit;
   }
 
+  em,
   span[style^='font-style: italic'],
   u {
     border-bottom: 1px solid $grey-4;

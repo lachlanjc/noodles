@@ -1,3 +1,4 @@
 [fmt]
+printWidth = 96
 singleQuote = true
 semi = false

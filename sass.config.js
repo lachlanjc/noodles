@@ -3,8 +3,7 @@ import path from 'path'
 import * as sass from 'sass'
 
 const isProduction =
-  process.env.RAILS_ENV === 'production' ||
-  process.env.NODE_ENV === 'production'
+  process.env.RAILS_ENV === 'production' || process.env.NODE_ENV === 'production'
 const watch = process.argv.includes('--watch')
 
 const loadPath = path.resolve('app/assets/stylesheets')

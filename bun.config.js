@@ -2,10 +2,8 @@ import fs from 'fs'
 import path from 'path'
 
 const isProduction =
-  process.env.RAILS_ENV === 'production' ||
-  process.env.NODE_ENV === 'production'
-const isTest =
-  process.env.RAILS_ENV === 'test' || process.env.NODE_ENV === 'test'
+  process.env.RAILS_ENV === 'production' || process.env.NODE_ENV === 'production'
+const isTest = process.env.RAILS_ENV === 'test' || process.env.NODE_ENV === 'test'
 const nodeEnv = isProduction || isTest ? 'production' : 'development'
 const watch = process.argv.includes('--watch')
 

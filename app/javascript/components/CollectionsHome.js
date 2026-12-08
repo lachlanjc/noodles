@@ -10,13 +10,7 @@ const CollectionsHome = ({ collections, ...props }) => (
   <SplitLayout
     heading="Collections"
     sidebar={
-      <ModalLink
-        is="btn"
-        name="new"
-        primary
-        color="blue"
-        className="flex-i fac"
-      >
+      <ModalLink is="btn" name="new" primary color="blue" className="flex-i fac">
         <Icon glyph="plus" size={28} />
         <span>New collection</span>
       </ModalLink>

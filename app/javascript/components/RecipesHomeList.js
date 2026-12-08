@@ -15,12 +15,7 @@ const RecipesHomeList = ({ recipes }) => (
       borderRadius: 10
     }}
   >
-    <RecipeList
-      recipesCore={recipes}
-      pub={false}
-      createFromSearch
-      searchCommands
-    >
+    <RecipeList recipesCore={recipes} pub={false} createFromSearch searchCommands>
       <RecipeListComplication
         href={_.sample(_.map(recipes, _.property('path')))}
         glyph="rep"

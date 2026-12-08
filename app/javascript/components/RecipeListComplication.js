@@ -2,13 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import Icon from './Icon'
 
-const RecipeListComplication = ({
-  is = 'a',
-  tooltip,
-  glyph,
-  color = 'grey-3',
-  ...props
-}) => {
+const RecipeListComplication = ({ is = 'a', tooltip, glyph, color = 'grey-3', ...props }) => {
   const Component = is
   return (
     <Component
