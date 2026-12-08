@@ -14,10 +14,7 @@ function Composer({ name, id }) {
 
     const editor = new Editor({
       element: containerRef.current,
-      extensions: [
-        StarterKit,
-        Markdown.configure({ markedOptions: { breaks: true } })
-      ],
+      extensions: [StarterKit, Markdown.configure({ markedOptions: { breaks: true } })],
       content: initialValue,
       contentType: 'markdown',
       editorProps: {
@@ -33,8 +30,7 @@ function Composer({ name, id }) {
             content: slice.content.toJSON() || []
           }),
         handlePaste: (_view, event) => {
-          const text =
-            event.clipboardData && event.clipboardData.getData('text/plain')
+          const text = event.clipboardData && event.clipboardData.getData('text/plain')
           if (!text) return false
           editor.commands.insertContent(text, { contentType: 'markdown' })
           return true

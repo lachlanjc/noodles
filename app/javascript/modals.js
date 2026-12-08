@@ -5,9 +5,7 @@ export function initModals($) {
         top: 33,
         overlay: 0.8
       }
-      const overlay = $(
-        '<div class="modal__overlay" data-behavior="modal_overlay"></div>'
-      )
+      const overlay = $('<div class="modal__overlay" data-behavior="modal_overlay"></div>')
       if ($('.modal__overlay').length === 0) {
         $('body').append(overlay)
       }

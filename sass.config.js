@@ -1,13 +1,13 @@
-const fs = require('fs')
-const path = require('path')
-const sass = require('sass')
+import fs from 'fs'
+import path from 'path'
+import * as sass from 'sass'
 
 const isProduction =
-  process.env.RAILS_ENV === 'production' ||
-  process.env.NODE_ENV === 'production'
+  process.env.RAILS_ENV === 'production' || process.env.NODE_ENV === 'production'
+const watch = process.argv.includes('--watch')
 
-const loadPath = path.resolve(__dirname, 'app/assets/stylesheets')
-const outDir = path.resolve(__dirname, 'app/assets/builds')
+const loadPath = path.resolve('app/assets/stylesheets')
+const outDir = path.resolve('app/assets/builds')
 const entrypoints = ['application', 'home', 'embed']
 
 function compileAll() {
@@ -26,3 +26,18 @@ function compileAll() {
 }
 
 compileAll()
+
+if (watch) {
+  let timer
+  console.log('Watching app/assets/stylesheets...')
+  fs.watch(loadPath, { recursive: true }, () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      try {
+        compileAll()
+      } catch (err) {
+        console.error(err.message)
+      }
+    }, 50)
+  })
+}

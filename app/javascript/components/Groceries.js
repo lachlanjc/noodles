@@ -13,8 +13,7 @@ import Icon from './Icon'
 
 const mailto = items =>
   `mailto:?subject=Grocery%20list&body=${encodeURIComponent(
-    _.join(_.map(items, 'name'), '\n') +
-      '\n\nList from Noodles: https://getnoodl.es/'
+    _.join(_.map(items, 'name'), '\n') + '\n\nList from Noodles: https://getnoodl.es/'
   )}`
 
 const Groceries = ({ groceries }) => (
@@ -32,10 +31,7 @@ const Groceries = ({ groceries }) => (
       {_.isEmpty(groceries) ? (
         <GroceriesBlankSlate />
       ) : (
-        [
-          <GroceriesList items={groceries} key="list" />,
-          <GroceriesForm key="add" />
-        ]
+        [<GroceriesList items={groceries} key="list" />, <GroceriesForm key="add" />]
       )}
     </Document>
     <footer className="flex flex-cols flex-rows-ns fac-ns fjc-ns fjc phm mtm mbxl dn-p">

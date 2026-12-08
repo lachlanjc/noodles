@@ -232,7 +232,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     Grocery.where(user: users(:one), name: %w[Milk Spinach]).destroy_all
   end
 
-  test 'landing page modal, explore masonry preview, and jQuery AJAX CSRF header work via Propshaft and esbuild' do
+  test 'landing page modal, explore masonry preview, and jQuery AJAX CSRF header work via Propshaft and Bun' do
     visit root_path
 
     assert_selector 'h1', text: 'Cook with superpowers.'

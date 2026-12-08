@@ -2,9 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import Icon, { CollectionsIcon } from './Icon'
 
-const RecipeListItemIcon = props => (
-  <Icon size={28} className="mls" {...props} />
-)
+const RecipeListItemIcon = props => <Icon size={28} className="mls" {...props} />
 
 const RecipeListItem = ({ recipe, pub }) => {
   const { title, description, shared_id, path, public_path } = recipe
@@ -18,9 +16,7 @@ const RecipeListItem = ({ recipe, pub }) => {
           {recipe.notes && <RecipeListItemIcon glyph="post" />}
           {recipe.photo && <RecipeListItemIcon glyph="photo" />}
           {recipe.web && <RecipeListItemIcon glyph="link" />}
-          {recipe.favorite && (
-            <RecipeListItemIcon glyph="like-fill" className="mls pink" />
-          )}
+          {recipe.favorite && <RecipeListItemIcon glyph="like-fill" className="mls pink" />}
         </div>
         <h3 className="man" children={title} />
         <p className="man text truncate grey-3">{description}</p>

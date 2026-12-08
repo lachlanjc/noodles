@@ -80,23 +80,27 @@ $(document).on('keydown', 'action, [data-behavior~=r_fav]', function onKeyTrigge
   }
 })
 
-$(document).on('ajax:success', '[data-behavior~=inline_signup_form]', function onSignupSuccess() {
-  const t = $(this)
-  const b = $('[data-behavior~=inline_signup_btn]')
-  if (b.length) {
-    b.blur()
-    b.hide()
-    b.parent().append('<p class="blue b">Signed up! Thanks 😊</p>')
+$(document).on(
+  'ajax:success',
+  '[data-behavior~=inline_signup_form]',
+  function onSignupSuccess() {
+    const t = $(this)
+    const b = $('[data-behavior~=inline_signup_btn]')
+    if (b.length) {
+      b.blur()
+      b.hide()
+      b.parent().append('<p class="blue b">Signed up! Thanks 😊</p>')
+    }
+    t.closest('.modal').find('[data-behavior~=modal_close]').click()
+    const u = window.location.pathname
+    const r = !_.isEmpty(u.match('explore'))
+      ? () => location.reload()
+      : () => {
+          window.location = '/recipes'
+        }
+    setTimeout(r, 600)
   }
-  t.closest('.modal').find('[data-behavior~=modal_close]').click()
-  const u = window.location.pathname
-  const r = !_.isEmpty(u.match('explore'))
-    ? () => location.reload()
-    : () => {
-        window.location = '/recipes'
-      }
-  setTimeout(r, 600)
-})
+)
 
 $(document).on('ajax:error', '[data-behavior~=inline_signup_form]', function onSignupError() {
   $(this).toggleClass('busy busy--large mx-auto bg-darken-1 border rounded pvm mt2 tc')
@@ -176,12 +180,15 @@ $(document).on('turbolinks:load', () => {
 
   window.totalModalize()
 
-  $('[data-behavior~=inline_signup_form]').on('ajax:beforeSend', function onInlineSignupBeforeSend() {
-    const t = $(this)
-    t.html(null)
-    t.toggleClass('busy busy--large mx-auto')
-    t.find('[data-behavior~=hide_on_inline_submit]').hide()
-  })
+  $('[data-behavior~=inline_signup_form]').on(
+    'ajax:beforeSend',
+    function onInlineSignupBeforeSend() {
+      const t = $(this)
+      t.html(null)
+      t.toggleClass('busy busy--large mx-auto')
+      t.find('[data-behavior~=hide_on_inline_submit]').hide()
+    }
+  )
 
   $('[data-behavior~=r_fav_trigger]').on('change', function onFavChange() {
     $(this)[0].form.submit()
@@ -225,13 +232,21 @@ $(document).on('turbolinks:load', () => {
         $(document).on('change.recipe_colls', '[data-behavior~=recipe_colls_check]', () => {
           N.s('recipe_colls_submit').fadeIn('fast')
         })
-        $(document).on('ajax:error.recipe_colls', '[data-behavior~=recipe_colls_form]', (one, two) => {
-          N.s('recipe_colls_form').find('input[type=submit]').text('!!!!')
-          console.error(one, two)
-        })
-        $(document).on('ajax:success.recipe_colls', '[data-behavior~=recipe_colls_form]', () => {
-          N.s('recipe_colls_submit').fadeOut('fast')
-        })
+        $(document).on(
+          'ajax:error.recipe_colls',
+          '[data-behavior~=recipe_colls_form]',
+          (one, two) => {
+            N.s('recipe_colls_form').find('input[type=submit]').text('!!!!')
+            console.error(one, two)
+          }
+        )
+        $(document).on(
+          'ajax:success.recipe_colls',
+          '[data-behavior~=recipe_colls_form]',
+          () => {
+            N.s('recipe_colls_submit').fadeOut('fast')
+          }
+        )
       })
     }
   }

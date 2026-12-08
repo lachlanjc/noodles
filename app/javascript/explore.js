@@ -102,14 +102,18 @@ $(document).on('turbolinks:load', () => {
   f.on('keypress.explore', _.debounce(searchActions, 400))
   f.on('change.explore', _.debounce(logSearchToAnalytics, 1000))
 
-  $(document).on('click.explore', '[data-behavior~=explore_clear_search]', function onClearSearch() {
-    $(this).hide('fast')
-    $('[data-behavior~=explore_search_field]').val(null)
-    $('[data-behavior~=explore_results_container]').removeClass('busy busy--large')
-    $('[data-behavior~=explore_masonry_grid]').remove()
-    $('[data-behavior~=explore_suggestions]').fadeIn()
-    window.history.replaceState(null, null, '/explore')
-  })
+  $(document).on(
+    'click.explore',
+    '[data-behavior~=explore_clear_search]',
+    function onClearSearch() {
+      $(this).hide('fast')
+      $('[data-behavior~=explore_search_field]').val(null)
+      $('[data-behavior~=explore_results_container]').removeClass('busy busy--large')
+      $('[data-behavior~=explore_masonry_grid]').remove()
+      $('[data-behavior~=explore_suggestions]').fadeIn()
+      window.history.replaceState(null, null, '/explore')
+    }
+  )
 
   $(document).on('click.explore', '[data-behavior~=explore_preview]', function onPreview() {
     const t = $(this)
@@ -149,29 +153,33 @@ $(document).on('turbolinks:load', () => {
     })
   })
 
-  $(document).on('click.explore', '[data-behavior~=explore_clip_from_preview]', function onClip() {
-    const t = $(this)
-    t.text('')
-    t.attr('class', 'btn busy db mtm mx-auto')
-    const u = t.data('url')
+  $(document).on(
+    'click.explore',
+    '[data-behavior~=explore_clip_from_preview]',
+    function onClip() {
+      const t = $(this)
+      t.text('')
+      t.attr('class', 'btn busy db mtm mx-auto')
+      const u = t.data('url')
 
-    $.get(`/save?url=${u}`, s => {
-      $('[data-behavior~=explore_clipped_open]').attr('href', `/recipes/${s}`)
-      t.fadeOut(128)
-      $('[data-behavior~=explore_clipped_open]').fadeIn(128)
+      $.get(`/save?url=${u}`, s => {
+        $('[data-behavior~=explore_clipped_open]').attr('href', `/recipes/${s}`)
+        t.fadeOut(128)
+        $('[data-behavior~=explore_clipped_open]').fadeIn(128)
 
-      if (typeof window.heap !== 'undefined') {
-        window.heap.track('Clips Recipe', { URL: u })
-      }
+        if (typeof window.heap !== 'undefined') {
+          window.heap.track('Clips Recipe', { URL: u })
+        }
 
-      setTimeout(() => {
-        $('[data-behavior~=modal_overlay]').fadeOut(256)
-        $('[data-behavior~=explore_preview_modal]').fadeOut(256, () => {
-          t.text('Clip')
-          t.attr('class', 'btn btn--primary bg-blue')
-          t.hide(0)
-        })
-      }, 1024)
-    })
-  })
+        setTimeout(() => {
+          $('[data-behavior~=modal_overlay]').fadeOut(256)
+          $('[data-behavior~=explore_preview_modal]').fadeOut(256, () => {
+            t.text('Clip')
+            t.attr('class', 'btn btn--primary bg-blue')
+            t.hide(0)
+          })
+        }, 1024)
+      })
+    }
+  )
 })

@@ -30,9 +30,7 @@ class GroceriesCheckbox extends Component {
   }
 
   handleClick(e) {
-    const completedAt = _.isEmpty(this.state.completedAt)
-      ? new Date().toISOString()
-      : null
+    const completedAt = _.isEmpty(this.state.completedAt) ? new Date().toISOString() : null
     this.setState({ completedAt })
 
     const data = JSON.stringify({
@@ -57,13 +55,7 @@ class GroceriesCheckbox extends Component {
   }
 
   render() {
-    const {
-      name,
-      id,
-      completedAt,
-      showCompleted = false,
-      ...props
-    } = this.props
+    const { name, id, completedAt, showCompleted = false, ...props } = this.props
     const completed = !_.isEmpty(this.state.completedAt)
     const date = showCompleted && new Date(completedAt).toLocaleDateString()
     const cx = {
@@ -100,11 +92,7 @@ class GroceriesCheckbox extends Component {
           <span className="man">{name}</span>
         </div>
         <div className="flex fac" ref={a => (this.delete = a)}>
-          <Icon
-            glyph="delete"
-            size={22}
-            className="groceries__item__delete red mls"
-          />
+          <Icon glyph="delete" size={22} className="groceries__item__delete red mls" />
           {date && <span className="f5 grey-3 mls" children={date} />}
         </div>
       </li>
