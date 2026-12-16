@@ -1,6 +1,9 @@
 ENV['RAILS_ENV'] ||= 'test'
 require File.expand_path('../config/environment', __dir__)
 require 'rails/test_help'
+require 'webmock'
+require 'httpx'
+require 'httpx/adapters/webmock'
 require 'webmock/minitest'
 
 WebMock.disable_net_connect!(allow_localhost: true)

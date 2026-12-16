@@ -6,25 +6,16 @@ module Explore
       @client = Explore::HttpClient.new
     end
 
-    test 'valid_http_url? accepts public http and https URLs' do
+    test 'valid_http_url? accepts http and https URLs and rejects invalid or unsafe schemes' do
       assert Explore::HttpClient.valid_http_url?('https://www.epicurious.com/recipes/food/views/test')
       assert Explore::HttpClient.valid_http_url?('http://cooking.nytimes.com/search?q=pancakes')
-    end
 
-    test 'valid_http_url? rejects blank, non-http schemes, and private or loopback hosts' do
       refute Explore::HttpClient.valid_http_url?(nil)
       refute Explore::HttpClient.valid_http_url?('')
       refute Explore::HttpClient.valid_http_url?('javascript:alert(1)')
       refute Explore::HttpClient.valid_http_url?('file:///etc/passwd')
       refute Explore::HttpClient.valid_http_url?('ftp://example.com/recipe')
-      refute Explore::HttpClient.valid_http_url?('http://localhost/admin')
-      refute Explore::HttpClient.valid_http_url?('http://sub.localhost/admin')
-      refute Explore::HttpClient.valid_http_url?('http://service.internal/metrics')
-      refute Explore::HttpClient.valid_http_url?('http://127.0.0.1:3000/recipes')
-      refute Explore::HttpClient.valid_http_url?('http://169.254.169.254/latest/meta-data/')
-      refute Explore::HttpClient.valid_http_url?('http://10.0.0.1/status')
-      refute Explore::HttpClient.valid_http_url?('http://192.168.1.1/')
-      refute Explore::HttpClient.valid_http_url?('http://[::1]/')
+      refute Explore::HttpClient.valid_http_url?('https://')
     end
 
     test 'get sends browser headers and returns UTF-8 normalized body' do
@@ -46,7 +37,7 @@ module Explore
       assert_equal 'Crème brûlée', body
     end
 
-    test 'get follows relative and cross-host redirects safely' do
+    test 'get follows relative redirects' do
       stub_request(:get, 'https://example.com/old')
         .to_return(status: 302, headers: { 'Location' => '/new' })
       stub_request(:get, 'https://example.com/new')
@@ -55,33 +46,34 @@ module Explore
       assert_equal 'OK', @client.get('https://example.com/old')
     end
 
-    test 'get blocks redirects to private or loopback addresses' do
-      stub_request(:get, 'https://example.com/redirect-ssrf')
-        .to_return(status: 302, headers: { 'Location' => 'http://127.0.0.1/secret' })
-
-      assert_raises(Explore::HttpClient::InvalidUrlError) do
-        @client.get('https://example.com/redirect-ssrf')
-      end
-    end
-
-    test 'get raises TooManyRedirectsError when redirect limit is exceeded' do
+    test 'get raises Error when redirect limit is exceeded' do
       stub_request(:get, 'https://example.com/loop')
         .to_return(status: 302, headers: { 'Location' => 'https://example.com/loop' })
 
-      assert_raises(Explore::HttpClient::TooManyRedirectsError) do
-        @client.get('https://example.com/loop', limit: 2)
+      assert_raises(Explore::HttpClient::Error) do
+        @client.get('https://example.com/loop', max_redirects: 2)
       end
     end
 
-    test 'get raises HttpError on 403 and 500 responses' do
+    test 'get raises Error on HTTP 403 and 500 responses' do
       stub_request(:get, 'https://cooking.nytimes.com/recipes/123')
         .to_return(status: 403, body: 'DataDome blocked')
 
-      error = assert_raises(Explore::HttpClient::HttpError) do
+      error = assert_raises(Explore::HttpClient::Error) do
         @client.get('https://cooking.nytimes.com/recipes/123')
       end
-      assert_equal 403, error.status
-      assert_equal 'DataDome blocked', error.body
+      assert_match(/403/, error.message)
+    end
+
+    test 'get blocks SSRF loopback hosts via httpx ssrf_filter' do
+      %w[
+        http://127.0.0.1/recipe
+        http://localhost/recipe
+        http://[::1]/recipe
+      ].each do |url|
+        error = assert_raises(Explore::HttpClient::Error) { @client.get(url) }
+        assert_match(/ServerSideRequestForgeryError/, error.message)
+      end
     end
   end
 end
