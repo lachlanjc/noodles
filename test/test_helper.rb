@@ -7,14 +7,12 @@ WebMock.disable_net_connect!(allow_localhost: true)
 
 module ScraperStubHelper
   SCRAPE_FIXTURES = {
-    'cooking.nytimes.com/recipes/1016717-the-best-clam-chowder' => 'nyt_clam_chowder.json',
-    'cooking.nytimes.com/recipes/1012732-bacon-lettuce-and-plum-sandwiches' => 'nyt_plum_sandwiches.json',
-    'www.epicurious.com/recipes/food/views/sheet-pan-grilled-cheese-56390006' => 'epicurious_grilled_cheese.json',
-    'epicurious.com/recipes/food/views/sheet-pan-grilled-cheese-56390006' => 'epicurious_grilled_cheese.json',
-    'www.foodandwine.com/recipes/chocolate-chip-cookie-ice-cream-bars' => 'foodandwine_cookie_bars.json',
-    'allrecipes.com/recipe/133128/peppered-shrimp-alfredo/' => 'allrecipes_shrimp_alfredo.json',
-    'allrecipes.com/recipe/18433/irresistible-pecan-pie' => 'allrecipes_pecan_pie.json',
-    'www.bonappetit.com/recipe/chocolate-chunk-pumpkin-seed-cookies' => 'bon_appetit_cookies.json'
+    'cooking.nytimes.com/recipes/1016717-the-best-clam-chowder' => 'ld_json_recipe.html',
+    'cooking.nytimes.com/recipes/1012732-bacon-lettuce-and-plum-sandwiches' => 'ld_json_recipe.html',
+    'www.epicurious.com/recipes/food/views/sheet-pan-grilled-cheese-56390006' => 'epicurious_recipe.html',
+    'epicurious.com/recipes/food/views/sheet-pan-grilled-cheese-56390006' => 'epicurious_recipe.html',
+    'www.bonappetit.com/recipe/chocolate-chunk-pumpkin-seed-cookies' => 'bon_appetit_recipe.html',
+    'www.bonappetit.com/recipe/bas-best-buttermilk-pancakes' => 'bon_appetit_recipe.html'
   }.freeze
 
   def scraper_fixture_path(filename)
@@ -26,24 +24,24 @@ module ScraperStubHelper
   end
 
   def stub_explore_searches!
-    stub_request(:get, %r{\Ahttps?://cooking\.nytimes\.com/search})
+    stub_request(:get, %r{\Ahttps://cooking\.nytimes\.com/search})
       .to_return(
         status: 200,
         body: scraper_fixture('nyt_search.html'),
         headers: { 'Content-Type' => 'text/html; charset=utf-8' }
       )
 
-    stub_request(:get, %r{\Ahttps?://(www\.)?epicurious\.com/search/})
+    stub_request(:get, %r{\Ahttps://www\.epicurious\.com/search})
       .to_return(
         status: 200,
         body: scraper_fixture('epicurious_search.html'),
         headers: { 'Content-Type' => 'text/html; charset=utf-8' }
       )
 
-    stub_request(:get, %r{\Ahttps?://(www\.)?allrecipes\.com/search/results/})
+    stub_request(:get, %r{\Ahttps://www\.bonappetit\.com/search})
       .to_return(
         status: 200,
-        body: scraper_fixture('allrecipes_search.html'),
+        body: scraper_fixture('bon_appetit_search.html'),
         headers: { 'Content-Type' => 'text/html; charset=utf-8' }
       )
   end
@@ -52,12 +50,11 @@ module ScraperStubHelper
     SCRAPE_FIXTURES.each do |url_path, fixture_name|
       body = scraper_fixture(fixture_name)
       %w[http https].each do |scheme|
-        stub_request(:get, 'https://util.getnoodl.es/api/scrape')
-          .with(query: { 'url' => "#{scheme}://#{url_path}" })
+        stub_request(:get, "#{scheme}://#{url_path}")
           .to_return(
             status: 200,
             body: body,
-            headers: { 'Content-Type' => 'application/json; charset=utf-8' }
+            headers: { 'Content-Type' => 'text/html; charset=utf-8' }
           )
       end
     end
@@ -68,4 +65,3 @@ class ActiveSupport::TestCase
   fixtures :all
   include ScraperStubHelper
 end
-

@@ -10,7 +10,9 @@ class ExploreController < ApplicationController
   end
 
   def preview
-    recipe_data = master_scrape(params[:url])
+    @url = params[:url].to_s
+    @safe_url = Explore::HttpClient.valid_http_url?(@url) ? @url : nil
+    recipe_data = @safe_url ? master_scrape(@safe_url) : nil
     @recipe = prepare_explore_preview(recipe_data)
     render :preview, layout: false
   end

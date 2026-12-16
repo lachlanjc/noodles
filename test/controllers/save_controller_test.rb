@@ -16,10 +16,11 @@ class SaveControllerTest < ActionController::TestCase
   test 'should save new recipe' do
     sign_in users(:one)
     assert_difference 'Recipe.count' do
-      get :save, params: { url: 'http://cooking.nytimes.com/recipes/1016717-the-best-clam-chowder' }
+      get :save, params: { url: 'https://www.epicurious.com/recipes/food/views/sheet-pan-grilled-cheese-56390006' }
     end
     assert_redirected_to recipe_url(Recipe.last)
     assert_not_empty flash[:success]
+    assert_equal 'Sheet-Pan Grilled Cheese', Recipe.last.title
   end
 
   test 'should save internal recipe' do
@@ -41,9 +42,6 @@ class SaveControllerTest < ActionController::TestCase
   test 'should handle unsupported recipe url' do
     sign_in users(:one)
     url = 'https://example.com/not-a-recipe'
-    stub_request(:get, 'https://util.getnoodl.es/api/scrape')
-      .with(query: { 'url' => url })
-      .to_return(status: 500, body: 'Internal Server Error')
     stub_request(:get, url)
       .to_return(
         status: 200,
@@ -58,4 +56,3 @@ class SaveControllerTest < ActionController::TestCase
     assert_equal 'Noodles can’t import that now—but the developer has been notified.', flash[:danger]
   end
 end
-
