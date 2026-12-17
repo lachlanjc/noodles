@@ -245,22 +245,52 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_no_selector '#signup', visible: true
 
     stub_recipe_scrapes!
-    stub_request(:get, %r{\Ahttps?://cooking\.nytimes\.com/search}).to_return(
+    inline_png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='
+
+    epicurious_search_state = {
+      transformed: {
+        search: {
+          items: [
+            {
+              contentType: 'recipe',
+              dangerousHed: 'Sheet-Pan Grilled Cheese',
+              dangerousDek: 'Crispy and buttery.',
+              url: '/recipes/food/views/sheet-pan-grilled-cheese-56390006',
+              image: { sources: { md: { url: inline_png } } }
+            }
+          ]
+        }
+      }
+    }
+    stub_request(:get, %r{\Ahttps://www\.epicurious\.com/search}).to_return(
       status: 200,
-      body: <<~HTML,
-        <div id="search-results">
-          <div class="recipe-card">
-            <a href="/recipes/1016717-the-best-clam-chowder">
-              <h3>The Best Clam Chowder</h3>
-              <p>Warm and creamy.</p>
-              <span class="cooking-time">45 minutes</span>
-              <img data-src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=" />
-            </a>
-          </div>
-        </div>
-      HTML
+      body: "<html><body><script>window.__PRELOADED_STATE__ = #{epicurious_search_state.to_json};</script></body></html>",
       headers: { 'Content-Type' => 'text/html; charset=utf-8' }
     )
+
+    nyt_search_data = {
+      props: {
+        pageProps: {
+          results: [
+            {
+              type: 'recipe',
+              title: 'Perfect Buttermilk Pancakes',
+              url: '/recipes/1018180-perfect-buttermilk-pancakes',
+              time: '10 minutes',
+              contentAttribution: { cardByline: 'Alison Roman' },
+              image: { src: { card: inline_png } }
+            }
+          ]
+        }
+      }
+    }
+    stub_request(:get, %r{\Ahttps://cooking\.nytimes\.com/search}).to_return(
+      status: 200,
+      body: "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">#{nyt_search_data.to_json}</script></body></html>",
+      headers: { 'Content-Type' => 'text/html; charset=utf-8' }
+    )
+    stub_request(:get, 'https://cooking.nytimes.com/recipes/1018180-perfect-buttermilk-pancakes')
+      .to_return(status: 403, body: 'DataDome')
 
     sign_in users(:one)
     visit explore_path
@@ -299,16 +329,32 @@ class ReactRenderingTest < ApplicationSystemTestCase
     JS
     assert csrf_check, 'Expected $.ajaxPrefilter to send X-CSRF-Token matching meta[name="csrf-token"]'
 
-    find('[data-behavior~=explore_search_field]').set('clam')
+    # Epicurious is active by default
+    find('[data-behavior~=explore_search_field]').set('cheese')
     execute_script("window.$('[data-behavior~=explore_search_field]').trigger('keypress')")
 
-    assert_selector '[data-behavior~=explore_masonry_grid] [data-behavior~=explore_result_item]', text: 'The Best Clam Chowder'
+    assert_selector '[data-behavior~=explore_masonry_grid] [data-behavior~=explore_result_item]', text: 'Sheet-Pan Grilled Cheese'
     assert_equal 'absolute', evaluate_script("document.querySelector('[data-behavior~=explore_result_item]').style.position")
 
     find('[data-behavior~=explore_preview]').click
     assert_selector '#preview', visible: true
-    assert_selector '[data-behavior~=explore_preview_title]', text: 'The Best Clam Chowder'
-    assert_selector '[data-behavior~=explore_preview_body]', text: 'clams'
+    assert_selector '[data-behavior~=explore_preview_title]', text: 'Sheet-Pan Grilled Cheese'
+    assert_selector '[data-behavior~=explore_preview_description]', text: 'Source: Epicurious'
+    assert_selector '[data-behavior~=explore_preview_body]', text: 'sharp cheddar cheese'
+    assert_selector '[data-behavior~=explore_clip_from_preview]', visible: true
+
+    find('#preview [data-behavior~=modal_close]').click
+    assert_no_selector '#preview', visible: true
+
+    # Switch source to NYT Cooking and verify graceful blocked-preview fallback
+    find('[data-behavior~=explore_src_pick][data-src-name="nyt"]').click
+    assert_selector '[data-behavior~=explore_masonry_grid] [data-behavior~=explore_result_item]', text: 'Perfect Buttermilk Pancakes'
+
+    find('[data-behavior~=explore_preview]').click
+    assert_selector '#preview', visible: true
+    assert_selector '[data-behavior~=explore_preview_description]', text: 'Source: NYT Cooking'
+    assert_selector '[data-behavior~=explore_preview_unavailable]'
+    assert_no_selector '[data-behavior~=explore_clip_from_preview]', visible: true
 
     find('#preview [data-behavior~=modal_close]').click
     assert_no_selector '#preview', visible: true

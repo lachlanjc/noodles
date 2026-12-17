@@ -1,20 +1,22 @@
 module ExploreHelper
   include ScrapingHelper
 
+  EXPLORE_SOURCES = {
+    'epicurious' => { name: 'Epicurious', scraper: Explore::EpicuriousSearchScraper },
+    'bon_appetit' => { name: 'Bon Appétit', scraper: Explore::BonAppetitSearchScraper },
+    'nyt' => { name: 'NYT Cooking', scraper: Explore::NytSearchScraper }
+  }.freeze
+
   def find_explore_results(src, q)
-    query = q.to_s.squish.downcase
-    case src
-    when 'nyt'
-      results = Explore::NytSearchScraper.new.scrape(query)
-    when 'epicurious'
-      results = Explore::EpicuriousSearchScraper.new.scrape(query)
-    when 'allrecipes'
-      results = Explore::AllrecipesSearchScraper.new.scrape(query)
-    end
-    results
+    source = EXPLORE_SOURCES[src.to_s]
+    return [] if source.nil?
+
+    source[:scraper].new.scrape(q.to_s.squish)
   end
 
   def prepare_explore_preview(recipe_data)
+    return nil if recipe_data.blank?
+
     Recipe.new(
       title: recipe_data[:title],
       description: recipe_data[:description].to_s.squish,
