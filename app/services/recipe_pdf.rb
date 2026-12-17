@@ -5,10 +5,10 @@ class RecipePdf
   include TextHelper
 
   FONT_PATHS = {
-    normal: Rails.root.join('lib/assets/pdf_fonts/Sentinel-Book.ttf').to_s,
-    italic: Rails.root.join('lib/assets/pdf_fonts/Sentinel-BookItalic.ttf').to_s,
-    bold: Rails.root.join('lib/assets/pdf_fonts/Sentinel-Semibold.ttf').to_s,
-    bold_italic: Rails.root.join('lib/assets/pdf_fonts/Sentinel-SemiboldItalic.ttf').to_s
+    normal: Rails.root.join('lib/assets/pdf_fonts/ABCOttoVariable.ttf').to_s,
+    italic: Rails.root.join('lib/assets/pdf_fonts/ABCOttoItalicVariable.ttf').to_s,
+    bold: Rails.root.join('lib/assets/pdf_fonts/ABCOttoVariable.ttf').to_s,
+    bold_italic: Rails.root.join('lib/assets/pdf_fonts/ABCOttoItalicVariable.ttf').to_s
   }.freeze
 
   def initialize(recipe)
@@ -17,8 +17,8 @@ class RecipePdf
 
   def render
     pdf = Prawn::Document.new
-    pdf.font_families.update('Sentinel' => FONT_PATHS)
-    pdf.font 'Sentinel'
+    pdf.font_families.update('ABCOtto' => FONT_PATHS)
+    pdf.font 'ABCOtto'
     pdf.fallback_fonts ['Times-Roman']
 
     pdf.text @recipe.title, size: 32, style: :bold
