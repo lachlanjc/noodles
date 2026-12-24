@@ -6,16 +6,15 @@ module Schemas
 
     schema(
       type: :object,
-      required: %w[id name photo user_id path public_path],
+      required: %w[id name url],
       properties: {
         id: { type: :integer, readOnly: true },
         name: { type: :string },
         description: { type: %i[string null] },
-        photo: { type: :string },
-        user_id: { type: :integer, readOnly: true },
+        image_url: { type: %i[string null], format: 'uri' },
         shared_id: { type: %i[string null] },
-        path: { type: :string },
-        public_path: { type: :string }
+        url: { type: :string, format: 'uri' },
+        share_url: { type: %i[string null], format: 'uri' }
       }
     )
   end

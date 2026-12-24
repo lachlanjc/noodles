@@ -15,7 +15,7 @@ class ApiV1CollectionsTest < ActionDispatch::IntegrationTest
       security [{ BearerAuth: [] }]
 
       response 200, 'list of collections' do
-        schema type: :array, items: Schemas::CollectionSummary
+        schema type: :object, required: %w[data], properties: { data: { type: :array, items: Schemas::CollectionSummary } }
       end
       response 401, 'unauthorized' do
         schema Schemas::Error
@@ -110,7 +110,8 @@ class ApiV1CollectionsTest < ActionDispatch::IntegrationTest
 
   test 'GET, POST, PATCH, DELETE /api/v1/collections lifecycle' do
     assert_api_response :get, 200, api_path: '/api/v1/collections', headers: @auth_headers do
-      assert_includes parsed_body.map { |c| c['id'] }, @collection.id
+      assert_includes parsed_body['data'].map { |c| c['id'] }, @collection.id
+      assert_nil parsed_body['data'].first['image_url']
     end
 
     created_id = nil

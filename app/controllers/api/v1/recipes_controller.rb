@@ -20,7 +20,7 @@ module Api
           )
         end
 
-        render json: recipes.map { |recipe| serialize_recipe_summary(recipe) }
+        render json: { data: recipes.map { |recipe| serialize_recipe_summary(recipe) } }
       end
 
       def show
@@ -75,10 +75,11 @@ module Api
       end
 
       def recipe_params
-        permitted = openapi_permit(Schemas::RecipeInput)
-        if permitted.key?(:collections)
-          allowed_ids = current_user.collections.pluck(:id).map(&:to_s)
-          permitted[:collections] = Array(permitted[:collections]).map(&:to_s) & allowed_ids
+        permitted = openapi_permit(Schemas::RecipeInput).to_h
+        if permitted.key?('collection_ids')
+          allowed_ids = current_user.collections.pluck(:id)
+          requested_ids = Array(permitted.delete('collection_ids')).filter_map { |id| Integer(id, exception: false) }
+          permitted['collections'] = (requested_ids & allowed_ids).map(&:to_s)
         end
         permitted
       end

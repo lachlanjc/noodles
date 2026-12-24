@@ -8,7 +8,7 @@ module Api
 
       def index
         collections = current_user.collections.order(updated_at: :desc)
-        render json: collections.map { |collection| serialize_collection_summary(collection) }
+        render json: { data: collections.map { |collection| serialize_collection_summary(collection) } }
       end
 
       def show

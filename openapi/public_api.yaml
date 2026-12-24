@@ -20,9 +20,14 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  "$ref": "#/components/schemas/CollectionSummary"
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/CollectionSummary"
         '401':
           description: unauthorized
           content:
@@ -156,9 +161,14 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  "$ref": "#/components/schemas/Grocery"
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/Grocery"
         '401':
           description: unauthorized
           content:
@@ -294,9 +304,14 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  "$ref": "#/components/schemas/RecipeSummary"
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/RecipeSummary"
         '401':
           description: unauthorized
           content:
@@ -534,9 +549,14 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  "$ref": "#/components/schemas/ApiToken"
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/ApiToken"
         '401':
           description: unauthorized
           content:
@@ -683,10 +703,7 @@ components:
       required:
       - id
       - name
-      - photo
-      - user_id
-      - path
-      - public_path
+      - url
       - recipes
       properties:
         id:
@@ -698,19 +715,23 @@ components:
           type:
           - string
           - 'null'
-        photo:
-          type: string
-        user_id:
-          type: integer
-          readOnly: true
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
         shared_id:
           type:
           - string
           - 'null'
-        path:
+        url:
           type: string
-        public_path:
-          type: string
+          format: uri
+        share_url:
+          type:
+          - string
+          - 'null'
+          format: uri
         publisher:
           type:
           - string
@@ -748,10 +769,7 @@ components:
       required:
       - id
       - name
-      - photo
-      - user_id
-      - path
-      - public_path
+      - url
       properties:
         id:
           type: integer
@@ -762,19 +780,23 @@ components:
           type:
           - string
           - 'null'
-        photo:
-          type: string
-        user_id:
-          type: integer
-          readOnly: true
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
         shared_id:
           type:
           - string
           - 'null'
-        path:
+        url:
           type: string
-        public_path:
-          type: string
+          format: uri
+        share_url:
+          type:
+          - string
+          - 'null'
+          format: uri
       title: CollectionSummary
     CollectionUpdateInput:
       type: object
@@ -834,11 +856,9 @@ components:
       properties:
         name:
           type: string
-        completed_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
+          minLength: 1
+        completed:
+          type: boolean
       required:
       - name
       title: GroceryInput
@@ -847,11 +867,9 @@ components:
       properties:
         name:
           type: string
-        completed_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
+          minLength: 1
+        completed:
+          type: boolean
       title: GroceryUpdateInput
     Recipe:
       type: object
@@ -859,11 +877,9 @@ components:
       - id
       - title
       - favorite
-      - collections
+      - collection_ids
       - cooks_count
-      - user_id
-      - path
-      - public_path
+      - url
       properties:
         id:
           type: integer
@@ -874,14 +890,46 @@ components:
           type:
           - string
           - 'null'
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        favorite:
+          type: boolean
+        collection_ids:
+          type: array
+          items:
+            type: integer
+        cooks_count:
+          type: integer
+        last_cooked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        shared_id:
+          type:
+          - string
+          - 'null'
+        url:
+          type: string
+          format: uri
+        share_url:
+          type:
+          - string
+          - 'null'
+          format: uri
         ingredients:
           type:
           - string
           - 'null'
+          description: Newline-delimited list of ingredients.
         instructions:
           type:
           - string
           - 'null'
+          description: Markdown-formatted preparation instructions.
         notes:
           type:
           - string
@@ -898,34 +946,6 @@ components:
           type:
           - string
           - 'null'
-        favorite:
-          type: boolean
-        photo:
-          type:
-          - string
-          - 'null'
-        collections:
-          type: array
-          items:
-            type: string
-        cooks_count:
-          type: integer
-        last_cooked_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
-        user_id:
-          type: integer
-          readOnly: true
-        shared_id:
-          type:
-          - string
-          - 'null'
-        path:
-          type: string
-        public_path:
-          type: string
         created_at:
           type:
           - string
@@ -961,10 +981,12 @@ components:
           type:
           - string
           - 'null'
+          description: Newline-delimited list of ingredients.
         instructions:
           type:
           - string
           - 'null'
+          description: Markdown-formatted preparation instructions.
         notes:
           type:
           - string
@@ -983,10 +1005,10 @@ components:
           - 'null'
         favorite:
           type: boolean
-        collections:
+        collection_ids:
           type: array
           items:
-            type: string
+            type: integer
       required:
       - title
       title: RecipeInput
@@ -996,13 +1018,9 @@ components:
       - id
       - title
       - favorite
-      - notes
-      - photo
-      - web
-      - collections
+      - collection_ids
       - cooks_count
-      - path
-      - public_path
+      - url
       properties:
         id:
           type: integer
@@ -1013,16 +1031,17 @@ components:
           type:
           - string
           - 'null'
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
         favorite:
           type: boolean
-        notes:
-          type: boolean
-        photo:
-          type: boolean
-        web:
-          type: boolean
-        collections:
-          type: boolean
+        collection_ids:
+          type: array
+          items:
+            type: integer
         cooks_count:
           type: integer
         last_cooked_at:
@@ -1034,10 +1053,14 @@ components:
           type:
           - string
           - 'null'
-        path:
+        url:
           type: string
-        public_path:
-          type: string
+          format: uri
+        share_url:
+          type:
+          - string
+          - 'null'
+          format: uri
       title: RecipeSummary
     RecipeUpdateInput:
       type: object
@@ -1053,10 +1076,12 @@ components:
           type:
           - string
           - 'null'
+          description: Newline-delimited list of ingredients.
         instructions:
           type:
           - string
           - 'null'
+          description: Markdown-formatted preparation instructions.
         notes:
           type:
           - string
@@ -1075,10 +1100,10 @@ components:
           - 'null'
         favorite:
           type: boolean
-        collections:
+        collection_ids:
           type: array
           items:
-            type: string
+            type: integer
       title: RecipeUpdateInput
     User:
       type: object

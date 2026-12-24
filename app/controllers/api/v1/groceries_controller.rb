@@ -15,11 +15,11 @@ module Api
                   current_user.groceries.active.order(created_at: :desc)
                 end
 
-        render json: scope.map { |grocery| serialize_grocery(grocery) }
+        render json: { data: scope.map { |grocery| serialize_grocery(grocery) } }
       end
 
       def create
-        grocery = current_user.groceries.new(openapi_permit(Schemas::GroceryInput))
+        grocery = current_user.groceries.new(grocery_params(Schemas::GroceryInput))
         if grocery.save
           render json: serialize_grocery(grocery), status: :created
         else
@@ -28,7 +28,7 @@ module Api
       end
 
       def update
-        if @grocery.update(openapi_permit(Schemas::GroceryUpdateInput))
+        if @grocery.update(grocery_params(Schemas::GroceryUpdateInput))
           render json: serialize_grocery(@grocery)
         else
           render_validation_errors(@grocery)
@@ -44,6 +44,15 @@ module Api
 
       def set_grocery
         @grocery = current_user.groceries.find(params[:id])
+      end
+
+      def grocery_params(schema_class)
+        permitted = openapi_permit(schema_class).to_h
+        if permitted.key?('completed')
+          completed = ActiveModel::Type::Boolean.new.cast(permitted.delete('completed'))
+          permitted['completed_at'] = completed ? Time.current : nil
+        end
+        permitted
       end
     end
   end

@@ -32,7 +32,7 @@ class ApiV1MeAndAuthTest < ActionDispatch::IntegrationTest
       security [{ BearerAuth: [] }]
 
       response 200, 'list of API tokens' do
-        schema type: :array, items: Schemas::ApiToken
+        schema type: :object, required: %w[data], properties: { data: { type: :array, items: Schemas::ApiToken } }
       end
       response 401, 'unauthorized' do
         schema Schemas::Error
@@ -107,8 +107,8 @@ class ApiV1MeAndAuthTest < ActionDispatch::IntegrationTest
 
   test 'GET, POST, DELETE /api/v1/tokens manages personal API tokens' do
     assert_api_response :get, 200, api_path: '/api/v1/tokens', headers: @auth_headers do
-      assert_equal 1, parsed_body.length
-      assert_nil parsed_body.first['token']
+      assert_equal 1, parsed_body['data'].length
+      assert_nil parsed_body['data'].first['token']
     end
 
     created_id = nil

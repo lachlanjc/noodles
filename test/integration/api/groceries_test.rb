@@ -18,7 +18,7 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
                 description: 'Filter by active (default), past, or all'
 
       response 200, 'list of groceries' do
-        schema type: :array, items: Schemas::Grocery
+        schema type: :object, required: %w[data], properties: { data: { type: :array, items: Schemas::Grocery } }
       end
       response 401, 'unauthorized' do
         schema Schemas::Error
@@ -92,13 +92,13 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200, api_path: '/api/v1/groceries',
                                    headers: @auth_headers,
                                    params: { status: 'active' } do
-      assert_includes parsed_body.map { |g| g['id'] }, created_id
+      assert_includes parsed_body['data'].map { |g| g['id'] }, created_id
     end
 
     assert_api_response :patch, 200, api_path: '/api/v1/groceries/{id}',
                                      path_params: { id: created_id },
                                      headers: @auth_headers,
-                                     body: { completed_at: Time.current.iso8601 } do
+                                     body: { completed: true } do
       assert_equal true, parsed_body['completed']
       assert_not_nil parsed_body['completed_at']
     end
@@ -106,7 +106,15 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200, api_path: '/api/v1/groceries',
                                    headers: @auth_headers,
                                    params: { status: 'past' } do
-      assert_includes parsed_body.map { |g| g['id'] }, created_id
+      assert_includes parsed_body['data'].map { |g| g['id'] }, created_id
+    end
+
+    assert_api_response :patch, 200, api_path: '/api/v1/groceries/{id}',
+                                     path_params: { id: created_id },
+                                     headers: @auth_headers,
+                                     body: { completed: false } do
+      assert_equal false, parsed_body['completed']
+      assert_nil parsed_body['completed_at']
     end
 
     assert_api_response :delete, 204, api_path: '/api/v1/groceries/{id}',

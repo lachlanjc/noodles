@@ -3,7 +3,7 @@
 module Schemas
   class Collection < Schemas::CollectionSummary
     schema(
-      required: %w[id name photo recipes user_id path public_path],
+      required: %w[id name recipes url],
       properties: {
         publisher: { type: %i[string null] },
         recipes: {

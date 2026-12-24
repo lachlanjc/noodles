@@ -5,7 +5,7 @@ module Api
     class TokensController < BaseController
       def index
         tokens = current_user.api_tokens.order(created_at: :desc)
-        render json: tokens.map { |token| serialize_token(token) }
+        render json: { data: tokens.map { |token| serialize_token(token) } }
       end
 
       def create

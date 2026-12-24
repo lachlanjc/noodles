@@ -17,7 +17,7 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
       parameter name: :favorite, in: :query, schema: { type: :boolean }, description: 'Filter by favorite status'
 
       response 200, 'list of recipes' do
-        schema type: :array, items: Schemas::RecipeSummary
+        schema type: :object, required: %w[data], properties: { data: { type: :array, items: Schemas::RecipeSummary } }
       end
       response 401, 'unauthorized' do
         schema Schemas::Error
@@ -148,18 +148,22 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
 
   test 'GET /api/v1/recipes lists and filters recipes' do
     assert_api_response :get, 200, api_path: '/api/v1/recipes', headers: @auth_headers do
-      assert_includes parsed_body.map { |r| r['id'] }, @recipe.id
+      assert_includes parsed_body['data'].map { |r| r['id'] }, @recipe.id
+      assert_nil parsed_body['data'].first['web']
+      assert_nil parsed_body['data'].first['user_id']
     end
 
     assert_api_response :get, 200, api_path: '/api/v1/recipes',
                                    headers: @auth_headers,
                                    params: { q: 'Cheese', favorite: false } do
-      assert_equal 1, parsed_body.length
-      assert_equal 'Good Cheese', parsed_body.first['title']
+      assert_equal 1, parsed_body['data'].length
+      assert_equal 'Good Cheese', parsed_body['data'].first['title']
+      assert_match %r{\Ahttps?://}, parsed_body['data'].first['url']
     end
   end
 
   test 'POST, GET, PATCH, DELETE /api/v1/recipes CRUD lifecycle' do
+    collection = collections(:one)
     created_id = nil
     assert_api_response :post, 201, api_path: '/api/v1/recipes',
                                     headers: @auth_headers,
@@ -167,11 +171,14 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
                                       title: 'Cacio e Pepe',
                                       ingredients: "Pasta\nPecorino\nBlack pepper",
                                       instructions: '1. Boil pasta. 2. Emulsify.',
-                                      favorite: true
+                                      favorite: true,
+                                      collection_ids: [collection.id]
                                     } do
       created_id = parsed_body['id']
       assert_equal 'Cacio e Pepe', parsed_body['title']
       assert_equal true, parsed_body['favorite']
+      assert_equal [collection.id], parsed_body['collection_ids']
+      assert_nil parsed_body['image_url']
     end
 
     assert_api_response :get, 200, api_path: '/api/v1/recipes/{id}',
@@ -183,9 +190,10 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
     assert_api_response :patch, 200, api_path: '/api/v1/recipes/{id}',
                                      path_params: { id: created_id },
                                      headers: @auth_headers,
-                                     body: { serves: '2', favorite: false } do
+                                     body: { serves: '2', favorite: false, collection_ids: [] } do
       assert_equal '2', parsed_body['serves']
       assert_equal false, parsed_body['favorite']
+      assert_equal [], parsed_body['collection_ids']
     end
 
     assert_api_response :delete, 204, api_path: '/api/v1/recipes/{id}',

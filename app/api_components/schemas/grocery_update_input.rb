@@ -7,8 +7,8 @@ module Schemas
     schema(
       type: :object,
       properties: {
-        name: { type: :string },
-        completed_at: { type: %i[string null], format: 'date-time' }
+        name: { type: :string, minLength: 1 },
+        completed: { type: :boolean }
       }
     )
   end
