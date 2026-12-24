@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+module Api
+  module V1
+    class GroceriesController < BaseController
+      before_action :set_grocery, only: %i[update destroy]
+
+      def index
+        scope = case params[:status].to_s
+                when 'past'
+                  current_user.groceries.past
+                when 'all'
+                  current_user.groceries.order(created_at: :desc)
+                else
+                  current_user.groceries.active.order(created_at: :desc)
+                end
+
+        render json: scope.map { |grocery| serialize_grocery(grocery) }
+      end
+
+      def create
+        grocery = current_user.groceries.new(openapi_permit(Schemas::GroceryInput))
+        if grocery.save
+          render json: serialize_grocery(grocery), status: :created
+        else
+          render_validation_errors(grocery)
+        end
+      end
+
+      def update
+        if @grocery.update(openapi_permit(Schemas::GroceryUpdateInput))
+          render json: serialize_grocery(@grocery)
+        else
+          render_validation_errors(@grocery)
+        end
+      end
+
+      def destroy
+        @grocery.destroy
+        head :no_content
+      end
+
+      private
+
+      def set_grocery
+        @grocery = current_user.groceries.find(params[:id])
+      end
+    end
+  end
+end

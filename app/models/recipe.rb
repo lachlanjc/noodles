@@ -72,6 +72,11 @@ class Recipe < ApplicationRecord
     recipe_path @new
   end
 
+  def record_cook!
+    increment(:cooks_count)
+    update!(last_cooked_at: Time.current)
+  end
+
   private
 
   def collection_cleanup!

@@ -156,6 +156,7 @@ GEM
       thor (~> 1.4)
     globalid (1.5.0)
       activesupport (>= 6.1)
+    hana (1.3.7)
     hangry (0.0.2)
       activesupport
       nokogiri
@@ -179,6 +180,11 @@ GEM
     jsbundling-rails (1.3.1)
       railties (>= 6.0.0)
     json (3.2.0)
+    json_schemer (2.5.0)
+      bigdecimal
+      hana (~> 1.3)
+      regexp_parser (~> 2.0)
+      simpleidn (~> 0.2)
     kt-paperclip (8.0.1)
       activemodel (>= 4.2.0)
       activesupport (>= 4.2.0)
@@ -231,6 +237,10 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
+    openapi-ruby (5.0.0)
+      activesupport (>= 7.0)
+      json_schemer (~> 2.4)
+      rack (>= 2.0)
     orm_adapter (0.5.0)
     parslet (1.7.1)
       blankslate (>= 2.0, <= 4.0)
@@ -335,6 +345,7 @@ GEM
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
+    simpleidn (0.3.0)
     strscan (3.1.8)
     terrapin (1.1.1)
       climate_control
@@ -397,6 +408,7 @@ DEPENDENCIES
   ingreedy
   jsbundling-rails (~> 1.3)
   kt-paperclip (~> 8.0)
+  openapi-ruby (~> 5.0)
   pg (~> 1.2)
   prawn (~> 2.5)
   propshaft (~> 1.3)
