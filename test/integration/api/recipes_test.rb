@@ -35,6 +35,9 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
       response 201, 'recipe created' do
         schema Schemas::Recipe
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 422, 'validation errors' do
         schema Schemas::Error
       end
@@ -53,6 +56,9 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
       response 200, 'recipe found' do
         schema Schemas::Recipe
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'recipe not found' do
         schema Schemas::Error
       end
@@ -69,7 +75,13 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
       response 200, 'recipe updated' do
         schema Schemas::Recipe
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'recipe not found' do
+        schema Schemas::Error
+      end
+      response 422, 'validation errors' do
         schema Schemas::Error
       end
     end
@@ -80,6 +92,9 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
       security [{ BearerAuth: [] }]
 
       response 204, 'recipe deleted'
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'recipe not found' do
         schema Schemas::Error
       end
@@ -98,6 +113,9 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
       response 200, 'cook recorded' do
         schema Schemas::Recipe
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'recipe not found' do
         schema Schemas::Error
       end
@@ -115,6 +133,9 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
 
       response 201, 'recipe imported' do
         schema Schemas::Recipe
+      end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
       end
       response 422, 'invalid or unsupported URL' do
         schema Schemas::Error
@@ -229,6 +250,42 @@ class ApiV1RecipesTest < ActionDispatch::IntegrationTest
                                     headers: @auth_headers,
                                     body: { url: 'https://cooking.nytimes.com/recipes/1016717-the-best-clam-chowder' } do
       assert_predicate parsed_body['title'], :present?
+    end
+  end
+
+  test 'GET /api/v1/recipes?favorite=false includes recipes with NULL favorite' do
+    nil_fav = @user.recipes.create!(title: 'Null Favorite Soup', favorite: nil)
+    assert_api_response :get, 200, api_path: '/api/v1/recipes',
+                                   headers: @auth_headers,
+                                   params: { favorite: false } do
+      assert_includes parsed_body['data'].map { |r| r['id'] }, nil_fav.id
+    end
+  end
+
+  test 'POST /api/v1/recipes/import imports a shared Noodles recipe without copying owner collections or cook history' do
+    @recipe.update!(collections: [collections(:one).id.to_s], cooks_count: 4, last_cooked_at: 1.day.ago)
+    other_user = users(:two)
+    other_token = other_user.api_tokens.create!(name: 'Other User')
+
+    assert_api_response :post, 201, api_path: '/api/v1/recipes/import',
+                                    headers: { 'Authorization' => "Bearer #{other_token.plain_token}" },
+                                    body: { url: "https://getnoodl.es/s/#{@recipe.shared_id}" } do
+      assert_equal @recipe.title, parsed_body['title']
+      assert_equal [], parsed_body['collection_ids']
+      assert_equal 0, parsed_body['cooks_count']
+      assert_nil parsed_body['last_cooked_at']
+    end
+  end
+
+  test 'POST /api/v1/recipes/import does not treat non-Noodles URLs containing getnoodl.es/s/ as shared imports' do
+    spoofed_url = "https://example.com/?r=getnoodl.es/s/#{@recipe.shared_id}"
+    stub_request(:get, spoofed_url)
+      .to_return(status: 200, body: '<html><body><p>Not a recipe</p></body></html>', headers: { 'Content-Type' => 'text/html' })
+
+    assert_api_response :post, 422, api_path: '/api/v1/recipes/import',
+                                    headers: @auth_headers,
+                                    body: { url: spoofed_url } do
+      assert_equal 'Could not import recipe from URL', parsed_body['error']
     end
   end
 

@@ -54,6 +54,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Collection"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '422':
           description: validation errors
           content:
@@ -83,6 +89,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Collection"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: collection not found
           content:
@@ -111,8 +123,20 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Collection"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: collection not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: validation errors
           content:
             application/json:
               schema:
@@ -129,6 +153,12 @@ paths:
       responses:
         '204':
           description: collection deleted
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: collection not found
           content:
@@ -197,6 +227,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Grocery"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '422':
           description: validation errors
           content:
@@ -232,8 +268,20 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Grocery"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: grocery item not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: validation errors
           content:
             application/json:
               schema:
@@ -250,6 +298,12 @@ paths:
       responses:
         '204':
           description: grocery item deleted
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: grocery item not found
           content:
@@ -340,6 +394,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Recipe"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '422':
           description: validation errors
           content:
@@ -369,6 +429,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Recipe"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '422':
           description: invalid or unsupported URL
           content:
@@ -398,6 +464,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Recipe"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: recipe not found
           content:
@@ -426,8 +498,20 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Recipe"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: recipe not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: validation errors
           content:
             application/json:
               schema:
@@ -444,6 +528,12 @@ paths:
       responses:
         '204':
           description: recipe deleted
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: recipe not found
           content:
@@ -473,6 +563,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Recipe"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: recipe not found
           content:
@@ -589,6 +685,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
+        '422':
+          description: validation errors
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/api/v1/tokens/{id}":
@@ -608,6 +710,12 @@ paths:
       responses:
         '204':
           description: token revoked
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
         '404':
           description: token not found
           content:
@@ -657,6 +765,7 @@ components:
       properties:
         name:
           type: string
+          minLength: 1
           maxLength: 100
         expires_at:
           type:

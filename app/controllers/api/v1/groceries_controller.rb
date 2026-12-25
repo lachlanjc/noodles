@@ -50,7 +50,11 @@ module Api
         permitted = openapi_permit(schema_class).to_h
         if permitted.key?('completed')
           completed = ActiveModel::Type::Boolean.new.cast(permitted.delete('completed'))
-          permitted['completed_at'] = completed ? Time.current : nil
+          permitted['completed_at'] = if completed
+                                        @grocery&.completed_at || Time.current
+                                      else
+                                        nil
+                                      end
         end
         permitted
       end

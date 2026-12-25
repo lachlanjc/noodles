@@ -36,6 +36,9 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
       response 201, 'grocery item created' do
         schema Schemas::Grocery
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 422, 'validation errors' do
         schema Schemas::Error
       end
@@ -56,7 +59,13 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
       response 200, 'grocery item updated' do
         schema Schemas::Grocery
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'grocery item not found' do
+        schema Schemas::Error
+      end
+      response 422, 'validation errors' do
         schema Schemas::Error
       end
     end
@@ -67,6 +76,9 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
       security [{ BearerAuth: [] }]
 
       response 204, 'grocery item deleted'
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'grocery item not found' do
         schema Schemas::Error
       end
@@ -95,12 +107,26 @@ class ApiV1GroceriesTest < ActionDispatch::IntegrationTest
       assert_includes parsed_body['data'].map { |g| g['id'] }, created_id
     end
 
+    original_completed_at = nil
     assert_api_response :patch, 200, api_path: '/api/v1/groceries/{id}',
                                      path_params: { id: created_id },
                                      headers: @auth_headers,
                                      body: { completed: true } do
       assert_equal true, parsed_body['completed']
       assert_not_nil parsed_body['completed_at']
+      original_completed_at = parsed_body['completed_at']
+    end
+
+    Grocery.find(created_id).update_column(:completed_at, 2.days.ago)
+    expected_completed_at = Grocery.find(created_id).completed_at.iso8601
+
+    assert_api_response :patch, 200, api_path: '/api/v1/groceries/{id}',
+                                     path_params: { id: created_id },
+                                     headers: @auth_headers,
+                                     body: { name: 'Aged Pecorino', completed: true } do
+      assert_equal 'Aged Pecorino', parsed_body['name']
+      assert_equal expected_completed_at, parsed_body['completed_at']
+      assert_not_equal original_completed_at, parsed_body['completed_at']
     end
 
     assert_api_response :get, 200, api_path: '/api/v1/groceries',

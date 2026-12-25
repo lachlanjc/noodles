@@ -10,7 +10,7 @@ module Api
         recipes = current_user.recipes.order(updated_at: :desc)
         if params[:favorite].present?
           fav = ActiveModel::Type::Boolean.new.cast(params[:favorite])
-          recipes = recipes.where(favorite: fav)
+          recipes = fav ? recipes.where(favorite: true) : recipes.where(favorite: [false, nil])
         end
         if params[:q].present?
           pattern = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
@@ -33,7 +33,7 @@ module Api
       end
 
       def create
-        recipe = current_user.recipes.new(recipe_params)
+        recipe = current_user.recipes.new(recipe_params(Schemas::RecipeInput))
         if recipe.save
           render json: serialize_recipe(recipe), status: :created
         else
@@ -42,7 +42,7 @@ module Api
       end
 
       def update
-        if @recipe.update(recipe_params)
+        if @recipe.update(recipe_params(Schemas::RecipeUpdateInput))
           render json: serialize_recipe(@recipe)
         else
           render_validation_errors(@recipe)
@@ -74,8 +74,8 @@ module Api
         @recipe = current_user.recipes.find(params[:id])
       end
 
-      def recipe_params
-        permitted = openapi_permit(Schemas::RecipeInput).to_h
+      def recipe_params(schema_class)
+        permitted = openapi_permit(schema_class).to_h
         if permitted.key?('collection_ids')
           allowed_ids = current_user.collections.pluck(:id)
           requested_ids = Array(permitted.delete('collection_ids')).filter_map { |id| Integer(id, exception: false) }

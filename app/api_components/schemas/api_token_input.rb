@@ -8,7 +8,7 @@ module Schemas
       type: :object,
       required: %w[name],
       properties: {
-        name: { type: :string, maxLength: 100 },
+        name: { type: :string, minLength: 1, maxLength: 100 },
         expires_at: { type: %i[string null], format: 'date-time' }
       }
     )

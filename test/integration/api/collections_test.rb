@@ -33,6 +33,9 @@ class ApiV1CollectionsTest < ActionDispatch::IntegrationTest
       response 201, 'collection created' do
         schema Schemas::Collection
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 422, 'validation errors' do
         schema Schemas::Error
       end
@@ -51,6 +54,9 @@ class ApiV1CollectionsTest < ActionDispatch::IntegrationTest
       response 200, 'collection found' do
         schema Schemas::Collection
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'collection not found' do
         schema Schemas::Error
       end
@@ -67,7 +73,13 @@ class ApiV1CollectionsTest < ActionDispatch::IntegrationTest
       response 200, 'collection updated' do
         schema Schemas::Collection
       end
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'collection not found' do
+        schema Schemas::Error
+      end
+      response 422, 'validation errors' do
         schema Schemas::Error
       end
     end
@@ -78,6 +90,9 @@ class ApiV1CollectionsTest < ActionDispatch::IntegrationTest
       security [{ BearerAuth: [] }]
 
       response 204, 'collection deleted'
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'collection not found' do
         schema Schemas::Error
       end

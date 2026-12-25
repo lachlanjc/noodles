@@ -53,6 +53,9 @@ class ApiV1MeAndAuthTest < ActionDispatch::IntegrationTest
       response 401, 'unauthorized' do
         schema Schemas::Error
       end
+      response 422, 'validation errors' do
+        schema Schemas::Error
+      end
     end
   end
 
@@ -65,6 +68,9 @@ class ApiV1MeAndAuthTest < ActionDispatch::IntegrationTest
       security [{ BearerAuth: [] }]
 
       response 204, 'token revoked'
+      response 401, 'unauthorized' do
+        schema Schemas::Error
+      end
       response 404, 'token not found' do
         schema Schemas::Error
       end
@@ -77,10 +83,15 @@ class ApiV1MeAndAuthTest < ActionDispatch::IntegrationTest
     @auth_headers = { 'Authorization' => "Bearer #{@token.plain_token}" }
   end
 
-  test 'GET /api/v1/me authenticates via Bearer token' do
+  test 'GET /api/v1/me authenticates via Bearer token (case-insensitive scheme)' do
     assert_api_response :get, 200, api_path: '/api/v1/me', headers: @auth_headers do
       assert_equal @user.email, parsed_body['email']
       assert_equal @user.first_name, parsed_body['first_name']
+    end
+
+    assert_api_response :get, 200, api_path: '/api/v1/me',
+                                   headers: { 'Authorization' => "bearer #{@token.plain_token}" } do
+      assert_equal @user.id, parsed_body['id']
     end
   end
 

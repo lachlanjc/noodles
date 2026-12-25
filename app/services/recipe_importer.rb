@@ -5,6 +5,8 @@ require 'uri'
 class RecipeImporter
   include ScrapingHelper
 
+  NOODLES_HOST_PATTERN = /\A(?:www\.)?getnoodl\.es\z/i
+
   Result = Data.define(:recipe, :source_recipe, :status, :error, :domain) do
     def success?
       recipe.present?
@@ -29,8 +31,9 @@ class RecipeImporter
                         error: 'URL must be a valid http or https URL', domain: nil)
     end
 
-    if @url.include?('getnoodl.es/s/')
-      import_shared_recipe
+    uri = URI.parse(@url)
+    if shared_noodles_uri?(uri)
+      import_shared_recipe(uri)
     else
       import_web_recipe
     end
@@ -40,8 +43,12 @@ class RecipeImporter
 
   attr_reader :current_user
 
-  def import_shared_recipe
-    shared_id = URI.parse(@url).path.delete_prefix('/s/').split('/').first
+  def shared_noodles_uri?(uri)
+    uri.host.to_s.match?(NOODLES_HOST_PATTERN) && uri.path.to_s.start_with?('/s/')
+  end
+
+  def import_shared_recipe(uri)
+    shared_id = uri.path.delete_prefix('/s/').split('/').first
     source_recipe = Recipe.find_by(shared_id: shared_id)
     unless source_recipe
       return Result.new(recipe: nil, source_recipe: nil, status: :not_found,
@@ -53,6 +60,9 @@ class RecipeImporter
     copied.source = source_recipe.public_url
     copied.favorite = false
     copied.shared_id = nil
+    copied.collections = []
+    copied.cooks_count = 0
+    copied.last_cooked_at = nil
     if copied.save
       Result.new(recipe: copied, source_recipe: source_recipe, status: :duplicated, error: nil, domain: nil)
     else

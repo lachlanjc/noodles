@@ -26,7 +26,7 @@ module Api
         return @bearer_token if defined?(@bearer_token)
 
         auth_header = request.authorization.to_s
-        @bearer_token = auth_header.start_with?('Bearer ') ? auth_header.delete_prefix('Bearer ').strip : nil
+        @bearer_token = auth_header.match?(/\ABearer\s+/i) ? auth_header.sub(/\ABearer\s+/i, '').strip : nil
       end
 
       def authenticate_api_user!
