@@ -82,7 +82,7 @@ const ApiKeys = ({ initialTokens = [] }) => {
           className="text-input flex-auto mrs"
         />
         <button type="submit" disabled={submitting || !name.trim()} className="btn btn-sm bg-blue fsn">
-          Create
+          Add
         </button>
       </form>
 

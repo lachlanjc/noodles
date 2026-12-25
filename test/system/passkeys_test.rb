@@ -29,16 +29,20 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     visit settings_path
     assert_text 'No passkeys yet.'
 
-    fill_in 'Device name', with: 'MacBook Pro'
-    click_button 'Add'
+    within('[data-passkey-container]') do
+      fill_in 'Name of your current device', with: 'MacBook Pro'
+      click_button 'Add'
+    end
 
     assert_current_path settings_path
     assert_selector '[data-react-class="FlashContainer"] [data-behavior="flash"]', text: 'Passkey added!', visible: :all
     assert_selector 'li[data-passkey-item]', text: 'MacBook Pro'
     assert_no_text 'No passkeys yet.'
 
-    fill_in 'Device name', with: 'Duplicate Key'
-    click_button 'Add'
+    within('[data-passkey-container]') do
+      fill_in 'Name of your current device', with: 'Duplicate Key'
+      click_button 'Add'
+    end
     assert_selector '[data-passkey-error]',
                     text: 'This device or security key already has a passkey saved for your account.',
                     visible: true
@@ -46,8 +50,10 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     @authenticator.remove!
     @authenticator = add_virtual_authenticator
 
-    fill_in 'Device name', with: 'YubiKey'
-    click_button 'Add'
+    within('[data-passkey-container]') do
+      fill_in 'Name of your current device', with: 'YubiKey'
+      click_button 'Add'
+    end
 
     assert_current_path settings_path
     assert_selector 'li[data-passkey-item]', text: 'MacBook Pro'
@@ -94,8 +100,10 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     assert_current_path settings_path
     assert_selector 'h2', text: 'Passkeys'
 
-    fill_in 'Device name', with: 'Travel Key'
-    click_button 'Add'
+    within('[data-passkey-container]') do
+      fill_in 'Name of your current device', with: 'Travel Key'
+      click_button 'Add'
+    end
 
     assert_current_path settings_path
     assert_selector 'li[data-passkey-item]', text: 'Travel Key'
