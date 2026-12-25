@@ -10,7 +10,9 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_text 'Good Cheese'
     assert_text 'Desserts'
     assert_text 'Carrots'
-    assert_text 'ProTip!'
+    assert_selector 'nav .menu__content a[href="#help"][data-behavior="modal_trigger"]', text: 'Help & feedback', visible: :all
+    assert_selector '#help a[href="mailto:noodles@lachlanjc.com"]', text: 'Email', visible: :all
+    assert_selector '#help a[href="https://bsky.app/profile/lachlanjc.com"]', text: 'Bluesky', visible: :all
 
     search_input = find('input[inputmode="search"]')
     search_input.set('Cheese')
@@ -186,8 +188,16 @@ class ReactRenderingTest < ApplicationSystemTestCase
     sign_in users(:one)
     visit groceries_path
 
-    assert_selector 'h1', text: 'Grocery List'
+    assert_selector 'h1', text: 'Grocery list'
     assert_text 'Carrots'
+    form_before_list = evaluate_script(<<~JS.squish)
+      (() => {
+        const form = document.querySelector('form[action="/groceries"]');
+        const list = document.querySelector('ul.groceries');
+        return Boolean(form && list && (form.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING));
+      })()
+    JS
+    assert form_before_list, 'Expected grocery add form to appear before the grocery list'
 
     grocery_input = find('#grocery_name')
     grocery_input.set('ban')

@@ -49,9 +49,9 @@ const Nav = ({ active = 'recipes', referer = null }) => (
           <Icon glyph="settings" />
           <span>Settings</span>
         </a>
-        <a className="menu__action" href="https://news.getnoodl.es/">
-          <Icon glyph="notification" />
-          <span>News</span>
+        <a className="menu__action" href="#help" data-behavior="modal_trigger">
+          <Icon glyph="support" />
+          <span>Help &amp; feedback</span>
         </a>
         <a className="menu__action" href="/sign_out">
           <Icon glyph="door-leave" />

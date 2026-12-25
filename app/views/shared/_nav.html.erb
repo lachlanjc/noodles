@@ -16,7 +16,6 @@
     <section class="nav__section">
       <%= link_to t('general.home'), root_url, class: nav_active_class(:home) %>
       <%= link_to t('general.explore'), explore_path, class: nav_active_class(:explore) %>
-      <%= link_to 'News', 'https://news.getnoodl.es/', class: nav_active_class(:medium) %>
     </section>
     <section class="nav__section">
       <%= link_to t('general.help'), help_path, class: nav_active_class(:help) %>
@@ -30,19 +29,7 @@
 
 <%= render 'shared/flash' if @hide_flash != true %>
 
-<% if flag_page? %>
-  <div
-    class="w-100 mlm-ns dn-p sans"
-    style="position: fixed; left: 0px; right: 0px; bottom: 0px; z-index: 1;">
-    <a
-      href="#help"
-      data-behavior="modal_trigger"
-      class="dib bg-blue f4 b lh mlm pvs phm"
-      style="border-radius: 6px 6px 0 0; color: #fff;">
-      Help & feedback
-    </a>
-  </div>
-
+<% if user_signed_in? || flag_page? %>
   <section class="modal" id="help" role="dialog">
     <%= modal_header 'Help & feedback' %>
     <%= render 'shared/help' %>
