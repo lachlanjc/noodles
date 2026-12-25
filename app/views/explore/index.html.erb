@@ -40,20 +40,16 @@
       </a>
     </div>
     <section role="menubar" class="filterbar mtm" data-behavior="explore_src_pick_bar">
-      <a role="menuitem" class="filterbar__item dib phm pointer white white-hover"
-         data-behavior="explore_src_pick" data-src-name="nyt">NYT Cooking</a>
-      <a role="menuitem" class="filterbar__item dib phm pointer white white-hover"
-         data-behavior="explore_src_pick" data-src-name="epicurious">Epicurious</a>
-      <!--
-      <a role="menuitem" class="filterbar__item dib phm pointer white white-hover"
-         data-behavior="explore_src_pick" data-src-name="allrecipes">Allrecipes</a>
-      -->
+      <% ExploreHelper::EXPLORE_SOURCES.each do |key, source| %>
+        <a role="menuitem" class="filterbar__item dib phm pointer white white-hover"
+           data-behavior="explore_src_pick" data-src-name="<%= key %>"><%= source[:name] %></a>
+      <% end %>
     </section>
   </div>
 </header>
 
 <main class="w-80-m mx-auto pam tc mw7" data-behavior="explore_results_container">
-  <article class="w-100 card rounded pam pal-ns mbl bx mx-auto mw6">
+  <article class="w-100 pam pal-ns mbl bx mx-auto mw6">
     <h2 class="w-80-m mx-auto mtn fwn">
       Find the best recipes on the web with <strong class="b">Explore</strong>.
     </h2>
@@ -94,7 +90,7 @@
     %>
     <div class="dn" data-behavior="inline_signup_error">
       <h3 class="red fwn mbm">Something went wrong. 😞</h3>
-      <%= link_to 'Try Again', sign_up_path, class: 'btn btn--primary bg-blue' %>
+      <%= link_to 'Try again', sign_up_path, class: 'btn btn--primary bg-blue' %>
     </div>
   </section>
 <% end %>
@@ -103,7 +99,7 @@
   <header class="mtm-ns mbm">
     <div class="flex">
       <h2 class="flex-auto orange mvn" data-behavior="explore_preview_title"></h2>
-      <a data-behavior="explore_open_original" class="v-top phs fsn" target="_blank" rel="nofollow">
+      <a data-behavior="explore_open_original" class="v-top phs fsn" target="_blank" rel="noopener noreferrer">
         <%= react_component 'Icon', { glyph: 'link', size: 32 }, class: 'orange' %>
       </a>
       <action role="button" class="fr fsn" data-behavior="modal_close">
@@ -127,7 +123,7 @@
       </a>
     <% else %>
       <a data-behavior="modal_trigger modal_close_first" href="#signup" class="btn btn--primary bg-orange">Sign up</a>
-      <span class="grey-3 dib mlm">before you Clip</a>
+      <span class="grey-3 dib mlm">before you Clip</span>
     <% end %>
   </footer>
 </section>

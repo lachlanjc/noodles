@@ -4,12 +4,7 @@ import PropTypes from 'prop-types'
 const Document = ({ className, measure, mw, ...props }) => (
   <main
     {...props}
-    className={N.cxs([
-      'document',
-      measure && 'measure',
-      mw && `mw${mw || 7}`,
-      className
-    ])}
+    className={N.cxs(['document', measure && 'measure', mw && `mw${mw || 7}`, className])}
   />
 )
 

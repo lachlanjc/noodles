@@ -41,7 +41,7 @@ Rails.application.configure do
 
   config.i18n.raise_on_missing_translations = true
 
-  Rails.application.routes.default_url_options[:host] = 'localhost:5100'
+  Rails.application.routes.default_url_options[:host] = 'localhost:3000'
 
   # Paperclip Settings
   config.paperclip_defaults = {

@@ -1,12 +1,13 @@
-.DraftEditor-root .public-DraftEditor-content {
+.tiptap {
   min-height: 4rem;
   font-family: $serif-font-family;
   line-height: 1.6;
+  outline: none;
   * {
     font-style: normal !important;
   }
 }
-.DraftEditor-root .public-DraftEditor-content,
+.tiptap,
 .recipe__ingredients {
   h1,
   h2 {
@@ -17,6 +18,7 @@
     line-height: inherit;
   }
 
+  em,
   span[style^='font-style: italic'],
   u {
     border-bottom: 1px solid $grey-4;
@@ -44,6 +46,21 @@ h1.checklist__item {
   padding-bottom: $space-1 !important;
 }
 
+.recipe-show {
+  &.document h1 {
+    font-size: 1.777rem;
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+  }
+
+  h2,
+  .section-header__name {
+    font-family: $serif-font-family;
+    font-size: 1.2rem;
+    font-weight: $bold-font-weight;
+  }
+}
+
 .recipe__instructions {
   ol {
     list-style: none;
@@ -52,21 +69,31 @@ h1.checklist__item {
 
   li {
     counter-increment: item;
+    margin-bottom: $space-1;
   }
+
   li:before {
-    content: 'Step ' counter(item);
-    display: block;
-    color: $grey-2;
-    font-family: $font-family;
+    content: counter(item) '. ';
+    display: inline;
+    margin-top: 0;
+    font-family: $serif-font-family;
     font-weight: $bold-font-weight;
-    margin-top: $space-1;
     user-select: none;
+  }
+
+  li > p:first-child {
+    display: inline;
   }
 
   &.recipe__instructions--cook li {
     font-family: $serif-font-family;
+    margin-bottom: 0;
   }
   &.recipe__instructions--cook li:before {
+    content: 'Step ' counter(item);
+    display: block;
+    color: $grey-2;
+    font-family: $font-family;
     font-size: $f4;
     font-weight: bold;
     margin-top: 0;
@@ -76,6 +103,35 @@ h1.checklist__item {
 
 .notes {
   background-color: $light-yellow;
+}
+
+.recipe__details {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.25rem 0;
+  margin: 0;
+
+  @media screen and (min-width: 32em) {
+    grid-template-columns: 2in 1fr;
+  }
+
+  dt {
+    font-family: $serif-font-family;
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  dd {
+    font-family: $serif-font-family;
+    font-size: 1rem;
+    margin: 0;
+    word-wrap: break-word;
+  }
+}
+
+.notes-print-box {
+  display: none;
 }
 
 .fav__checkbox,

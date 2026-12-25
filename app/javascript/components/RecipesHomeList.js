@@ -4,7 +4,6 @@ import PropTypes from 'prop-types'
 import Document from './Document'
 import RecipeList from './RecipeList'
 import RecipeListComplication from './RecipeListComplication'
-import ProTip from './ProTip'
 
 const RecipesHomeList = ({ recipes }) => (
   <Document
@@ -15,19 +14,13 @@ const RecipesHomeList = ({ recipes }) => (
       borderRadius: 10
     }}
   >
-    <RecipeList
-      recipesCore={recipes}
-      pub={false}
-      createFromSearch
-      searchCommands
-    >
+    <RecipeList recipesCore={recipes} pub={false} createFromSearch searchCommands>
       <RecipeListComplication
         href={_.sample(_.map(recipes, _.property('path')))}
         glyph="rep"
         tooltip="Open a random recipe"
       />
     </RecipeList>
-    <ProTip />
   </Document>
 )
 

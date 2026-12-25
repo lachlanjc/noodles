@@ -47,8 +47,10 @@ class PaperclipS3AndSesTest < ActiveSupport::TestCase
   test 'Zeitwerk autoloads Shareable and Explore search scrapers' do
     assert Rails.autoloaders.zeitwerk_enabled?
     assert_equal Shareable, 'Shareable'.constantize
+    assert_equal Explore::HttpClient, 'Explore::HttpClient'.constantize
+    assert_equal Explore::RecipeScraper, 'Explore::RecipeScraper'.constantize
     assert_equal Explore::NytSearchScraper, 'Explore::NytSearchScraper'.constantize
     assert_equal Explore::EpicuriousSearchScraper, 'Explore::EpicuriousSearchScraper'.constantize
-    assert_equal Explore::AllrecipesSearchScraper, 'Explore::AllrecipesSearchScraper'.constantize
+    assert_equal Explore::BonAppetitSearchScraper, 'Explore::BonAppetitSearchScraper'.constantize
   end
 end

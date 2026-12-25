@@ -1,4 +1,4 @@
-FROM node:22-slim AS node_base
+FROM oven/bun:1-slim AS bun_base
 
 FROM ruby:3.4.13-slim-bookworm AS base
 
@@ -19,14 +19,7 @@ ENV BUNDLE_PATH=/usr/local/bundle
 
 FROM base AS build
 
-COPY --from=node_base /usr/local/bin/node /usr/local/bin/node
-COPY --from=node_base /usr/local/lib/node_modules /usr/local/lib/node_modules
-COPY --from=node_base /opt /opt
-RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
- && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
- && ln -sf /opt/yarn-*/bin/yarn /usr/local/bin/yarn \
- && ln -sf /opt/yarn-*/bin/yarnpkg /usr/local/bin/yarnpkg \
- && node -v && npm -v && yarn -v && yarnpkg -v
+COPY --from=bun_base /usr/local/bin/bun /usr/local/bin/bun
 
 RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
@@ -42,8 +35,9 @@ COPY Gemfile Gemfile.lock ./
 ENV BUNDLE_WITHOUT="development:test"
 RUN bundle install --jobs 4 --retry 3
 
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+ENV SKIP_BUN_INSTALL=true
 
 COPY . .
 

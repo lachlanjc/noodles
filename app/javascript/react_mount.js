@@ -44,10 +44,7 @@ export function setupReactComponents(components) {
 
   if (!initialized) {
     initialized = true
-    if (
-      typeof window.Turbolinks !== 'undefined' &&
-      window.Turbolinks.supported
-    ) {
+    if (typeof window.Turbolinks !== 'undefined' && window.Turbolinks.supported) {
       document.addEventListener('turbolinks:load', mountComponents)
       document.addEventListener('turbolinks:render', mountComponents)
       document.addEventListener('turbolinks:before-cache', unmountComponents)

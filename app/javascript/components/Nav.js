@@ -14,44 +14,24 @@ const Logo = () => (
 )
 
 const Nav = ({ active = 'recipes', referer = null }) => (
-  <nav
-    role="navigation"
-    className="nav nav--tabs bg-blur phl-ns tc dn-p"
-    data-behavior="nav"
-  >
+  <nav role="navigation" className="nav nav--tabs bg-blur phl-ns tc dn-p" data-behavior="nav">
     <a className="nav__icon dn dib-ns" aria-label="Homepage" href="/">
       <Logo />
     </a>
     <article className="nav__container">
-      <a
-        className="nav__tab"
-        href="/recipes"
-        aria-current={active === 'recipes'}
-      >
+      <a className="nav__tab" href="/recipes" aria-current={active === 'recipes'}>
         <Icon glyph="home" />
         <span>Recipes</span>
       </a>
-      <a
-        className="nav__tab"
-        href="/explore"
-        aria-current={active === 'explore'}
-      >
+      <a className="nav__tab" href="/explore" aria-current={active === 'explore'}>
         <Icon glyph="explore" />
         <span>Explore</span>
       </a>
-      <a
-        className="nav__tab"
-        href="/collections"
-        aria-current={active === 'collections'}
-      >
+      <a className="nav__tab" href="/collections" aria-current={active === 'collections'}>
         <CollectionsIcon />
         <span>Collections</span>
       </a>
-      <a
-        className="nav__tab"
-        href="/groceries"
-        aria-current={active === 'groceries'}
-      >
+      <a className="nav__tab" href="/groceries" aria-current={active === 'groceries'}>
         <Icon glyph="pin" />
         <span>Groceries</span>
       </a>
@@ -69,9 +49,9 @@ const Nav = ({ active = 'recipes', referer = null }) => (
           <Icon glyph="settings" />
           <span>Settings</span>
         </a>
-        <a className="menu__action" href="https://news.getnoodl.es/">
-          <Icon glyph="notification" />
-          <span>News</span>
+        <a className="menu__action" href="#help" data-behavior="modal_trigger">
+          <Icon glyph="support" />
+          <span>Help &amp; feedback</span>
         </a>
         <a className="menu__action" href="/sign_out">
           <Icon glyph="door-leave" />

@@ -1,38 +1,51 @@
-<%= section_header 'Ingredients', 3, class: 'mtn' %>
-<div class="recipe__ingredients content" data-behavior="recipe_ingredients">
-  <ul>
-    <% @recipe.ingredients.to_s.lines.each do |line| %>
-      <%= ingredient_processed(line).html_safe %>
-    <% end %>
-  </ul>
-</div>
+<% if @recipe.present? %>
+  <%= section_header 'Ingredients', 3, class: 'mtn' %>
+  <div class="recipe__ingredients content" data-behavior="recipe_ingredients">
+    <ul>
+      <% @recipe.ingredients.to_s.lines.each do |line| %>
+        <%= ingredient_processed(line).html_safe %>
+      <% end %>
+    </ul>
+  </div>
 
-<%= section_header 'Instructions', 3, class: 'mtm' %>
-<div class="recipe__instructions content">
-  <ol>
+  <%= section_header 'Instructions', 3, class: 'mtm' %>
+  <div class="recipe__instructions content">
     <%= instructions_processed.html_safe %>
-  </ol>
-</div>
+  </div>
 
-<%= section_header 'Details', 3, class: 'mtm' %>
+  <%= section_header 'Details', 3, class: 'mtm' %>
 
-<%= content_tag(:p, class: 'wbw') do %>
-  <span class="db b grey-2">Source</span>
-  <span class="content">
-    <%= clean_autolink @recipe.source %></p>
-  </span>
-<% end if @recipe.source.present? %>
+  <%= content_tag(:p, class: 'wbw') do %>
+    <span class="db b grey-2">Source</span>
+    <span class="content">
+      <%= clean_autolink @recipe.source %>
+    </span>
+  <% end if @recipe.source.present? %>
 
-<%= content_tag(:p) do %>
-  <span class="db b grey-2">Author</span>
-  <span class="content"><%= @recipe.author %></span>
-<% end if @recipe.author.present? %>
+  <%= content_tag(:p) do %>
+    <span class="db b grey-2">Author</span>
+    <span class="content"><%= @recipe.author %></span>
+  <% end if @recipe.author.present? %>
 
-<%= content_tag(:p) do %>
-  <span class="db b grey-2">Yield</span>
-  <span class="content"><%= @recipe.serves %></span>
-<% end if @recipe.serves.present? %>
+  <%= content_tag(:p) do %>
+    <span class="db b grey-2">Yield</span>
+    <span class="content"><%= @recipe.serves %></span>
+  <% end if @recipe.serves.present? %>
 
-<%= content_tag(:p) do %>
-  No author or yield on this recipe.
-<% end if no_details? %>
+  <%= content_tag(:p) do %>
+    No author or yield on this recipe.
+  <% end if no_details? %>
+<% else %>
+  <div class="tc pam" data-behavior="explore_preview_unavailable">
+    <p class="grey-2 mtm mbm">
+      Preview unavailable — this recipe site blocks automated recipe previews.
+    </p>
+    <% if @safe_url.present? %>
+      <%= link_to 'Open original recipe →',
+        @safe_url,
+        class: 'btn btn--primary bg-orange',
+        target: '_blank',
+        rel: 'noopener noreferrer' %>
+    <% end %>
+  </div>
+<% end %>

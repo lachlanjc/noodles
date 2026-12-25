@@ -13,8 +13,7 @@ class CookController < ApplicationController
   def record_cook
     please_sign_in
     hey_thats_my @recipe
-    @recipe.increment :cooks_count
-    @recipe.update_attribute(:last_cooked_at, Time.now)
+    @recipe.record_cook!
     head :ok
   end
 

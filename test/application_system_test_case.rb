@@ -40,8 +40,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :headless_chromium
 
   IGNORED_BROWSER_LOG_PATTERNS = [
-    /fonts\.googleapis\.com/i,
-    /fonts\.gstatic\.com/i,
     /heapanalytics/i,
     /intercom/i,
     /splattered\.example\.com/i,

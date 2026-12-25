@@ -21,8 +21,9 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     get settings_path
     assert_response :success
     assert_includes response.body, 'Passkeys'
-    assert_includes response.body, 'No passkeys added yet.'
-    assert_includes response.body, 'Add passkey'
+    assert_includes response.body, 'No passkeys yet.'
+    assert_includes response.body, 'Device name'
+    assert_includes response.body, 'value="Add"'
 
     user.passkeys.create!(
       external_id: 'listed-cred-id',
@@ -36,8 +37,8 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     get settings_path
     assert_response :success
     assert_includes response.body, 'Kitchen iPad'
-    assert_includes response.body, 'Remove'
-    assert_not_includes response.body, 'No passkeys added yet.'
+    assert_includes response.body, 'Delete passkey'
+    assert_not_includes response.body, 'No passkeys yet.'
   end
 
   test 'login, sign_in, and devise session pages render passkey sign-in button' do

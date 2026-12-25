@@ -27,18 +27,18 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     sign_in user
 
     visit settings_path
-    assert_text 'No passkeys added yet.'
+    assert_text 'No passkeys yet.'
 
-    fill_in 'Passkey name', with: 'MacBook Pro'
-    click_button 'Add passkey'
+    fill_in 'Device name', with: 'MacBook Pro'
+    click_button 'Add'
 
     assert_current_path settings_path
     assert_selector '[data-react-class="FlashContainer"] [data-behavior="flash"]', text: 'Passkey added!', visible: :all
     assert_selector 'li[data-passkey-item]', text: 'MacBook Pro'
-    assert_no_text 'No passkeys added yet.'
+    assert_no_text 'No passkeys yet.'
 
-    fill_in 'Passkey name', with: 'Duplicate Key'
-    click_button 'Add passkey'
+    fill_in 'Device name', with: 'Duplicate Key'
+    click_button 'Add'
     assert_selector '[data-passkey-error]',
                     text: 'This device or security key already has a passkey saved for your account.',
                     visible: true
@@ -46,8 +46,8 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     @authenticator.remove!
     @authenticator = add_virtual_authenticator
 
-    fill_in 'Passkey name', with: 'YubiKey'
-    click_button 'Add passkey'
+    fill_in 'Device name', with: 'YubiKey'
+    click_button 'Add'
 
     assert_current_path settings_path
     assert_selector 'li[data-passkey-item]', text: 'MacBook Pro'
@@ -66,7 +66,7 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     visit settings_path
     macbook_item = find('li[data-passkey-item]', text: 'MacBook Pro')
     accept_confirm('Remove passkey "MacBook Pro"?') do
-      within(macbook_item) { click_button 'Remove' }
+      within(macbook_item) { find('button[aria-label="Delete passkey"]').click }
     end
 
     assert_current_path settings_path
@@ -76,12 +76,12 @@ class PasskeysSystemTest < ApplicationSystemTestCase
 
     yubikey_item = find('li[data-passkey-item]', text: 'YubiKey')
     accept_confirm('Remove passkey "YubiKey"?') do
-      within(yubikey_item) { click_button 'Remove' }
+      within(yubikey_item) { find('button[aria-label="Delete passkey"]').click }
     end
 
     assert_current_path settings_path
     assert_no_selector 'li[data-passkey-item]'
-    assert_text 'No passkeys added yet.'
+    assert_text 'No passkeys yet.'
   end
 
   test 'Turbolinks navigation to settings adds passkey and login shows inline WebAuthn errors' do
@@ -94,8 +94,8 @@ class PasskeysSystemTest < ApplicationSystemTestCase
     assert_current_path settings_path
     assert_selector 'h2', text: 'Passkeys'
 
-    fill_in 'Passkey name', with: 'Travel Key'
-    click_button 'Add passkey'
+    fill_in 'Device name', with: 'Travel Key'
+    click_button 'Add'
 
     assert_current_path settings_path
     assert_selector 'li[data-passkey-item]', text: 'Travel Key'

@@ -1,0 +1,17 @@
+@font-face {
+  font-family: 'ABC Otto';
+  src: url('ABCOttoVariable.woff2') format('woff2'),
+       url('ABCOttoVariable.woff') format('woff');
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Otto';
+  src: url('ABCOttoItalicVariable.woff2') format('woff2'),
+       url('ABCOttoItalicVariable.woff') format('woff');
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+}

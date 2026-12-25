@@ -10,13 +10,7 @@ const CollectionsHomeBlankSlate = () => (
       <br className="dn db-ns" />
       such as pastas, snacks, or breakfast foods.
     </p>
-    <ModalLink
-      is="btn"
-      primary
-      color="green"
-      name="new"
-      children="Make a collection"
-    />
+    <ModalLink is="btn" primary color="green" name="new" children="Make a collection" />
   </BlankSlate>
 )
 

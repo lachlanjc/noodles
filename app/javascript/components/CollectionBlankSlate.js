@@ -11,22 +11,16 @@ const CollectionBlankSlate = ({ id, pub = true }) =>
   pub ? (
     <BlankSlate className="bg-white" margin="mtn" children={heading} />
   ) : (
-      <BlankSlate className="bg-white" margin="mtn">
-        {heading}
-        <p className="mvm">
-          Create a new recipe, or add an existing one from its page.
-      </p>
-        <footer className="flex fjc">
-          <Button
-            color="blue"
-            href={`/recipes/new?collection=${id}`}
-            children="New recipe"
-          />
-          <Spacer x={16} />
-          <Button href="/recipes" color="grey-3" children="Find a recipe" />
-        </footer>
-      </BlankSlate>
-    )
+    <BlankSlate className="bg-white" margin="mtn">
+      {heading}
+      <p className="mvm">Create a new recipe, or add an existing one from its page.</p>
+      <footer className="flex fjc">
+        <Button color="blue" href={`/recipes/new?collection=${id}`} children="New recipe" />
+        <Spacer x={16} />
+        <Button href="/recipes" color="grey-3" children="Find a recipe" />
+      </footer>
+    </BlankSlate>
+  )
 
 CollectionBlankSlate.propTypes = {
   id: PropTypes.number.isRequired,

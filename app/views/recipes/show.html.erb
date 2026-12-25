@@ -8,7 +8,7 @@
   <%= render 'image_header' if @image_layout %>
 
   <% if !@image_layout %>
-    <main class="document mw7 mtm">
+    <main class="document mw7 mtm recipe-show">
       <h1 class="f1 f0-ns lh mtn"><%= @recipe.title %></h1>
       <div class="mtm mbm dn-p flex fac flex-rows lh0">
         <%= link_to 'Cook this', cook_recipe_path(@recipe.id), class: 'btn bg-orange mrm' %>
@@ -42,7 +42,7 @@
       <%= render 'recipe_body' %>
     </main>
   <% else %>
-    <main class="mw7 mx-auto bx phm phl-ns pvm">
+    <main class="mw7 mx-auto bx phm phl-ns pvm recipe-show">
       <%= render 'recipe_body' %>
     </main>
   <% end %>
@@ -50,7 +50,7 @@
   <%= render 'shared/public', object: @recipe %>
 
   <section id="embed" class="modal modal--mw" role="dialog">
-    <%= modal_header 'Embed on the Web' %>
+    <%= modal_header 'Embed on the web' %>
     <p>Copy/paste the code below to your website to embed this recipe.</p>
     <%= content_tag :textarea,
       escape_once(recipe_embed),

@@ -15,11 +15,7 @@ const RecentlyCooked = ({ recipes, ...props }) => (
     <SidebarModuleHeading>Recently cooked</SidebarModuleHeading>
     <SidebarModuleList>
       {_.map(findRecents(recipes), recipe => (
-        <SidebarModuleListItem
-          name={recipe.title}
-          path={recipe.path}
-          key={recipe.path}
-        />
+        <SidebarModuleListItem name={recipe.title} path={recipe.path} key={recipe.path} />
       ))}
     </SidebarModuleList>
   </SidebarModule>

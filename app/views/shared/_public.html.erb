@@ -3,14 +3,10 @@
   <%= content_tag :p, "You can send a public link to this #{object.type} to anyone in the world.", class: 'di' %>
   <%= content_tag :p, 'They can save a copy of it to their own Noodles account.', class: 'di' if object.is_a?(Recipe) && is_my?(object) %>
 
-  <div class="flex mtm">
+  <div class="flex fac mtm">
     <input value="<%= object.public_url %>" class="text-input flex-auto" data-behavior="autoselect" readonly>
-    <button
-      type="button" class="btn bg-blue btn-sm mls"
-      data-clipboard-text="<%= object.public_url %>"
-      data-behavior="copy">
-      Copy
-    </button>
+    <%= react_component 'CopyButton', value: object.public_url, size: 24, className: 'mls fsn' %>
+    <%= react_component 'ShareButton', url: object.public_url, title: (object.respond_to?(:title) ? object.title : object.try(:name)), size: 24, className: 'mls fsn' %>
   </div>
-  <%= link_to 'See what the public page looks like →', object.public_url, class: 'db mtm mbm f5 blue underline' unless public_page? %>
+  <%= link_to 'Preview public page', object.public_url, class: 'db mtm mbm f5 blue underline' unless public_page? %>
 </section>

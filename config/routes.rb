@@ -73,4 +73,31 @@ Rails.application.routes.draw do
     get '/dashboard', to: 'analytics#dashboard', as: :analytics_dash
     get '/all_users', to: 'analytics#all_users', as: :analytics_users
   end
+
+  mount OpenapiRuby::Engine => '/api-docs'
+
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      get 'me', to: 'me#show'
+
+      resources :tokens, only: %i[index create destroy]
+
+      resources :recipes, only: %i[index show create update destroy] do
+        collection do
+          post :import
+        end
+        member do
+          post :cook
+        end
+      end
+
+      resources :collections, only: %i[index show create update destroy]
+      resources :groceries, only: %i[index create update destroy]
+
+      scope :shared do
+        get 'recipes/:shared_id', to: 'recipes#shared', as: :shared_recipe
+        get 'collections/:shared_id', to: 'collections#shared', as: :shared_collection
+      end
+    end
+  end
 end

@@ -2,22 +2,74 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Pancakes Search - Epicurious</title>
+    <title>Search | Epicurious</title>
   </head>
   <body>
-    <div class="results-group">
-      <article class="recipe-content-card">
-        <a href="/recipes/food/views/light-and-fluffy-pancakes-51208810">
-          <h4>Light and Fluffy Pancakes</h4>
-          <p>Golden, tender buttermilk pancakes that come together in minutes for weekend brunch.</p>
-        </a>
-      </article>
-      <article class="recipe-content-card">
-        <a href="/recipes/food/views/blueberry-oatmeal-pancakes-358214">
-          <h4>Blueberry Oatmeal Pancakes</h4>
-          <p>Hearty whole-grain pancakes studded with sweet blueberries and toasted oats.</p>
-        </a>
-      </article>
-    </div>
+    <div id="root"></div>
+    <script>
+      window.__PRELOADED_STATE__ = {
+        "transformed": {
+          "search": {
+            "searchTerm": "pancakes",
+            "resultCount": 3,
+            "isEmptyResult": null,
+            "items": [
+              {
+                "id": "56390006",
+                "contentType": "recipe",
+                "dangerousHed": "BA&#39;s Sheet-Pan Grilled Cheese",
+                "dangerousDek": "Crisp edges and melty cheddar; see <a href=\"https://www.epicurious.com/note\">our notes</a> <em>here</em>.",
+                "url": "/recipes/food/views/sheet-pan-grilled-cheese-56390006",
+                "contributors": {
+                  "author": {
+                    "items": [{ "name": " Mark Bittman" }]
+                  }
+                },
+                "image": {
+                  "sources": {
+                    "md": {
+                      "url": "https://assets.epicurious.com/photos/5823a454790d95da5fc750bc/1:1/w_640,c_limit/Everyday-Pancakes-09112016.jpg"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "358214",
+                "contentType": "recipe",
+                "dangerousHed": "Blueberry Oatmeal Pancakes",
+                "dangerousDek": "",
+                "url": "/recipes/food/views/blueberry-oatmeal-pancakes-358214",
+                "contributors": {
+                  "author": {
+                    "items": [{ "name": "Claire Saffitz" }]
+                  }
+                },
+                "image": {
+                  "sources": {
+                    "md": {
+                      "url": "https://assets.epicurious.com/photos/5a0ddb046e013d11dde39630/1:1/w_640,c_limit/Epi_Placeholder_Image.jpg"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "gallery-1",
+                "contentType": "gallery",
+                "dangerousHed": "Best Pancake Toppings",
+                "dangerousDek": "Sweet and savory ideas.",
+                "url": "/gallery/best-pancake-toppings",
+                "image": {
+                  "sources": {
+                    "md": {
+                      "url": "https://assets.epicurious.com/photos/gallery.jpg"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      };
+    </script>
   </body>
 </html>

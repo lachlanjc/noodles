@@ -5,7 +5,11 @@ export function initGlobal($, _) {
     exists: o => !_.isEmpty(o),
     s: s => $(`[data-behavior~=${s}]`),
     theres: s => !_.isEmpty($(`[data-behavior~=${s}]`)),
-    cxs: args => _.join(_.filter(args, a => !_.isEmpty(a)), ' '),
+    cxs: args =>
+      _.join(
+        _.filter(args, a => !_.isEmpty(a)),
+        ' '
+      ),
     track: (name, options) => {
       // Intercom('trackEvent', name, options)
       if (typeof window.heap !== 'undefined') {

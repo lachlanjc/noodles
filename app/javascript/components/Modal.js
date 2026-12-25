@@ -1,14 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 
-const Modal = ({
-  id,
-  children,
-  className,
-  title,
-  scrollable = false,
-  ...props
-}) => (
+const Modal = ({ id, children, className, title, scrollable = false, ...props }) => (
   <section
     {...props}
     className={N.cxs(['modal', scrollable && 'modal--scrollable', className])}
@@ -16,11 +9,7 @@ const Modal = ({
     id={id}
   >
     <header className="mbm border-bottom">
-      <action
-        role="button"
-        className="db fr pointer"
-        data-behavior="modal_close"
-      >
+      <action role="button" className="db fr pointer" data-behavior="modal_close">
         <Icon icon="close" className="fill-grey-3" />
       </action>
       <h2 className="tl mtn mbs" children={title} />

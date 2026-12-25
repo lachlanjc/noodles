@@ -37,9 +37,7 @@ const FlashIcon = ({ type }) => {
     icon = 'view-close'
     color = 'red'
   }
-  return !_.isEmpty(icon) ? (
-    <Icon glyph={icon} size={24} className={color} />
-  ) : null
+  return !_.isEmpty(icon) ? <Icon glyph={icon} size={24} className={color} /> : null
 }
 
 const FlashMessage = ({ message, type }) => {
@@ -55,12 +53,7 @@ const FlashMessage = ({ message, type }) => {
     paddingRight: N.space[3]
   }
   return (
-    <div
-      role="alertdialog"
-      data-behavior="flash"
-      className="dn-p flex-i fac sans"
-      style={sx}
-    >
+    <div role="alertdialog" data-behavior="flash" className="dn-p flex-i fac sans" style={sx}>
       {type && <FlashIcon type={type} />}
       <span style={{ marginLeft: 4 }} children={message} />
     </div>

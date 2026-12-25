@@ -26,19 +26,17 @@
   <% end %>
 
   <div class="mtm" data-passkey-container>
-    <%= section_header 'Or', 2, class: 'mvm tc grey-3 f5 caps normal' %>
-
     <%= login_with_passkey_form_for(resource_name) do |form| %>
       <%= form.hidden_field :remember_me, id: nil, value: '0', data: { passkey_remember_me: true } %>
       <%= form.button type: 'submit',
-        class: 'btn btn--primary bg-white flex-i fac fjc',
+        class: 'btn bg-white flex-i fac',
         data: { disable_with: false, passkey_submit: true } do %>
         <%= inline_svg 'passkey.svg', size: 18 %><span>Sign in with a passkey</span>
       <% end %>
     <% end %>
 
-    <p class="f5 red lh-title mts mbn dn" role="alert" data-passkey-error></p>
-    <p class="f5 grey-3 mts mbn dn" data-passkey-unsupported>Passkeys aren’t supported in this browser.</p>
+    <p class="red f5 mts mbn dn" role="alert" data-passkey-error></p>
+    <p class="grey-3 f5 mts mbn dn" data-passkey-unsupported>Passkeys aren’t supported in this browser.</p>
   </div>
 
   <%= link_to 'Forgot your password?', :forgot_password, class: 'mtm db f5 grey-3' %>

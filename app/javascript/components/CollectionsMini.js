@@ -16,11 +16,7 @@ const CollectionsMini = ({ collections, ...props }) => (
     </SidebarModuleHeading>
     <SidebarModuleList>
       {_.map(collections, coll => (
-        <SidebarModuleListItem
-          name={coll.name}
-          path={coll.path}
-          key={coll.path}
-        />
+        <SidebarModuleListItem name={coll.name} path={coll.path} key={coll.path} />
       ))}
     </SidebarModuleList>
     {_.isEmpty(collections) && (

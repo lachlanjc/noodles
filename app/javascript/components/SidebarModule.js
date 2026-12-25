@@ -15,9 +15,7 @@ export const SidebarModuleHeading = props => (
   <h2 className="f3 grey-2 pvs border-bottom mtn mbs" {...props} />
 )
 
-export const SidebarModuleList = props => (
-  <ul className="list-reset mvn" {...props} />
-)
+export const SidebarModuleList = props => <ul className="list-reset mvn" {...props} />
 
 export const SidebarModuleListItem = ({ name, path }) => (
   <li className="mts mbn">

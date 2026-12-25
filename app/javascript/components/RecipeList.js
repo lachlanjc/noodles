@@ -31,11 +31,7 @@ const RecipeList = ({
 
   return (
     <div className={className}>
-      <SearchBar
-        onChange={handleInputChange}
-        count={_.size(recipesCore)}
-        autoFocus
-      >
+      <SearchBar onChange={handleInputChange} count={_.size(recipesCore)} autoFocus>
         {children}
         {/* {!hideFilter && (
           <RecipeListComplication
