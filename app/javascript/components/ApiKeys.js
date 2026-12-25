@@ -106,16 +106,18 @@ const ApiKeys = ({ initialTokens = [] }) => {
             >
               <div className="flex-auto mrs" style={{ minWidth: 0 }}>
                 <div className="b f4 truncate">{item.name}</div>
-                <code className="mono f5 grey-3 db truncate">
-                  {item.token || `${item.token_prefix}…`}
-                </code>
+                {item.token ? (
+                  <code className="mono f5 grey-1 db" style={{ wordBreak: 'break-all' }}>
+                    {item.token}
+                  </code>
+                ) : (
+                  <code className="mono f5 grey-3 db">{`${item.token_prefix}…`}</code>
+                )}
               </div>
               <div className="flex fac fsn">
-                <CopyButton
-                  value={item.token || item.token_prefix}
-                  label={item.token ? 'Copy key' : 'Copy prefix'}
-                  className="mrs"
-                />
+                {item.token && (
+                  <CopyButton value={item.token} label="Copy key" className="mrs" />
+                )}
                 <button
                   type="button"
                   onClick={() => handleDelete(item.id)}

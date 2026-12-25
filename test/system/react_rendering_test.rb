@@ -376,8 +376,12 @@ class ReactRenderingTest < ApplicationSystemTestCase
     visit settings_path
 
     assert_selector 'h2', text: 'API keys'
-    assert_selector '[data-behavior="api_key_item"]', text: 'Existing CLI'
+    existing_item = find('[data-behavior="api_key_item"]', text: 'Existing CLI')
     assert_text "#{existing.token_prefix}…"
+    within(existing_item) do
+      assert_no_selector 'button[aria-label*="Copy"]'
+      assert_selector 'button[aria-label="Delete key"]'
+    end
 
     fill_in 'New key name', with: 'Raycast'
     click_button 'Create'
@@ -387,7 +391,9 @@ class ReactRenderingTest < ApplicationSystemTestCase
 
     created = users(:one).api_tokens.find_by!(name: 'Raycast')
     raycast_item = find('[data-behavior="api_key_item"]', text: 'Raycast')
-    displayed_token = raycast_item.find('code').text
+    token_code = raycast_item.find('code')
+    refute_includes token_code[:class].to_s.split, 'truncate'
+    displayed_token = token_code.text
     assert displayed_token.start_with?('ndl_')
     assert_equal ApiToken.digest(displayed_token), created.token_digest
 
