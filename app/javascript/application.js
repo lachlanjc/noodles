@@ -59,8 +59,8 @@ $(document).on('click', e => {
   const c = $(e.target).closest('[data-behavior~=menu_toggle]')
   if (o.length > 0 || c.length > 0) {
     N.toggleMenu(o.length > 0 ? o : c)
+    e.stopImmediatePropagation()
   }
-  e.stopImmediatePropagation()
 })
 
 $(document).on('keydown', e => {

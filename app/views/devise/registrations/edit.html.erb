@@ -44,6 +44,11 @@
     <%= section_header 'Help', 2, class: 'mtn mbs grey-2 f3' %>
     <%= render 'shared/help', hide_footer: true %>
 
+    <%= section_header 'API keys', 2, class: 'mtl mbs grey-2 f3' %>
+    <%= react_component 'ApiKeys', initialTokens: current_user.api_tokens.order(created_at: :desc).map { |t|
+      { id: t.id, name: t.name, token_prefix: t.token_prefix, last_used_at: t.last_used_at&.iso8601, created_at: t.created_at&.iso8601 }
+    } %>
+
     <%= section_header 'Delete your account', 2, class: 'mtl mbs grey-2 f3' %>
     <p>
       If you’re not feeling Noodles, and want to delete your account, click the button below. All your recipes, as well as shared recipes, will be erased forever.
