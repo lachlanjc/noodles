@@ -8,17 +8,18 @@
   .document {
     background: transparent !important;
     background-color: transparent !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
   }
 
   .document {
-    margin-top: 0 !important;
     margin-bottom: 0 !important;
-    padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
 
   .image-header {
-    padding: 0.5rem 0 0 !important;
+    margin-top: 0 !important;
+    padding: 0 !important;
   }
 
   .superheading:before {
@@ -36,6 +37,7 @@
   article h1 {
     font-size: 1.777rem !important;
     margin-top: 0 !important;
+    padding-top: 0 !important;
     margin-bottom: 0.25rem !important;
   }
 
