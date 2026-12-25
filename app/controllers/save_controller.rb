@@ -1,43 +1,30 @@
 class SaveController < ApplicationController
   include ApplicationHelper
-  include ScrapingHelper
 
   before_action :validate_url
   before_action :please_sign_in
 
   def save
-    if params[:url].match? 'getnoodl.es/s/'
-      id = URI(params[:url]).path.gsub('/s/', '')
-      if @recipe = Recipe.find_by(shared_id: id)
-        @recipe.duplicate_for(current_user)
-        action_supported 'Saved to your library.'
-      else
-        action_unsupported
-      end
+    result = RecipeImporter.new(user: current_user, url: params[:url]).call
+
+    if result.success?
+      @recipe = result.source_recipe || result.recipe
+      msg = if result.status == :duplicated
+              'Saved to your library.'
+            else
+              "Saved #{@recipe.title} from #{result.domain}."
+            end
+      action_supported msg
     else
-      recipe_data = master_scrape(params[:url])
-      if recipe_data.blank? || recipe_data[:title].blank?
-        EmailMeJob.perform_later(subject: 'Escargot issue', body: params[:url])
-        action_unsupported
-      else
-        action_supported save_data!(recipe_data)
-      end
+      EmailMeJob.perform_later(subject: 'Escargot issue', body: params[:url]) if result.status == :unsupported
+      action_unsupported
     end
   end
 
   private
 
-  def url_is_valid?(u = params[:url])
-    url = begin
-            URI.parse(u)
-          rescue StandardError
-            false
-          end
-    url.is_a?(URI::HTTP) || url.is_a?(URI::HTTPS)
-  end
-
   def validate_url
-    unless url_is_valid?
+    unless RecipeImporter.valid_url?(params[:url])
       flash[:danger] = 'That isn’t a valid URL.'
       go_back
     end
@@ -46,12 +33,6 @@ class SaveController < ApplicationController
   def action_unsupported
     flash_or_text :danger, 'Noodles can’t import that now—but the developer has been notified.'
     go_back unless request.xhr?
-  end
-
-  def save_data!(recipe_data)
-    @recipe = create_recipe(recipe_data, params[:url])
-    dom = find_domain_name(params[:url]).humanize
-    "Saved #{@recipe.title} from #{dom}."
   end
 
   def action_supported(msg)
