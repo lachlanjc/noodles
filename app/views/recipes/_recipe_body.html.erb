@@ -10,31 +10,31 @@
 
 <%= section_header 'Details', 2, class: 'mtm' %>
 
-<%= content_tag(:div, class: 'wbw mbm') do %>
-  <span class="db b sans grey-2">Source</span>
-  <span class="content">
-    <%= clean_autolink @recipe.source %>
-  </span>
-<% end if @recipe.source.present? %>
+<dl class="recipe__details">
+  <% if @recipe.source.present? %>
+    <dt class="b sans grey-2">Source</dt>
+    <dd class="content wbw mbm"><%= clean_autolink @recipe.source %></dd>
+  <% end %>
 
-<%= content_tag(:p) do %>
-  <span class="db b sans grey-2">Author</span>
-  <span class="content"><%= @recipe.author %></span>
-<% end if @recipe.author.present? %>
+  <% if @recipe.author.present? %>
+    <dt class="b sans grey-2">Author</dt>
+    <dd class="content mbm"><%= @recipe.author %></dd>
+  <% end %>
 
-<%= content_tag(:p) do %>
-  <span class="db b sans grey-2">Yield</span>
-  <span class="content"><%= @recipe.serves %></span>
-<% end if @recipe.serves.present? %>
+  <% if @recipe.serves.present? %>
+    <dt class="b sans grey-2">Yield</dt>
+    <dd class="content mbm"><%= @recipe.serves %></dd>
+  <% end %>
 
-<div data-user="<%= @recipe.user_id %>" data-behavior="recipe_colls_container" class="dn-p sans"></div>
+  <% if @recipe.persisted? %>
+    <dt class="b sans grey-2">Added</dt>
+    <dd class="content" title="<%= @recipe.created_at.strftime '%Y-%m-%d at %I:%M %p' %>">
+      <%= @recipe.created_at.strftime '%B %d, %Y' %>
+    </dd>
+  <% end %>
+</dl>
 
-<%= content_tag(:p, class: 'mts') do %>
-  <span class="db b sans grey-2">Added</span>
-  <span class="content" title="<%= @recipe.created_at.strftime '%Y-%m-%d at %I:%M %p' %>">
-    <%= @recipe.created_at.strftime '%B %d, %Y' %>
-  </span>
-<% end if @recipe.persisted? %>
+<div data-user="<%= @recipe.user_id %>" data-behavior="recipe_colls_container" class="dn-p sans mts"></div>
 
 <%= section_header 'Notes', 2, class: 'mtm' %>
 <%= content_tag :div, notes_rendered, class: 'content mbm' %>

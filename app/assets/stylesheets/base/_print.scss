@@ -3,8 +3,11 @@
     display: none !important;
   }
 
-  body {
-    background-color: $white !important;
+  html,
+  body,
+  .document {
+    background: transparent !important;
+    background-color: transparent !important;
   }
 
   .document {
@@ -40,13 +43,37 @@
   main h2,
   article h2,
   .section-header__name {
-    font-size: 1.333rem !important;
+    font-family: $serif-font-family !important;
+    font-size: 1.2rem !important;
+    font-weight: 400 !important;
+    background: #fff !important;
   }
 
   .recipe__shared-by,
   .image-header .f3 {
     font-size: 1rem !important;
     margin-bottom: 0.75rem !important;
+  }
+
+  .recipe__details {
+    display: grid !important;
+    grid-template-columns: 2in 1fr !important;
+    gap: 0.25rem 0 !important;
+    margin: 0 !important;
+
+    dt {
+      font-family: $serif-font-family !important;
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      margin: 0 !important;
+    }
+
+    dd {
+      font-family: $serif-font-family !important;
+      font-size: 1rem !important;
+      margin: 0 !important;
+      word-wrap: break-word;
+    }
   }
 
   .content.recipe__instructions {
@@ -81,7 +108,7 @@
   .notes-print-box {
     display: block !important;
     height: 8rem;
-    border: 1px solid #ccc;
+    border: 1px solid $border-color;
     border-radius: $border-radius-sm;
     break-inside: avoid;
     page-break-inside: avoid;

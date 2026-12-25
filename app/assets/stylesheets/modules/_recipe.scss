@@ -80,6 +80,18 @@ h1.checklist__item {
   background-color: $light-yellow;
 }
 
+.recipe__details {
+  margin: 0;
+
+  dt {
+    margin: 0;
+  }
+
+  dd {
+    margin-left: 0;
+  }
+}
+
 .notes-print-box {
   display: none;
 }
