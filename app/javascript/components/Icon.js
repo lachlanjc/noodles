@@ -1,6 +1,7 @@
 import React from 'react'
 import Checkmark from 'supercons/Checkmark'
 import CloudDownload from 'supercons/CloudDownload'
+import Copy from 'supercons/Copy'
 import Delete from 'supercons/Delete'
 import DoorLeave from 'supercons/DoorLeave'
 import Edit from 'supercons/Edit'
@@ -32,6 +33,7 @@ import Web from 'supercons/Web'
 const GLYPHS = {
   checkmark: Checkmark,
   'cloud-download': CloudDownload,
+  copy: Copy,
   delete: Delete,
   'door-leave': DoorLeave,
   edit: Edit,
