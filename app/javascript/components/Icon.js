@@ -1,5 +1,71 @@
 import React from 'react'
-const { default: Icon, glyphNames } = require('@hackclub/icons')
+import Checkmark from 'supercons/Checkmark'
+import CloudDownload from 'supercons/CloudDownload'
+import Delete from 'supercons/Delete'
+import DoorLeave from 'supercons/DoorLeave'
+import Edit from 'supercons/Edit'
+import Embed from 'supercons/Embed'
+import Emoji from 'supercons/Emoji'
+import Explore from 'supercons/Explore'
+import Home from 'supercons/Home'
+import Like from 'supercons/Like'
+import LikeFill from 'supercons/LikeFill'
+import Link from 'supercons/Link'
+import Menu from 'supercons/Menu'
+import Notification from 'supercons/Notification'
+import Photo from 'supercons/Photo'
+import PhotoFill from 'supercons/PhotoFill'
+import Pin from 'supercons/Pin'
+import Plus from 'supercons/Plus'
+import Post from 'supercons/Post'
+import PrivateOutline from 'supercons/PrivateOutline'
+import Rep from 'supercons/Rep'
+import Search from 'supercons/Search'
+import Settings from 'supercons/Settings'
+import Share from 'supercons/Share'
+import Support from 'supercons/Support'
+import ViewClose from 'supercons/ViewClose'
+import ViewForward from 'supercons/ViewForward'
+import Web from 'supercons/Web'
+
+const GLYPHS = {
+  checkmark: Checkmark,
+  'cloud-download': CloudDownload,
+  delete: Delete,
+  'door-leave': DoorLeave,
+  edit: Edit,
+  embed: Embed,
+  emoji: Emoji,
+  explore: Explore,
+  home: Home,
+  like: Like,
+  'like-fill': LikeFill,
+  link: Link,
+  menu: Menu,
+  notification: Notification,
+  photo: Photo,
+  'photo-fill': PhotoFill,
+  pin: Pin,
+  plus: Plus,
+  post: Post,
+  'private-outline': PrivateOutline,
+  rep: Rep,
+  search: Search,
+  settings: Settings,
+  share: Share,
+  support: Support,
+  'view-close': ViewClose,
+  'view-forward': ViewForward,
+  web: Web
+}
+
+const Icon = ({ glyph, ...props }) => {
+  const Component = GLYPHS[glyph]
+  if (!Component) {
+    return null
+  }
+  return <Component {...props} />
+}
 
 export default Icon
 
@@ -30,7 +96,7 @@ export const AllIcons = () => (
       gridGap: 16
     }}
   >
-    {glyphNames.map(key => (
+    {Object.keys(GLYPHS).map(key => (
       <Icon glyph={key} size={48} key={key} />
     ))}
   </section>
