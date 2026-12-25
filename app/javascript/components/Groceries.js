@@ -27,11 +27,11 @@ const Groceries = ({ groceries }) => (
       >
         <Icon glyph="plus" />
       </a>
-      <SuperHeading className="f1-ns mvn-ns">Grocery List</SuperHeading>
+      <SuperHeading className="f1-ns mvn-ns">Grocery list</SuperHeading>
       {_.isEmpty(groceries) ? (
         <GroceriesBlankSlate />
       ) : (
-        [<GroceriesList items={groceries} key="list" />, <GroceriesForm key="add" />]
+        [<GroceriesForm key="add" />, <GroceriesList items={groceries} key="list" />]
       )}
     </Document>
     <footer className="flex flex-cols flex-rows-ns fac-ns fjc-ns fjc phm mtm mbxl dn-p">

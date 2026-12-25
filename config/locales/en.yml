@@ -1,7 +1,7 @@
 en:
   general:
     about: "About"
-    add_recipe: "Add Recipe"
+    add_recipe: "Add recipe"
     collections: "Collections"
     delete_collection_forever: "Delete this collection forever? Forever is a long, long time."
     delete_forever: "Delete your recipe forever? Forever is a long, long time."
@@ -23,9 +23,9 @@ en:
     search: "Search"
     settings: "Settings"
     shared: "Shared"
-    sign_in: "Sign In"
-    sign_out: "Sign Out"
-    sign_up: "Sign Up"
+    sign_in: "Sign in"
+    sign_out: "Sign out"
+    sign_up: "Sign up"
     update: "Update"
     welcome_to_noodles: "Welcome to Noodles"
 
@@ -38,7 +38,7 @@ en:
         email_check: Your email address?
         eight_char: (at least 8 characters)
       edit:
-        account_settings: "Account Settings"
+        account_settings: "Account settings"
         fn: "First name"
         email_a: "Email address"
         current_pass: "Current password"

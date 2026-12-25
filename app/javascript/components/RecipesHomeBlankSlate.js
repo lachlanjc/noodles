@@ -43,9 +43,9 @@ const RecipesHomeBlankSlate = () => (
         </p>
       </li>
     </ol>
-    <p class="grey-2">
-      <strong>Have any questions?</strong> Tap “Help & feedback” in the corner of any page &
-      I’ll help you out 🧡
+    <p className="grey-2">
+      <strong>Have any questions?</strong> Tap “Help & feedback” in the menu & I’ll help you
+      out 🧡
     </p>
   </article>
 )

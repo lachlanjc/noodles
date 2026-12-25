@@ -10,7 +10,13 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_text 'Good Cheese'
     assert_text 'Desserts'
     assert_text 'Carrots'
-    assert_text 'ProTip!'
+    assert_no_text 'ProTip!'
+    assert_selector 'nav .menu__content a[href="#help"][data-behavior="modal_trigger"]', text: 'Help & feedback', visible: :all
+    assert_no_selector 'div[style*="position: fixed"] a[href="#help"]'
+    assert_selector '#help a[href="mailto:noodles@lachlanjc.com"]', text: 'Email', visible: :all
+    assert_no_selector '#help a[href="mailto:noodles@lachlanjc.com"]', text: 'Email me', visible: :all
+    assert_selector '#help a[href="https://bsky.app/profile/lachlanjc.com"]', text: 'Bluesky', visible: :all
+    assert_no_selector '#help a', text: 'Mastodon', visible: :all
 
     search_input = find('input[inputmode="search"]')
     search_input.set('Cheese')
@@ -186,8 +192,17 @@ class ReactRenderingTest < ApplicationSystemTestCase
     sign_in users(:one)
     visit groceries_path
 
-    assert_selector 'h1', text: 'Grocery List'
+    assert_selector 'h1', text: 'Grocery list'
+    assert_no_selector 'nav a', text: 'News', visible: :all
     assert_text 'Carrots'
+    form_before_list = evaluate_script(<<~JS.squish)
+      (() => {
+        const form = document.querySelector('form[action="/groceries"]');
+        const list = document.querySelector('ul.groceries');
+        return Boolean(form && list && (form.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING));
+      })()
+    JS
+    assert form_before_list, 'Expected grocery add form to appear before the grocery list'
 
     grocery_input = find('#grocery_name')
     grocery_input.set('ban')
@@ -236,6 +251,8 @@ class ReactRenderingTest < ApplicationSystemTestCase
     visit root_path
 
     assert_selector 'h1', text: 'Cook with superpowers.'
+    assert_no_selector 'nav a', text: 'News'
+    assert_no_selector 'div[style*="position: fixed"] a[href="/help"]'
     assert evaluate_script('document.querySelector("link[rel=stylesheet][href*=\\"/assets/home-\\"]") !== null')
     assert evaluate_script('document.querySelector("script[src*=\\"/assets/home-\\"]") !== null')
 

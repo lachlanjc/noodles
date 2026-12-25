@@ -4,7 +4,6 @@ import PropTypes from 'prop-types'
 import Document from './Document'
 import RecipeList from './RecipeList'
 import RecipeListComplication from './RecipeListComplication'
-import ProTip from './ProTip'
 
 const RecipesHomeList = ({ recipes }) => (
   <Document
@@ -22,7 +21,6 @@ const RecipesHomeList = ({ recipes }) => (
         tooltip="Open a random recipe"
       />
     </RecipeList>
-    <ProTip />
   </Document>
 )
 
