@@ -359,4 +359,66 @@ class ReactRenderingTest < ApplicationSystemTestCase
     find('#preview [data-behavior~=modal_close]').click
     assert_no_selector '#preview', visible: true
   end
+
+  test 'settings page lists, creates, copies with 3s checkmark tooltip, and deletes API keys' do
+    existing = users(:one).api_tokens.create!(name: 'Existing CLI')
+    sign_in users(:one)
+    visit settings_path
+
+    assert_selector 'h2', text: 'API keys'
+    assert_selector '[data-behavior="api_key_item"]', text: 'Existing CLI'
+    assert_text "#{existing.token_prefix}…"
+
+    fill_in 'New key name', with: 'Raycast'
+    click_button 'Create'
+
+    assert_selector '[data-behavior="api_key_item"]', text: 'Raycast'
+    assert_text 'Copy your new key now'
+
+    created = users(:one).api_tokens.find_by!(name: 'Raycast')
+    raycast_item = find('[data-behavior="api_key_item"]', text: 'Raycast')
+    displayed_token = raycast_item.find('code').text
+    assert displayed_token.start_with?('ndl_')
+    assert_equal ApiToken.digest(displayed_token), created.token_digest
+
+    execute_script(<<~JS)
+      window.__copiedText = null;
+      if (window.Clipboard && Clipboard.prototype) {
+        Object.defineProperty(Clipboard.prototype, 'writeText', {
+          configurable: true,
+          value: function(text) {
+            window.__copiedText = text;
+            return Promise.resolve();
+          }
+        });
+      } else {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: function(text) {
+              window.__copiedText = text;
+              return Promise.resolve();
+            }
+          }
+        });
+      }
+    JS
+
+    copy_btn = raycast_item.find('button[aria-label="Copy key"]')
+    copy_btn.click
+
+    assert_selector '[data-behavior="api_key_item"] button[data-copied="true"][aria-label="Copied!"].green'
+    assert_equal displayed_token, evaluate_script('window.__copiedText')
+
+    # Reverts back from Copied! after 3s
+    using_wait_time(5) do
+      assert_selector '[data-behavior="api_key_item"] button[data-copied="false"][aria-label="Copy key"]'
+    end
+
+    raycast_item.find('button[aria-label="Delete key"]').click
+    assert_no_selector '[data-behavior="api_key_item"]', text: 'Raycast'
+    assert_not ApiToken.exists?(created.id)
+  ensure
+    users(:one).api_tokens.where(name: ['Existing CLI', 'Raycast']).destroy_all
+  end
 end

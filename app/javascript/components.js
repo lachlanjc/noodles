@@ -5,6 +5,8 @@ import FlashContainer from './components/Flash'
 import SuperHeading from './components/SuperHeading'
 import Icon, { AllIcons } from './components/Icon'
 import Composer from './components/Composer'
+import CopyButton from './components/CopyButton'
+import ApiKeys from './components/ApiKeys'
 
 import RecipesHome from './components/RecipesHome'
 import RecipesHomeBlank from './components/RecipesHomeBlankSlate'
@@ -22,6 +24,8 @@ setupReactComponents({
   Icon,
   AllIcons,
   Composer,
+  CopyButton,
+  ApiKeys,
   RecipesHome,
   RecipesHomeBlank,
   CollectionsHome,
