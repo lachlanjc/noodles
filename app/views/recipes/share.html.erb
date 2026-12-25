@@ -53,7 +53,7 @@
       <h1 class="mvn" itemprop="name"><%= @recipe.title %></h1>
       <%= content_tag :p,
         "Shared by #{@recipe.publisher}",
-        class: 'grey-3' if @recipe.user
+        class: 'grey-3 recipe__shared-by' if @recipe.user
       %>
 
       <div class="mtm mbm dn-p flex fac lh0">

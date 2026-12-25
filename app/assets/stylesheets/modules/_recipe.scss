@@ -80,6 +80,10 @@ h1.checklist__item {
   background-color: $light-yellow;
 }
 
+.notes-print-box {
+  display: none;
+}
+
 .fav__checkbox,
 .fav__checkbox:checked ~ .fav__indicator--basic,
 .fav__indicator--checked {
