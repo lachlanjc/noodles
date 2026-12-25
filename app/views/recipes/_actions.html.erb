@@ -2,7 +2,7 @@
   <%= react_component 'Icon', { glyph: 'menu', size: 28 } %>
   <div class="menu__content <%= menuClass %>" data-behavior="menu_content">
     <a role="button" tabindex="0" class="menu__action pointer" data-behavior="print">
-      <%= react_component 'Icon', glyph: 'post', size: 28 %>
+      <%= react_component 'Icon', glyph: 'print', size: 28 %>
       <span>Print</span>
     </a>
     <%= link_to export_pdf_recipe_path(@recipe), class: 'menu__action' do %>
