@@ -6,6 +6,7 @@ import SuperHeading from './components/SuperHeading'
 import Icon, { AllIcons } from './components/Icon'
 import Composer from './components/Composer'
 import CopyButton from './components/CopyButton'
+import ShareButton from './components/ShareButton'
 import ApiKeys from './components/ApiKeys'
 
 import RecipesHome from './components/RecipesHome'
@@ -25,6 +26,7 @@ setupReactComponents({
   AllIcons,
   Composer,
   CopyButton,
+  ShareButton,
   ApiKeys,
   RecipesHome,
   RecipesHomeBlank,

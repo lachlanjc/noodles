@@ -1,6 +1,7 @@
 import React from 'react'
 import Checkmark from 'supercons/Checkmark'
 import CloudDownload from 'supercons/CloudDownload'
+import Copy from 'supercons/Copy'
 import Delete from 'supercons/Delete'
 import DoorLeave from 'supercons/DoorLeave'
 import Edit from 'supercons/Edit'
@@ -18,6 +19,7 @@ import PhotoFill from 'supercons/PhotoFill'
 import Pin from 'supercons/Pin'
 import Plus from 'supercons/Plus'
 import Post from 'supercons/Post'
+import Print from 'supercons/Print'
 import PrivateOutline from 'supercons/PrivateOutline'
 import Rep from 'supercons/Rep'
 import Search from 'supercons/Search'
@@ -31,6 +33,7 @@ import Web from 'supercons/Web'
 const GLYPHS = {
   checkmark: Checkmark,
   'cloud-download': CloudDownload,
+  copy: Copy,
   delete: Delete,
   'door-leave': DoorLeave,
   edit: Edit,
@@ -48,6 +51,7 @@ const GLYPHS = {
   pin: Pin,
   plus: Plus,
   post: Post,
+  print: Print,
   'private-outline': PrivateOutline,
   rep: Rep,
   search: Search,

@@ -65,7 +65,8 @@ module RecipesHelper
   end
 
   def notes_blankslate
-    content_tag :p, 'No notes for this recipe yet.', class: 'grey-3'
+    content_tag(:p, 'No notes for this recipe yet.', class: 'grey-3 dn-p') +
+      content_tag(:div, '', class: 'notes-print-box', 'aria-hidden': true)
   end
 
   def notes_rendered(recipe = @recipe)
