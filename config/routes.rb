@@ -50,7 +50,7 @@ Rails.application.routes.draw do
 
   # resources :subscriptions, only: %i[index create destroy]
 
-  devise_for :users, controllers: { registrations: 'registrations', sessions: 'sessions' }
+  devise_for :users, controllers: { registrations: 'registrations', sessions: 'sessions', passkeys: 'passkeys' }
   as :user do
     get  'login',     to: 'sessions#new',                 as: :log_in
     get  'sign_in',   to: 'sessions#new',                 as: :sign_in

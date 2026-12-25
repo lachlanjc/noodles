@@ -31,6 +31,7 @@ Capybara.register_driver :headless_chromium do |app|
   Capybara::Selenium::Driver.new(app, **driver_opts)
 end
 
+Capybara.server_host = 'localhost'
 Capybara.default_max_wait_time = 5
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase

@@ -5,11 +5,12 @@
 <%= render 'shared/nav' %>
 
 <main class="document meta-split mw8">
+  <% password_errors = resource.errors.attribute_names.intersect?(%i[password current_password password_confirmation]) %>
   <div class="meta-split__col meta-split__col--left">
     <%= section_header 'My account', 2, class: 'mtn mbm grey-2 f3' %>
     <%= form_for resource_name, url: registration_path(resource_name), html: { method: :patch } do |f| %>
 
-      <%= devise_error_messages! %>
+      <%= devise_error_messages! unless password_errors %>
 
       <%= f.label t('.fn'), class: 'label' %>
       <%= f.text_field :first_name, class: 'text-input', id: 'fname', required: true %>
@@ -28,23 +29,83 @@
       <%= f.phone_field :phone, placeholder: '1555-555-5555', class: 'text-input' %>
       -->
 
-      <%= section_header 'Change your password?', 3, class: 'mtm mbs grey-2' %>
-
-      <%= f.label :password, 'Current password', class: 'label' %>
-      <%= f.password_field :current_password, placeholder: 'Required', class: 'text-input' %>
-
-      <%= f.label :password, 'New password', class: 'label' %>
-      <%= f.password_field :password, pattern: '.{8,}', placeholder: '8 characters recommended', class: 'text-input' %>
-
       <%= f.submit t('general.update'), class: 'btn bg-blue mtm' %>
 
     <% end %>
+
+    <%= section_header 'Help', 2, class: 'mtl mbs grey-2 f3' %>
+    <%= render 'shared/help', hide_footer: true %>
   </div>
   <div class="meta-split__col meta-split__col--right">
-    <%= section_header 'Help', 2, class: 'mtn mbs grey-2 f3' %>
-    <%= render 'shared/help', hide_footer: true %>
+    <%= section_header 'Change your password?', 2, class: 'mtn mbm grey-2 f3' %>
+    <%= form_for resource_name, url: registration_path(resource_name), html: { method: :patch, id: 'edit_user_password' } do |f| %>
+      <%= devise_error_messages! if password_errors %>
+
+      <%= f.label :current_password, 'Current password', class: 'label' %>
+      <%= f.password_field :current_password, required: true, autocomplete: 'current-password', placeholder: 'Required', class: 'text-input' %>
+
+      <%= f.label :password, 'New password', class: 'label' %>
+      <%= f.password_field :password, required: true, autocomplete: 'new-password', pattern: '.{8,}', placeholder: '8 characters recommended', class: 'text-input' %>
+
+      <%= f.submit t('general.update'), class: 'btn bg-blue mtm' %>
+    <% end %>
+
+    <%= section_header 'Passkeys', 2, class: 'mtl mbs grey-2 f3' %>
+    <p class="grey-3 f5 mtn mbm">
+      Passkeys are a faster, more secure way to sign in with your device’s biometrics.
+    </p>
+    <div data-passkey-container>
+      <%= passkey_creation_form_for(resource_name, class: 'flex fac mts') do |form| %>
+        <%= form.text_field :name,
+          id: 'passkey_name',
+          required: true,
+          pattern: '.*\S.*',
+          maxlength: 100,
+          title: 'Enter a device name',
+          placeholder: 'Name of your current device',
+          'aria-label': 'Device name',
+          class: 'text-input flex-auto mrs',
+          autocomplete: 'off' %>
+        <%= form.submit 'Add',
+          class: 'btn btn-sm bg-blue fsn',
+          data: { disable_with: false, passkey_submit: true } %>
+      <% end %>
+
+      <p class="red f5 mts mbn dn" role="alert" data-passkey-error></p>
+      <p class="grey-3 f5 mts mbn dn" data-passkey-unsupported>Passkeys aren’t supported in this browser.</p>
+
+      <% passkeys = resource.passkeys.order(created_at: :desc) %>
+      <% if passkeys.empty? %>
+        <p class="grey-3 f5 mts mbn" data-passkey-empty>No passkeys yet.</p>
+      <% else %>
+        <ul class="list-reset man mts">
+          <% passkeys.each do |passkey| %>
+            <li class="flex fac fjb pvs border-bottom" data-passkey-item>
+              <div class="flex-auto mrs" style="min-width: 0;">
+                <div class="b f4 truncate"><%= passkey.name %></div>
+                <div class="f5 grey-3">Added <%= passkey.created_at.strftime('%b %-d, %Y') %></div>
+              </div>
+              <div class="flex fac fsn">
+                <%= button_to passkey_path(resource_name, passkey),
+                  method: :delete,
+                  class: 'flex-i fac bw0 pointer tooltipped tooltipped--n red',
+                  style: 'background: transparent; padding: 0;',
+                  'aria-label': 'Delete passkey',
+                  form: { class: 'flex-i fac man' },
+                  data: { confirm: "Remove passkey \"#{passkey.name}\"?" } do %>
+                  <%= react_component 'Icon', { glyph: 'delete', size: 20 }, tag: :span, class: 'flex-i fac' %>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
 
     <%= section_header 'API keys', 2, class: 'mtl mbs grey-2 f3' %>
+    <p class="grey-3 f5 mtn mbm">
+      API keys are passwords for other apps &amp; AI agents like Muse, Gemini, ChatGPT, Hark, or Claude. Tell your agent to add <code class="mono">mcp.getnoodl.es</code> or refer to the <%= link_to 'API documentation', 'https://noodles.apidocumentation.com', target: '_blank', rel: 'noopener' %>.
+    </p>
     <%= react_component 'ApiKeys', initialTokens: current_user.api_tokens.order(created_at: :desc).map { |t|
       { id: t.id, name: t.name, token_prefix: t.token_prefix, last_used_at: t.last_used_at&.iso8601, created_at: t.created_at&.iso8601 }
     } %>

@@ -383,8 +383,10 @@ class ReactRenderingTest < ApplicationSystemTestCase
       assert_selector 'button[aria-label="Delete key"]'
     end
 
-    fill_in 'New key name', with: 'Raycast'
-    click_button 'Create'
+    within('[data-behavior="api_keys"]') do
+      fill_in 'New key name', with: 'Raycast'
+      click_button 'Add'
+    end
 
     assert_selector '[data-behavior="api_key_item"]', text: 'Raycast'
     assert_text 'Copy your new key now'

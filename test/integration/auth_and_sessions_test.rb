@@ -100,6 +100,42 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     assert_equal 'UpdatedName', users(:one).reload.first_name
   end
 
+  test 'settings page swaps Help and password sections and updates password in standalone form' do
+    user = users(:one)
+    sign_in user
+
+    get settings_path
+    assert_response :success
+
+    assert_select '.meta-split__col--left h2', text: 'My account'
+    assert_select '.meta-split__col--left h2', text: 'Help'
+    assert_select '.meta-split__col--left h2', text: 'Change your password?', count: 0
+
+    assert_select '.meta-split__col--right h2', text: 'Change your password?'
+    assert_select '.meta-split__col--right h2', text: 'Passkeys'
+    assert_select '.meta-split__col--right h2', text: 'API keys'
+    assert_select '.meta-split__col--right h2', text: 'Help', count: 0
+
+    patch user_registration_path, params: {
+      user: {
+        current_password: 'wrong-password',
+        password: 'newpassword123'
+      }
+    }
+    assert_response :success
+    assert_select '#edit_user_password', text: /Those Noodles are a bit tangled/
+    assert_select 'h2', text: 'Those Noodles are a bit tangled.', count: 1
+
+    patch user_registration_path, params: {
+      user: {
+        current_password: 'password',
+        password: 'newpassword123'
+      }
+    }
+    assert_redirected_to recipes_path
+    assert user.reload.valid_password?('newpassword123')
+  end
+
   test 'password reset flow sends email, updates password, and allows sign in' do
     prev_mailer_host = ActionMailer::Base.default_url_options[:host]
     ActionMailer::Base.default_url_options[:host] ||= 'getnoodl.es'
