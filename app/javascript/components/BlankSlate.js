@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 const BlankSlate = ({ margin, className, ...props }) => (
   <article
@@ -11,10 +10,5 @@ const BlankSlate = ({ margin, className, ...props }) => (
     }}
   />
 )
-
-BlankSlate.propTypes = {
-  className: PropTypes.string,
-  margin: PropTypes.string
-}
 
 export default BlankSlate

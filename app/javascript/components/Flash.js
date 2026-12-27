@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 import Icon from './Icon'
 
 const FlashContainer = ({ flashes }) => {
@@ -14,15 +13,11 @@ const FlashContainer = ({ flashes }) => {
   }
   return (
     <section style={sx}>
-      {_.map(flashes, (flash, i) => (
+      {flashes.map((flash, i) => (
         <FlashMessage key={`flash-${i}`} type={flash[0]} message={flash[1]} />
       ))}
     </section>
   )
-}
-
-FlashContainer.propTypes = {
-  flashes: PropTypes.array.isRequired
 }
 
 export default FlashContainer
@@ -37,7 +32,7 @@ const FlashIcon = ({ type }) => {
     icon = 'view-close'
     color = 'red'
   }
-  return !_.isEmpty(icon) ? <Icon glyph={icon} size={24} className={color} /> : null
+  return icon ? <Icon glyph={icon} size={24} className={color} /> : null
 }
 
 const FlashMessage = ({ message, type }) => {

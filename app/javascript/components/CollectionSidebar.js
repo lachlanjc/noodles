@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import Button from './Button'
 import Icon from './Icon'
@@ -28,11 +27,5 @@ const CollectionSidebar = ({ id, createdAt, updatedAt }) => (
     )}
   </div>
 )
-
-CollectionSidebar.propTypes = {
-  id: PropTypes.number.isRequired,
-  createdAt: PropTypes.string,
-  updatedAt: PropTypes.string
-}
 
 export default CollectionSidebar

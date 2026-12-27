@@ -1,5 +1,4 @@
 import React, { useState, useRef, useLayoutEffect } from 'react'
-import PropTypes from 'prop-types'
 import { RecipeMetaIcons } from './RecipeListItem'
 import SourcePreview from './SourcePreview'
 
@@ -81,12 +80,6 @@ const RecipeGridCard = ({ recipe, pub, showSource = false }) => {
       </a>
     </li>
   )
-}
-
-RecipeGridCard.propTypes = {
-  recipe: PropTypes.object.isRequired,
-  pub: PropTypes.bool,
-  showSource: PropTypes.bool
 }
 
 export default RecipeGridCard

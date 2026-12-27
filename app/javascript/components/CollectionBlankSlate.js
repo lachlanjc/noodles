@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import BlankSlate from './BlankSlate'
 import Button from './Button'
@@ -21,10 +20,5 @@ const CollectionBlankSlate = ({ id, pub = true }) =>
       </footer>
     </BlankSlate>
   )
-
-CollectionBlankSlate.propTypes = {
-  id: PropTypes.number.isRequired,
-  pub: PropTypes.bool
-}
 
 export default CollectionBlankSlate

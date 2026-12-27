@@ -1,16 +1,8 @@
 import React, { Component } from 'react'
-import PropTypes from 'prop-types'
 
 import Icon from './Icon'
 
 class GroceriesCheckbox extends Component {
-  static propTypes = {
-    name: PropTypes.string.isRequired,
-    id: PropTypes.number.isRequired,
-    completedAt: PropTypes.string,
-    showCompleted: PropTypes.bool
-  }
-
   constructor(props) {
     super(props)
     this.state = {
@@ -30,7 +22,7 @@ class GroceriesCheckbox extends Component {
   }
 
   handleClick(e) {
-    const completedAt = _.isEmpty(this.state.completedAt) ? new Date().toISOString() : null
+    const completedAt = !this.state.completedAt ? new Date().toISOString() : null
     this.setState({ completedAt })
 
     const data = JSON.stringify({
@@ -56,7 +48,7 @@ class GroceriesCheckbox extends Component {
 
   render() {
     const { name, id, completedAt, showCompleted = false, ...props } = this.props
-    const completed = !_.isEmpty(this.state.completedAt)
+    const completed = Boolean(this.state.completedAt)
     const date = showCompleted && new Date(completedAt).toLocaleDateString()
     const cx = {
       root: {
@@ -111,7 +103,3 @@ const Checkmark = ({ size = 14, ...props }) => (
     <path d="M1 14 L5 10 L13 18 L27 4 L31 8 L13 26 z" fill="#f9fafc" />
   </svg>
 )
-
-Checkmark.propTypes = {
-  size: PropTypes.number
-}

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import PropTypes from 'prop-types'
 
 import Icon from './Icon'
 
@@ -34,14 +33,6 @@ const ShareButton = ({ url, title, label = 'Share', size = 20, className = '', .
       <Icon glyph="share" size={size} />
     </button>
   )
-}
-
-ShareButton.propTypes = {
-  url: PropTypes.string.isRequired,
-  title: PropTypes.string,
-  label: PropTypes.string,
-  size: PropTypes.number,
-  className: PropTypes.string
 }
 
 export default ShareButton

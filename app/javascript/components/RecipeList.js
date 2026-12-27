@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react'
-import PropTypes from 'prop-types'
 import Fuse from 'fuse.js'
 
 import { useStoredState } from '../storage'
@@ -148,8 +147,10 @@ const RecipeList = ({
     setCollapsedGroups({})
   }
 
-  let recipes = _.sortBy(recipesCore, 'title')
-  const searching = !_.isEmpty(search)
+  let recipes = [...recipesCore].sort((a, b) =>
+    String(a.title || '').localeCompare(String(b.title || ''))
+  )
+  const searching = search.length > 0
   if (searching) {
     recipes = new Fuse(recipes, { threshold: 0.4, keys: SEARCH_KEYS }).search(search)
   }
@@ -184,7 +185,7 @@ const RecipeList = ({
     <div className={className}>
       <SearchBar
         onChange={e => setSearch(e.target.value)}
-        count={_.size(recipesCore)}
+        count={recipesCore.length}
         className={N.cxs(['recipe-list__search', isGrid && 'recipe-grid__search'])}
         autoFocus
       >
@@ -264,7 +265,7 @@ const RecipeList = ({
           {renderItems(recipes)}
         </ul>
       )}
-      {searching && _.isEmpty(recipes) && (
+      {searching && recipes.length === 0 && (
         <BlankSlate>
           <h3 className="man">No search results 🔍</h3>
           <p className={createFromSearch ? 'mb2' : 'mbn'}>
@@ -281,16 +282,6 @@ const RecipeList = ({
       )}
     </div>
   )
-}
-
-RecipeList.propTypes = {
-  recipesCore: PropTypes.array.isRequired,
-  collections: PropTypes.array,
-  viewMode: PropTypes.oneOf(['list', 'grid']),
-  onViewModeChange: PropTypes.func,
-  pub: PropTypes.bool,
-  createFromSearch: PropTypes.bool,
-  className: PropTypes.string
 }
 
 RecipeList.defaultProps = {

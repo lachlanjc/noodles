@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import CollectionList from './CollectionList'
 import ModalLink from './ModalLink'
@@ -18,9 +17,5 @@ const CollectionsHome = ({ collections, ...props }) => (
     content={<CollectionList collections={collections} className="phm" />}
   />
 )
-
-CollectionsHome.propTypes = {
-  collections: PropTypes.array.isRequired
-}
 
 export default CollectionsHome

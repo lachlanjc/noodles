@@ -1,8 +1,7 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 export const formatSourceLabel = source => {
-  const value = _.trim(source)
+  const value = String(source || '').trim()
   if (!value) return 'No source'
 
   const urlMatch = value.match(/https?:\/\/[^\s)]+/i)
@@ -14,7 +13,7 @@ export const formatSourceLabel = source => {
     }
   }
 
-  return _.trim(value.replace(/\s*\([^)]*\)/g, '').split(',')[0]) || 'No source'
+  return value.replace(/\s*\([^)]*\)/g, '').split(',')[0].trim() || 'No source'
 }
 
 export const getSourceDomain = label =>
@@ -36,7 +35,7 @@ export const SourceFavicon = ({ domain, size = 14, className = 'mrs fsn' }) => (
 )
 
 const SourcePreview = ({ source, size = 14, className }) => {
-  if (!_.trim(source)) return null
+  if (!String(source || '').trim()) return null
   const label = formatSourceLabel(source)
   const domain = getSourceDomain(label)
 
@@ -46,12 +45,6 @@ const SourcePreview = ({ source, size = 14, className }) => {
       <span className="truncate">{label}</span>
     </span>
   )
-}
-
-SourcePreview.propTypes = {
-  source: PropTypes.string,
-  size: PropTypes.number,
-  className: PropTypes.string
 }
 
 export default SourcePreview

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react'
-import PropTypes from 'prop-types'
 
 import Icon from './Icon'
 
@@ -79,14 +78,6 @@ const CopyButton = ({
       <Icon glyph={copied ? 'checkmark' : 'copy'} size={size} />
     </button>
   )
-}
-
-CopyButton.propTypes = {
-  value: PropTypes.string.isRequired,
-  label: PropTypes.string,
-  copiedLabel: PropTypes.string,
-  size: PropTypes.number,
-  className: PropTypes.string
 }
 
 export default CopyButton

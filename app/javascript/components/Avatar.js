@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 const Avatar = ({ src, size = 48, style, ...props }) => (
   <img
@@ -15,11 +14,5 @@ const Avatar = ({ src, size = 48, style, ...props }) => (
     }}
   />
 )
-
-Avatar.propTypes = {
-  src: PropTypes.string.isRequired,
-  size: PropTypes.number,
-  style: PropTypes.object
-}
 
 export default Avatar

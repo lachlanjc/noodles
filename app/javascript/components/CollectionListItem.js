@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 export const LAST_COLLECTION_KEY = 'noodles:lastTransitionCollectionId'
 
@@ -21,7 +20,7 @@ const CollectionListItem = ({ coll }) => {
     width: '100%'
   }
 
-  const desc = !_.isEmpty(description)
+  const desc = Boolean(description)
 
   return (
     <article data-collection-id={id} className="coll-card card pan flex-grid__item flex">
@@ -34,7 +33,11 @@ const CollectionListItem = ({ coll }) => {
         {desc && (
           <p
             className="f3 white lh-title mvn wbw"
-            children={_.truncate(description, { length: 140 })}
+            children={
+              description.length > 140
+                ? `${description.slice(0, 139).trimEnd()}…`
+                : description
+            }
           />
         )}
       </a>
@@ -43,7 +46,3 @@ const CollectionListItem = ({ coll }) => {
 }
 
 export default CollectionListItem
-
-CollectionListItem.propTypes = {
-  coll: PropTypes.object.isRequired
-}

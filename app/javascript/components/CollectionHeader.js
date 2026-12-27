@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 const CollectionHeader = ({ coll, pub }) => (
   <header
@@ -16,18 +15,12 @@ const CollectionHeader = ({ coll, pub }) => (
       >
         {coll.name}
       </h1>
-      {!_.isEmpty(coll.description) && (
+      {coll.description && (
         <p className="c--inherit f3 mtm mx-auto mw6">{coll.description}</p>
       )}
       {pub && <p className="c--inherit o-80 mts">Published by {coll.publisher}</p>}
     </main>
   </header>
 )
-
-CollectionHeader.propTypes = {
-  coll: PropTypes.object.isRequired,
-  edit: PropTypes.bool,
-  pub: PropTypes.bool
-}
 
 export default CollectionHeader

@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import PropTypes from 'prop-types'
 
 import CopyButton from './CopyButton'
 import Icon from './Icon'
@@ -133,17 +132,6 @@ const ApiKeys = ({ initialTokens = [] }) => {
         </ul>
       )}
     </div>
-  )
-}
-
-ApiKeys.propTypes = {
-  initialTokens: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.number.isRequired,
-      name: PropTypes.string.isRequired,
-      token_prefix: PropTypes.string.isRequired,
-      token: PropTypes.string
-    })
   )
 }
 

@@ -1,15 +1,12 @@
 import $ from 'jquery'
 import Rails from '@rails/ujs'
 import * as Turbo from '@hotwired/turbo'
-import _ from 'lodash'
-import ClipboardJS from 'clipboard'
 
 import { initModals } from './modals'
 import { initGlobal } from './global'
 import { initPasskeys } from './passkeys'
 
 window.$ = window.jQuery = $
-window._ = _
 window.Rails = Rails
 window.Turbo = Turbo
 Turbo.setFormMode('off')
@@ -24,7 +21,7 @@ $.ajaxPrefilter((options, _originalOptions, xhr) => {
 })
 
 initModals($)
-const N = initGlobal($, _)
+const N = initGlobal($)
 initPasskeys()
 
 N.toggleMenu = m => {
@@ -39,7 +36,7 @@ N.toggleMenu = m => {
 }
 
 N.addGroceries = el => {
-  const t = _.trim($(el).text())
+  const t = $(el).text().trim()
   const p =
     "class='add-grocery sans tooltipped tooltipped--n' aria-label='Add to your grocery list'"
   if (!N.exists($(el).find(N.s('add_grocery')))) {
@@ -49,7 +46,7 @@ N.addGroceries = el => {
   }
 }
 
-N.getFontSize = () => _.toNumber(_.replace($('html').css('font-size'), 'px', ''))
+N.getFontSize = () => Number($('html').css('font-size').replace('px', ''))
 
 N.changeFontSize = a => {
   $('html').css('font-size', N.getFontSize() + a)
@@ -76,6 +73,35 @@ $(document).on('keydown', e => {
   }
 })
 
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+  }
+  return new Promise((resolve, reject) => {
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
+    textarea.select()
+    try {
+      document.execCommand('copy') ? resolve() : reject(new Error('copy failed'))
+    } catch (err) {
+      reject(err)
+    } finally {
+      textarea.remove()
+    }
+  })
+}
+
+$(document).on('click', '[data-behavior~=copy]', function onCopyClick(e) {
+  e.preventDefault()
+  const trigger = $(this)
+  const text = trigger.attr('data-clipboard-text')
+  if (!text) return
+  copyText(text).then(() => clipboardReset(trigger))
+})
+
 $(document).on('click', '[data-behavior~=flash]', function onFlashClick() {
   $(this).fadeOut('fast')
 })
@@ -99,7 +125,7 @@ $(document).on(
     }
     t.closest('.modal').find('[data-behavior~=modal_close]').click()
     const u = window.location.pathname
-    const r = !_.isEmpty(u.match('explore'))
+    const r = u.includes('explore')
       ? () => location.reload()
       : () => {
           window.location = '/recipes'
@@ -185,9 +211,9 @@ $(document).on('turbo:load', () => {
     tab.setAttribute('aria-current', active ? 'true' : 'false')
   })
   N.user = $('body').data('user')
-  N.signed_in = _.isNumber(N.user)
+  N.signed_in = typeof N.user === 'number' && !Number.isNaN(N.user)
   N.anonymous = !N.signed_in
-  N.my_object = (N.signed_in && _.isEqual(N.user, N.object_user)) || false
+  N.my_object = (N.signed_in && N.user === N.object_user) || false
 
   N.s('flash').delay(5).fadeOut('fast')
 
@@ -223,13 +249,13 @@ $(document).on('turbo:load', () => {
 
   const pn = window.location.pathname
   $(document).off('.recipe_colls')
-  if (N.theres('recipe_colls_container') && _.includes(pn, '/recipes/')) {
-    if (_.isEqual(N.s('recipe_colls_container').data('user'), N.user)) {
-      $.get(`${_.replace(pn, '/edit', '')}/collections`, html => {
+  if (N.theres('recipe_colls_container') && pn.includes('/recipes/')) {
+    if (N.s('recipe_colls_container').data('user') === N.user) {
+      $.get(`${pn.replace('/edit', '')}/collections`, html => {
         N.s('recipe_colls_container').html(html)
         N.s('recipe_colls_inactive').hide(0)
         $(document).off('.recipe_colls')
-        if (_.includes(pn, '/edit')) {
+        if (pn.includes('/edit')) {
           N.s('recipe_colls_submit').remove()
           N.s('recipe_add_colls').hide()
           N.s('recipe_colls_inactive').show()
@@ -263,15 +289,6 @@ $(document).on('turbo:load', () => {
       })
     }
   }
-
-  if (N.clipboard) N.clipboard.destroy()
-  N.clipboard = new ClipboardJS('[data-behavior~=copy]', {
-    text: trigger => trigger.getAttribute('data-clipboard-text')
-  })
-  N.clipboard.on('success', e => {
-    clipboardReset($(e.trigger))
-    e.clearSelection()
-  })
 
   // Switch .dn for inline style (prevents flash on load)
   N.s('rehide').hide().removeClass('dn')

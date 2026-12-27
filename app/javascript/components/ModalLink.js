@@ -1,14 +1,8 @@
 import React, { Component } from 'react'
-import PropTypes from 'prop-types'
 
 import Button from './Button'
 
 class ModalLink extends Component {
-  static propTypes = {
-    name: PropTypes.string.isRequired,
-    is: PropTypes.string
-  }
-
   componentDidMount() {
     totalModalize()
   }

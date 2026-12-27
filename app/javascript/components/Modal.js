@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 const Modal = ({ id, children, className, title, scrollable = false, ...props }) => (
   <section
@@ -18,20 +17,8 @@ const Modal = ({ id, children, className, title, scrollable = false, ...props })
   </section>
 )
 
-Modal.propTypes = {
-  id: PropTypes.string.isRequired,
-  className: PropTypes.string,
-  children: PropTypes.node.isRequired,
-  title: PropTypes.string.isRequired,
-  scrollable: PropTypes.bool
-}
-
 export default Modal
 
 export const ModalScroller = ({ className, ...props }) => (
   <article {...props} className={N.cxs(['modal__scroller', className])} />
 )
-
-ModalScroller.propTypes = {
-  className: PropTypes.string
-}

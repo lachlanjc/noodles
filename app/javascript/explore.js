@@ -1,11 +1,21 @@
-import Masonry from 'masonry-layout'
-import imagesLoaded from 'imagesloaded'
-
 const DEFAULT_SRC = 'epicurious'
 const ACTIVE_CLASSES = 'bg-orange b tsn'
 
+const debounce = (fn, wait) => {
+  let timer = null
+  return (...args) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => fn(...args), wait)
+  }
+}
+
+const titleCase = str =>
+  String(str || '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+
 $(document).on('turbo:load', () => {
-  const { $, _, N } = window
+  const { $, N } = window
   let currentSearchXhr = null
   let searchRequestId = 0
   let currentPreviewXhr = null
@@ -30,19 +40,20 @@ $(document).on('turbo:load', () => {
     if (N.signed_in) {
       const e = {
         user_id: N.user,
-        query: _.trim($('[data-behavior~=explore_search_field]').val()),
+        query: String($('[data-behavior~=explore_search_field]').val() || '').trim(),
         source: $('[data-behavior~=explore_src_pick_bar]').data('src-selected')
       }
       if (typeof window.heap !== 'undefined') {
-        window.heap.track('Searches Explore', _.omit(e, 'user_id'))
+        const { user_id: _ignored, ...heapPayload } = e
+        window.heap.track('Searches Explore', heapPayload)
       }
     }
   }
 
   const searchActions = () => {
     const t = $('[data-behavior~=explore_search_field]')
-    const q = _.trim(t.val())
-    if (_.isEmpty(q)) {
+    const q = String(t.val() || '').trim()
+    if (!q) {
       $('[data-behavior~=explore_clear_search]').hide('fast')
       return
     }
@@ -70,27 +81,7 @@ $(document).on('turbo:load', () => {
         if (requestId !== searchRequestId) return
         r.removeClass('busy busy--large')
         r.html(html)
-        const g = $('[data-behavior~=explore_masonry_grid]')
-        const gridEl = g[0]
-        let masonryInstance = null
-        const layoutMasonry = () => {
-          if (gridEl) {
-            if (!masonryInstance) {
-              masonryInstance = new Masonry(gridEl, {
-                itemSelector: '[data-behavior~=explore_result_item]',
-                gutter: 32,
-                fitWidth: true
-              })
-            } else {
-              masonryInstance.layout()
-            }
-          }
-          window.totalModalize()
-        }
-        layoutMasonry()
-        if (gridEl && !_.isEmpty(g.find('[data-behavior~=explore_result_item] img'))) {
-          imagesLoaded(gridEl).on('progress', layoutMasonry).on('always', layoutMasonry)
-        }
+        window.totalModalize()
       })
       .fail((_xhr, status) => {
         if (status === 'abort' || requestId !== searchRequestId) return
@@ -107,8 +98,8 @@ $(document).on('turbo:load', () => {
   $(document).on('click.explore', '[data-behavior~=explore_src_pick]', function onSrcPick() {
     const src = $(this).data('src-name') || DEFAULT_SRC
     activateSrc(src)
-    const q = _.trim($('[data-behavior~=explore_search_field]').val())
-    if (!_.isEmpty(q)) {
+    const q = String($('[data-behavior~=explore_search_field]').val() || '').trim()
+    if (q) {
       window.history.replaceState(
         null,
         null,
@@ -118,9 +109,9 @@ $(document).on('turbo:load', () => {
     }
   })
 
-  if (typeof window.urlParams !== 'undefined' && !_.isEmpty(window.urlParams)) {
+  if (typeof window.urlParams !== 'undefined' && Object.keys(window.urlParams).length > 0) {
     const field = $('[data-behavior~=explore_search_field]')
-    const initialQuery = _.trim(window.urlParams.q || '')
+    const initialQuery = String(window.urlParams.q || '').trim()
     if (initialQuery) {
       field.val(initialQuery)
     }
@@ -134,10 +125,10 @@ $(document).on('turbo:load', () => {
   }
 
   const f = $('[data-behavior~=explore_search_field]')
-  const debouncedSearch = _.debounce(searchActions, 400)
+  const debouncedSearch = debounce(searchActions, 400)
   f.off('.explore')
   f.on('input.explore keypress.explore', debouncedSearch)
-  f.on('change.explore', _.debounce(logSearchToAnalytics, 1000))
+  f.on('change.explore', debounce(logSearchToAnalytics, 1000))
 
   $(document).on(
     'click.explore',
@@ -165,7 +156,7 @@ $(document).on('turbo:load', () => {
     $('[data-behavior~=explore_clip_from_preview]').data('url', u)
     $('[data-behavior~=explore_open_original]').attr('href', u)
 
-    const n = _.trim(r.data('title'))
+    const n = String(r.data('title') || '').trim()
     if (n) {
       $('[data-behavior~=explore_preview_title]').text(n)
     }
@@ -173,7 +164,7 @@ $(document).on('turbo:load', () => {
     const activeSrc =
       $('[data-behavior~=explore_src_pick_bar]').data('src-selected') || DEFAULT_SRC
     const activeBtn = $(`[data-behavior~=explore_src_pick][data-src-name="${activeSrc}"]`)
-    const sourceLabel = _.trim(activeBtn.text()) || _.startCase(activeSrc)
+    const sourceLabel = activeBtn.text().trim() || titleCase(activeSrc)
     $('[data-behavior~=explore_preview_description]').text(`Source: ${sourceLabel}`)
 
     const c = N.s('explore_preview_body')

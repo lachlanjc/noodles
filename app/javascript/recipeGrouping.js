@@ -40,9 +40,11 @@ const pickPreferredLabel = counts =>
   })[0][0]
 
 const groupByAlphabetical = recipes => {
-  const groups = _.groupBy(recipes, recipe => {
-    const first = _.trim(recipe.title).charAt(0).toUpperCase()
-    return /^[A-Z]$/.test(first) ? first : '#'
+  const groups = {}
+  recipes.forEach(recipe => {
+    const first = String(recipe.title || '').trim().charAt(0).toUpperCase()
+    const key = /^[A-Z]$/.test(first) ? first : '#'
+    ;(groups[key] ||= []).push(recipe)
   })
   return Object.keys(groups)
     .sort(compareFallbackLast('#', (a, b) => a.localeCompare(b)))
@@ -67,12 +69,17 @@ const groupByMonth = (field, fallback) => recipes => {
       collapsed: label === fallback,
       items:
         label === fallback
-          ? _.sortBy(groups[label], 'title')
-          : _.orderBy(
-              groups[label],
-              [r => toTimestamp(r[field]) ?? -Infinity, 'title'],
-              ['desc', 'asc']
+          ? [...groups[label]].sort((a, b) =>
+              String(a.title || '').localeCompare(String(b.title || ''))
             )
+          : [...groups[label]].sort((a, b) => {
+              const diff =
+                (toTimestamp(b[field]) ?? -Infinity) -
+                (toTimestamp(a[field]) ?? -Infinity)
+              return diff !== 0
+                ? diff
+                : String(a.title || '').localeCompare(String(b.title || ''))
+            })
     }))
 }
 
@@ -126,7 +133,7 @@ const groupByCollections = (recipes, { collections = [] } = {}) => {
 
 export const GROUPERS = {
   alphabetical: groupByAlphabetical,
-  author: groupByText(r => _.trim(r.author) || null, 'No author'),
+  author: groupByText(r => String(r.author || '').trim() || null, 'No author'),
   collections: groupByCollections,
   created_at: groupByMonth('created_at', 'Unknown date'),
   favorite: groupByFavorite,

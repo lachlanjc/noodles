@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 import Icon from './Icon'
 
 const RecipeListComplication = ({ is = 'a', tooltip, glyph, color = 'grey-3', ...props }) => {
@@ -12,13 +11,6 @@ const RecipeListComplication = ({ is = 'a', tooltip, glyph, color = 'grey-3', ..
       {...props}
     />
   )
-}
-
-RecipeListComplication.propTypes = {
-  is: PropTypes.oneOfType([PropTypes.string, PropTypes.element]),
-  tooltip: PropTypes.string.isRequired,
-  glyph: PropTypes.string.isRequired,
-  color: PropTypes.string
 }
 
 export default RecipeListComplication

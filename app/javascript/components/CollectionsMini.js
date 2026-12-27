@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import SidebarModule, {
   SidebarModuleHeading,
@@ -15,11 +14,11 @@ const CollectionsMini = ({ collections, ...props }) => (
       </a>
     </SidebarModuleHeading>
     <SidebarModuleList>
-      {_.map(collections, coll => (
+      {collections.map(coll => (
         <SidebarModuleListItem name={coll.name} path={coll.path} key={coll.path} />
       ))}
     </SidebarModuleList>
-    {_.isEmpty(collections) && (
+    {collections.length === 0 && (
       <p className="grey-3">
         No collections yet
         {' – '}
@@ -30,10 +29,5 @@ const CollectionsMini = ({ collections, ...props }) => (
     )}
   </SidebarModule>
 )
-
-CollectionsMini.propTypes = {
-  collections: PropTypes.array.isRequired,
-  hidden: PropTypes.bool
-}
 
 export default CollectionsMini

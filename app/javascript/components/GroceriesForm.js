@@ -1,17 +1,10 @@
 import React, { Component } from 'react'
-import PropTypes from 'prop-types'
 
 import Icon from './Icon'
 import Button from './Button'
 import allSuggestions from './GroceryAutocomplete'
 
 class GroceriesForm extends Component {
-  static propTypes = {
-    hideSubmit: PropTypes.bool,
-    makeSuggestions: PropTypes.bool,
-    autoFocus: PropTypes.bool
-  }
-
   state = { name: '', suggestions: [] }
 
   componentDidMount() {
@@ -32,11 +25,13 @@ class GroceriesForm extends Component {
   }
 
   makeSuggestions = name => {
-    const searchText = _.trim(_.lowerCase(name))
-    if (_.isEmpty(searchText) || searchText.length < 2) {
+    const searchText = String(name || '').toLowerCase().trim()
+    if (!searchText || searchText.length < 2) {
       this.setState({ suggestions: [] })
     } else {
-      const suggestions = _.filter(allSuggestions, l => _.lowerCase(l).match(searchText))
+      const suggestions = allSuggestions.filter(l =>
+        String(l || '').toLowerCase().includes(searchText)
+      )
       this.setState({ suggestions })
     }
   }
@@ -50,7 +45,7 @@ class GroceriesForm extends Component {
     } = this.props
     let csrfToken
     const node = document.querySelector("head meta[name='csrf-token']")
-    if (node && node.content) csrfToken = _.toString(node.content)
+    if (node && node.content) csrfToken = String(node.content)
     const { name, suggestions } = this.state
     return (
       <form
@@ -85,14 +80,14 @@ class GroceriesForm extends Component {
           />
           {!hideSubmit && <Button is="input" type="submit" color="grey-3" sm value="Add" />}
         </div>
-        {makeSuggestions && !_.isEmpty(suggestions) && (
+        {makeSuggestions && suggestions.length > 0 && (
           <div
             className="mts flex flex-rows fas lh-title"
             children={[
               <div className="flex-i fac mrs" style={{ paddingTop: 4 }} key="icon-assistant">
                 <Icon glyph="rep" size={22} className="grey-3" />
               </div>,
-              _.map(suggestions, (item, i) => (
+              suggestions.map((item, i) => (
                 <span
                   className="list__item"
                   children={item}

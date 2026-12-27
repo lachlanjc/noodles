@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import Document from './Document'
 import SuperHeading from './SuperHeading'
@@ -12,7 +11,7 @@ import Icon from './Icon'
 
 const mailto = items =>
   `mailto:?subject=Grocery%20list&body=${encodeURIComponent(
-    _.join(_.map(items, 'name'), '\n') +
+    items.map(item => item.name).join('\n') +
       '\n\nList from Noodles: https://getnoodl.es/'
   )}`
 
@@ -51,9 +50,5 @@ const Groceries = ({ groceries }) => (
     </footer>
   </div>
 )
-
-Groceries.propTypes = {
-  groceries: PropTypes.array.isRequired
-}
 
 export default Groceries

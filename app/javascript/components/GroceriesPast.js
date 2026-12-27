@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import Document from './Document'
 import SuperHeading from './SuperHeading'
@@ -42,10 +41,6 @@ const GroceriesPast = ({ groceries }) => {
       ))}
     </Document>
   )
-}
-
-GroceriesPast.propTypes = {
-  groceries: PropTypes.array.isRequired
 }
 
 export default GroceriesPast

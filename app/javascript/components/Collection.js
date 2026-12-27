@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import CollectionHeader from './CollectionHeader'
 import CollectionSidebar from './CollectionSidebar'
@@ -11,7 +10,7 @@ const CollectionPage = ({ collection, edit = false, pub = false }) => {
     collection
   const content = <CollectionContent id={id} recipes={recipes} photo={photo} pub={pub} />
   return (
-    <main className={_.isEmpty(photo) && cx}>
+    <main className={!photo && cx}>
       <CollectionHeader edit={edit} pub={pub} coll={collection} />
       {pub ? (
         content
@@ -30,12 +29,6 @@ const CollectionPage = ({ collection, edit = false, pub = false }) => {
       )}
     </main>
   )
-}
-
-CollectionPage.propTypes = {
-  collection: PropTypes.object.isRequired,
-  edit: PropTypes.bool,
-  pub: PropTypes.bool
 }
 
 export default CollectionPage

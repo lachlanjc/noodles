@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import RecipesHomeList from './RecipesHomeList'
 import RecipesHomeSidebar from './RecipesHomeSidebar'
@@ -14,11 +13,5 @@ const RecipesHome = ({ recipes = [], groceries = [], collections = [] }) => (
     content={<RecipesHomeList recipes={recipes} collections={collections} />}
   />
 )
-
-RecipesHome.propTypes = {
-  recipes: PropTypes.array.isRequired,
-  groceries: PropTypes.array,
-  collections: PropTypes.array
-}
 
 export default RecipesHome

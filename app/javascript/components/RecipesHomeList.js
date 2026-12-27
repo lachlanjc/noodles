@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import { useStoredState } from '../storage'
 import Document from './Document'
@@ -27,11 +26,6 @@ const RecipesHomeList = ({ recipes, collections = [] }) => {
       />
     </Document>
   )
-}
-
-RecipesHomeList.propTypes = {
-  recipes: PropTypes.array.isRequired,
-  collections: PropTypes.array
 }
 
 export default RecipesHomeList

@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from 'react'
-import PropTypes from 'prop-types'
 
 import Icon from './Icon'
 
@@ -59,11 +58,6 @@ const SearchBar = ({ count, className, children, ...props }) => {
       {children}
     </section>
   )
-}
-
-SearchBar.propTypes = {
-  className: PropTypes.string,
-  count: PropTypes.number.isRequired
 }
 
 export default SearchBar

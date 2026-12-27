@@ -309,7 +309,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector 'h1', text: 'Noodles Explore'
     assert evaluate_script('document.querySelector("link[rel=stylesheet][href*=\\"/assets/application-\\"]") !== null')
     assert evaluate_script('document.querySelector("script[src*=\\"/assets/application-\\"]") !== null')
-    assert evaluate_script('typeof window.$ === "function" && typeof window._ === "function" && typeof window.N === "object" && typeof window.Turbo === "object" && typeof window.Rails === "object"')
+    assert evaluate_script('typeof window.$ === "function" && typeof window.N === "object" && typeof window.Turbo === "object" && typeof window.Rails === "object"')
 
     csrf_check = evaluate_script(<<~JS)
       (() => {
@@ -345,7 +345,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     execute_script("window.$('[data-behavior~=explore_search_field]').trigger('keypress')")
 
     assert_selector '[data-behavior~=explore_masonry_grid] [data-behavior~=explore_result_item]', text: 'Sheet-Pan Grilled Cheese'
-    assert_equal 'absolute', evaluate_script("document.querySelector('[data-behavior~=explore_result_item]').style.position")
+    assert_equal 'grid', evaluate_script("getComputedStyle(document.querySelector('[data-behavior~=explore_masonry_grid]')).display")
 
     find('[data-behavior~=explore_preview]').click
     assert_selector '#preview', visible: true

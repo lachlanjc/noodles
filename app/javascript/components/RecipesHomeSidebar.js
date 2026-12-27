@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import Button from './Button'
 import Icon from './Icon'
@@ -31,11 +30,5 @@ const RecipesHomeSidebar = ({
     ]}
   </div>
 )
-
-RecipesHomeSidebar.propTypes = {
-  collections: PropTypes.array,
-  groceries: PropTypes.array,
-  hideModules: PropTypes.bool
-}
 
 export default RecipesHomeSidebar

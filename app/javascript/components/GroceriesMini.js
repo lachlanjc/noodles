@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
 import SidebarModule, {
   SidebarModuleHeading,
@@ -15,25 +14,20 @@ const GroceriesMini = ({ groceries, ...props }) => (
         Grocery list
       </a>
     </SidebarModuleHeading>
-    {!_.isEmpty(groceries) && (
+    {groceries.length > 0 && (
       <SidebarModuleList
-        children={_.map(groceries, (item, i) => (
+        children={groceries.map((item, i) => (
           <SidebarModuleListItem name={item.name} key={item.name + i} />
         ))}
       />
     )}
     <GroceriesForm
-      hideSubmit={!_.isEmpty(groceries)}
+      hideSubmit={groceries.length > 0}
       makeSuggestions={false}
       autoFocus={false}
       style={{}}
     />
   </SidebarModule>
 )
-
-GroceriesMini.propTypes = {
-  groceries: PropTypes.array.isRequired,
-  hidden: PropTypes.bool
-}
 
 export default GroceriesMini

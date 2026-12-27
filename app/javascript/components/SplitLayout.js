@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 import Spacer from './Spacer'
 import SuperHeading from './SuperHeading'
 
@@ -31,14 +30,5 @@ const SplitLayout = ({
     {content}
   </main>
 )
-
-SplitLayout.propTypes = {
-  heading: PropTypes.string,
-  headingClassName: PropTypes.string,
-  sidebar: PropTypes.element,
-  content: PropTypes.element.isRequired,
-  contentClassName: PropTypes.string,
-  className: PropTypes.string
-}
 
 export default SplitLayout

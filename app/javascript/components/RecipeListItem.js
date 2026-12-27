@@ -1,5 +1,4 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 import Icon from './Icon'
 import SourcePreview from './SourcePreview'
 
@@ -45,12 +44,6 @@ const RecipeListItem = ({ recipe, pub, showSource = true }) => {
       </a>
     </li>
   )
-}
-
-RecipeListItem.propTypes = {
-  recipe: PropTypes.object.isRequired,
-  pub: PropTypes.bool,
-  showSource: PropTypes.bool
 }
 
 export default RecipeListItem
