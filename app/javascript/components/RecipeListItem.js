@@ -1,6 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import Icon, { CollectionsIcon } from './Icon'
+import Icon from './Icon'
 
 const RecipeListItemIcon = props => (
   <Icon size={24} className="mls" {...props} />
@@ -14,7 +14,7 @@ const RecipeListItem = ({ recipe, pub }) => {
     <li className="border-top feel pam">
       <a href={link} className="link-reset">
         <div className="fr dn-p grey-3" style={{ opacity: 0.75 }}>
-          {recipe.collections && <CollectionsIcon size={24} className="mls" />}
+          {recipe.collections && <RecipeListItemIcon glyph="apps" />}
           {recipe.notes && <RecipeListItemIcon glyph="card-text" />}
           {recipe.photo_url && <RecipeListItemIcon glyph="photo" />}
           {recipe.favorite && (

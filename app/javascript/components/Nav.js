@@ -1,5 +1,5 @@
 import React from 'react'
-import Icon, { CollectionsIcon } from './Icon'
+import Icon from './Icon'
 
 const Logo = () => (
   <svg
@@ -28,7 +28,7 @@ const Nav = ({ active = 'recipes', referer = null }) => (
         <span>Explore</span>
       </a>
       <a className="nav__tab" href="/collections" aria-current={active === 'collections'}>
-        <CollectionsIcon />
+        <Icon glyph="apps" />
         <span>Collections</span>
       </a>
       <a className="nav__tab" href="/groceries" aria-current={active === 'groceries'}>

@@ -1,6 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import Icon, { CollectionsIcon } from './Icon'
+import Icon from './Icon'
 
 const RecipeGridCard = ({ recipe, pub }) => {
   const { title, description, photo_url, path, public_path } = recipe
@@ -37,7 +37,7 @@ const RecipeGridCard = ({ recipe, pub }) => {
             hasPhoto ? 'white' : 'grey-3'
           ])}
         >
-          {recipe.collections && <CollectionsIcon size={20} className="mrs" />}
+          {recipe.collections && <Icon glyph="apps" size={20} className="mrs" />}
           {recipe.notes && <Icon glyph="card-text" size={20} className="mrs" />}
           {/https?/i.test(recipe.source || '') && (
             <Icon glyph="web" size={20} className="mrs" />
