@@ -5,7 +5,6 @@ import Button from './Button'
 import Icon from './Icon'
 import ModalLink from './ModalLink'
 import Spacer from './Spacer'
-import RecentlyCooked from './RecentlyCooked'
 
 const CollectionSidebar = ({ id, recipes, createdAt, updatedAt }) => (
   <div className="dn-p">
@@ -27,7 +26,6 @@ const CollectionSidebar = ({ id, recipes, createdAt, updatedAt }) => (
     {updatedAt !== createdAt && (
       <p className="grey-3 mtn mbm f5">Updated on {new Date(updatedAt).toLocaleDateString()}</p>
     )}
-    {!_.isEmpty(recipes) && <RecentlyCooked recipes={recipes} />}
   </div>
 )
 

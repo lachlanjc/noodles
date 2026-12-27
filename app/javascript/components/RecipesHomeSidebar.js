@@ -4,7 +4,6 @@ import PropTypes from 'prop-types'
 import Button from './Button'
 import Icon from './Icon'
 import ModalLink from './ModalLink'
-import RecentlyCooked from './RecentlyCooked'
 import GroceriesMini from './GroceriesMini'
 import CollectionsMini from './CollectionsMini'
 
@@ -29,7 +28,6 @@ const RecipesHomeSidebar = ({
     </div>
     {!hideModules && [
       <GroceriesMini groceries={groceries} key="groceries" />,
-      <RecentlyCooked recipes={recipes} hidden={_.size(recipes) < 8} key="recently" />,
       <CollectionsMini collections={collections} key="collections" />
     ]}
   </div>
