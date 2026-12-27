@@ -1,50 +1,83 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useLayoutEffect } from 'react'
 import PropTypes from 'prop-types'
 import { RecipeMetaIcons } from './RecipeListItem'
 import SourcePreview from './SourcePreview'
 
+const loadedImages = new Set()
+const LAST_TRANSITION_KEY = 'noodles:lastTransitionRecipeId'
+
+export const getLastTransitionRecipeId = () => {
+  try {
+    return window.sessionStorage.getItem(LAST_TRANSITION_KEY)
+  } catch (_e) {
+    return null
+  }
+}
+
+export const setLastTransitionRecipeId = id => {
+  try {
+    window.sessionStorage.setItem(LAST_TRANSITION_KEY, String(id))
+  } catch (_e) {
+    // Ignore storage errors
+  }
+}
+
+export const applyCardViewTransition = card => {
+  document
+    .querySelectorAll('.recipe-card[style*="view-transition-name"], .recipe-card [style*="view-transition-name"]')
+    .forEach(el => {
+      el.style.viewTransitionName = ''
+    })
+  if (!card) return
+  const mediaEl = card.querySelector('.recipe-card__media')
+  const titleEl = card.querySelector('.recipe-card__title')
+  if (mediaEl) {
+    mediaEl.style.viewTransitionName = 'recipe-photo'
+  } else {
+    card.style.viewTransitionName = 'recipe-card'
+  }
+  if (titleEl) titleEl.style.viewTransitionName = 'recipe-title'
+}
+
 const RecipeGridCard = ({ recipe, pub, showSource = false }) => {
   const { title, description, photo_url, source, path, public_path } = recipe
   const hasPhoto = Boolean(photo_url)
-  const [imgLoaded, setImgLoaded] = useState(false)
+  const [imgLoaded, setImgLoaded] = useState(() => hasPhoto && loadedImages.has(photo_url))
   const imgRef = useRef(null)
 
-  useEffect(() => {
-    if (hasPhoto && imgRef.current?.complete) setImgLoaded(true)
+  useLayoutEffect(() => {
+    if (hasPhoto && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      loadedImages.add(photo_url)
+      setImgLoaded(true)
+    }
   }, [hasPhoto, photo_url])
 
-  const handleLinkClick = e => {
-    document
-      .querySelectorAll('[style*="view-transition-name"]')
-      .forEach(el => {
-        el.style.viewTransitionName = ''
-      })
-    const card = e.currentTarget.closest('.recipe-card')
-    const photoEl = card?.querySelector('.recipe-card__img')
-    const titleEl = card?.querySelector('.recipe-card__title')
-    if (photoEl) photoEl.style.viewTransitionName = 'recipe-photo'
-    if (titleEl) titleEl.style.viewTransitionName = 'recipe-title'
+  const handleImgLoad = () => {
+    loadedImages.add(photo_url)
+    setImgLoaded(true)
   }
 
   return (
-    <li className={N.cxs(['recipe-card', hasPhoto && 'recipe-card--photo'])}>
+    <li
+      data-recipe-id={recipe.id}
+      className={N.cxs(['recipe-card', hasPhoto && 'recipe-card--photo'])}
+    >
       {hasPhoto && (
-        <>
+        <div className="recipe-card__media">
           <img
             ref={imgRef}
             src={photo_url}
             alt=""
             loading="lazy"
             decoding="async"
-            onLoad={() => setImgLoaded(true)}
+            onLoad={handleImgLoad}
             className={N.cxs(['recipe-card__img', imgLoaded && 'recipe-card__img--loaded'])}
           />
           <div className="recipe-card__scrim" aria-hidden="true" />
-        </>
+        </div>
       )}
       <a
         href={pub ? public_path : path}
-        onClick={handleLinkClick}
         className={N.cxs(['link-reset recipe-card__link', hasPhoto && 'white'])}
       >
         {showSource && source && (

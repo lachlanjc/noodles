@@ -1,7 +1,8 @@
 <% no_margin ||= false %>
-<% unless no_margin %><div class="dn-p" style="height: 4rem;"><% end %>
 <% if user_signed_in? %>
-  <%= react_component 'Nav', active: nav_active.to_s, referer: current_referer %>
+  <div id="app-nav" data-turbo-permanent>
+    <%= react_component 'Nav', active: nav_active.to_s, referer: current_referer %>
+  </div>
 <% else %>
 <nav
   role="navigation"
@@ -25,7 +26,7 @@
   </article>
 </nav>
 <% end %>
-<% unless no_margin %></div><% end %>
+<% unless no_margin %><div class="dn-p" style="height: 4rem;"></div><% end %>
 
 <%= render 'shared/flash' if @hide_flash != true %>
 

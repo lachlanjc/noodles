@@ -177,6 +177,13 @@ $(document).on('click', '.stripe-button-el', () => {
 })
 
 $(document).on('turbo:load', () => {
+  // Keep permanent navbar active tab in sync across Turbo visits
+  const path = window.location.pathname
+  document.querySelectorAll('#app-nav .nav__tab').forEach(tab => {
+    const href = tab.getAttribute('href')
+    const active = href && (path === href || path.startsWith(`${href}/`))
+    tab.setAttribute('aria-current', active ? 'true' : 'false')
+  })
   N.user = $('body').data('user')
   N.signed_in = _.isNumber(N.user)
   N.anonymous = !N.signed_in

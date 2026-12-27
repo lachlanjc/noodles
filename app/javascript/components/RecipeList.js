@@ -1,11 +1,15 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import PropTypes from 'prop-types'
 import Fuse from 'fuse.js'
 
 import BlankSlate from './BlankSlate'
 import Button from './Button'
 import Icon from './Icon'
-import RecipeGridCard from './RecipeGridCard'
+import RecipeGridCard, {
+  applyCardViewTransition,
+  getLastTransitionRecipeId,
+  setLastTransitionRecipeId
+} from './RecipeGridCard'
 import RecipeListComplication from './RecipeListComplication'
 import RecipeListItem from './RecipeListItem'
 import SearchBar from './SearchBar'
@@ -274,6 +278,25 @@ const RecipeList = ({
   const [search, setSearch] = useState('')
   const [groupBy, setGroupBy] = useState(() => (pub ? null : loadGroupBy()))
   const [collapsedGroups, setCollapsedGroups] = useState({})
+
+  useLayoutEffect(() => {
+    if (!isGrid) return
+    const lastId = getLastTransitionRecipeId()
+    if (lastId) {
+      applyCardViewTransition(
+        document.querySelector(`.recipe-card[data-recipe-id="${lastId}"]`)
+      )
+    }
+
+    const onCaptureClick = e => {
+      const card = e.target.closest?.('.recipe-card')
+      if (!card) return
+      setLastTransitionRecipeId(card.dataset.recipeId)
+      applyCardViewTransition(card)
+    }
+    document.addEventListener('click', onCaptureClick, true)
+    return () => document.removeEventListener('click', onCaptureClick, true)
+  }, [isGrid])
 
   const handleGroupChange = next => {
     setGroupBy(next)

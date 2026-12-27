@@ -28,17 +28,6 @@ function mountComponents() {
   }
 }
 
-function unmountComponents() {
-  const nodes = document.querySelectorAll(`[${CLASS_ATTR}]`)
-  for (let i = 0; i < nodes.length; i += 1) {
-    const node = nodes[i]
-    if (mountedNodes.has(node)) {
-      ReactDOM.unmountComponentAtNode(node)
-      mountedNodes.delete(node)
-    }
-  }
-}
-
 export function setupReactComponents(components) {
   Object.assign(registry, components)
 
@@ -47,8 +36,6 @@ export function setupReactComponents(components) {
     if (typeof window.Turbo !== 'undefined') {
       document.addEventListener('turbo:load', mountComponents)
       document.addEventListener('turbo:render', mountComponents)
-      document.addEventListener('turbo:before-cache', unmountComponents)
-      document.addEventListener('turbo:before-render', unmountComponents)
     } else {
       document.addEventListener('DOMContentLoaded', mountComponents)
     }
