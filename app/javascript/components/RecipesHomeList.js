@@ -35,7 +35,7 @@ const RecipesHomeList = ({ recipes, collections = [] }) => {
   return (
     <Document
       mw={7}
-      className={N.cxs(['pan', viewMode === 'grid' && 'recipe-list-container--grid'])}
+      className={viewMode === 'grid' ? 'recipe-list-container--grid pvn phm phn-ns' : 'pan'}
       style={{
         height: 'intrinsic',
         borderRadius: 10

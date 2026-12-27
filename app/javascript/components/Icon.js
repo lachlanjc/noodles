@@ -36,7 +36,6 @@ import Share from 'supercons/Share'
 import Support from 'supercons/Support'
 import ViewClose from 'supercons/ViewClose'
 import ViewForward from 'supercons/ViewForward'
-import Web from 'supercons/Web'
 
 const GLYPHS = {
   apps: Apps,
@@ -75,8 +74,7 @@ const GLYPHS = {
   share: Share,
   support: Support,
   'view-close': ViewClose,
-  'view-forward': ViewForward,
-  web: Web
+  'view-forward': ViewForward
 }
 
 const Icon = ({ glyph, 'aria-label': ariaLabel, ...props }) => {

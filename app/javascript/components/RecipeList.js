@@ -9,6 +9,7 @@ import RecipeGridCard from './RecipeGridCard'
 import RecipeListComplication from './RecipeListComplication'
 import RecipeListItem from './RecipeListItem'
 import SearchBar from './SearchBar'
+import { formatSourceLabel, getSourceDomain, SourceFavicon } from './SourcePreview'
 
 const GROUP_BY_STORAGE_KEY = 'noodles:recipeListGroupBy'
 const SEARCH_KEYS = ['title', 'description', 'source', 'author']
@@ -20,7 +21,7 @@ const GROUP_OPTIONS = [
   { key: 'created_at', label: 'Date added' },
   { key: 'favorite', label: 'Favorites' },
   { key: 'last_cooked_at', label: 'Last cooked' },
-  { key: 'source', label: 'Source' },
+  { key: 'source', label: 'Source' }
 ]
 
 const loadGroupBy = () => {
@@ -43,45 +44,31 @@ const saveGroupBy = value => {
 }
 
 const stripDiacritics = str =>
-  str
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-
-const formatSourceLabel = source => {
-  const value = _.trim(source)
-  if (!value) return 'No source'
-
-  const urlMatch = value.match(/https?:\/\/[^\s)]+/i)
-  if (urlMatch) {
-    try {
-      return new URL(urlMatch[0]).hostname.replace(/^www\./i, '')
-    } catch (_e) {
-      // Fall through to text cleanup
-    }
-  }
-
-  return _.trim(value.replace(/\s*\([^)]*\)/g, '').split(',')[0]) || 'No source'
-}
-
-const getSourceDomain = label =>
-  label && label !== 'No source' && !/\s/.test(label) && label.includes('.') ? label : null
+  str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 const toTimestamp = isoDate => {
   const time = isoDate ? new Date(isoDate).getTime() : NaN
   return Number.isNaN(time) ? null : time
 }
 
-const formatMonthYear = timestamp =>
-  timestamp === null
+const formatMonthYear = time =>
+  time === null
     ? null
-    : new Date(timestamp).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : new Date(time).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
-const compareFallbackLast = (fallback, compare) => (a, b) => {
-  if (a === fallback) return 1
-  if (b === fallback) return -1
-  return compare(a, b)
-}
+const compareFallbackLast = (fallback, compare) => (a, b) =>
+  a === fallback ? 1 : b === fallback ? -1 : compare(a, b)
+
+const compareBase = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })
+
+const pickPreferredLabel = counts =>
+  Object.entries(counts).sort(([aLabel, aCount], [bLabel, bCount]) => {
+    if (bCount !== aCount) return bCount - aCount
+    const aAccented = aLabel !== stripDiacritics(aLabel)
+    const bAccented = bLabel !== stripDiacritics(bLabel)
+    if (aAccented !== bAccented) return bAccented ? 1 : -1
+    return aLabel.localeCompare(bLabel)
+  })[0][0]
 
 const groupByAlphabetical = recipes => {
   const groups = _.groupBy(recipes, recipe => {
@@ -120,15 +107,6 @@ const groupByMonth = (field, fallback) => recipes => {
     }))
 }
 
-const pickPreferredLabel = counts =>
-  Object.entries(counts).sort(([aLabel, aCount], [bLabel, bCount]) => {
-    if (bCount !== aCount) return bCount - aCount
-    const aHasDiacritic = aLabel !== stripDiacritics(aLabel)
-    const bHasDiacritic = bLabel !== stripDiacritics(bLabel)
-    if (aHasDiacritic !== bHasDiacritic) return bHasDiacritic ? 1 : -1
-    return aLabel.localeCompare(bLabel)
-  })[0][0]
-
 const groupByText = (getLabel, fallback) => recipes => {
   const groups = {}
   const counts = {}
@@ -147,11 +125,7 @@ const groupByText = (getLabel, fallback) => recipes => {
       collapsed: key === fallback,
       items: groups[key]
     }))
-    .sort((a, b) =>
-      compareFallbackLast(fallback, (x, y) =>
-        x.localeCompare(y, undefined, { sensitivity: 'base' })
-      )(a.label, b.label)
-    )
+    .sort((a, b) => compareFallbackLast(fallback, compareBase)(a.label, b.label))
 }
 
 const groupByFavorite = recipes => {
@@ -164,41 +138,31 @@ const groupByFavorite = recipes => {
 }
 
 const groupByCollections = (recipes, { collections = [] } = {}) => {
-  const namesById = {}
-  collections.forEach(c => {
-    namesById[String(c.id)] = c.name
-  })
-
+  const namesById = Object.fromEntries(collections.map(c => [String(c.id), c.name]))
   const groups = {}
+
   recipes.forEach(recipe => {
     const names = (recipe.collection_ids || [])
       .map(id => namesById[String(id)])
       .filter(Boolean)
-    const labels = names.length > 0 ? names : ['Uncollected']
-    labels.forEach(label => {
+    ;(names.length > 0 ? names : ['Uncollected']).forEach(label => {
       ;(groups[label] ||= []).push(recipe)
     })
   })
 
   return Object.keys(groups)
-    .sort(
-      compareFallbackLast('Uncollected', (a, b) =>
-        a.localeCompare(b, undefined, { sensitivity: 'base' })
-      )
-    )
+    .sort(compareFallbackLast('Uncollected', compareBase))
     .map(label => ({ label, collapsed: label === 'Uncollected', items: groups[label] }))
 }
 
-const formatAuthorLabel = recipe => _.trim(recipe.author) || null
-
 const GROUPERS = {
   alphabetical: groupByAlphabetical,
-  favorite: groupByFavorite,
+  author: groupByText(r => _.trim(r.author) || null, 'No author'),
   collections: groupByCollections,
   created_at: groupByMonth('created_at', 'Unknown date'),
+  favorite: groupByFavorite,
   last_cooked_at: groupByMonth('last_cooked_at', 'Never cooked'),
-  source: groupByText(r => formatSourceLabel(r.source), 'No source'),
-  author: groupByText(formatAuthorLabel, 'No author')
+  source: groupByText(r => formatSourceLabel(r.source), 'No source')
 }
 
 const GroupByMenu = ({ value, onChange, options }) => {
@@ -276,22 +240,25 @@ const GroupHeading = ({ label, count, showFavicon, panelId, open, onToggle }) =>
       onClick={onToggle}
     >
       <span className="flex fac">
-        {domain && (
-          <img
-            src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&size=32`}
-            alt=""
-            width={16}
-            height={16}
-            className="mrs"
-            style={{ borderRadius: 2 }}
-          />
-        )}
+        {domain && <SourceFavicon domain={domain} size={16} />}
         <span>{label}</span>
         {count > 1 && <span className="grey-3 normal f5 mls">{count}</span>}
       </span>
       <Icon glyph="down-caret" size={20} className="grey-3 recipe-group__caret" />
     </button>
   )
+}
+
+const SR_ONLY_STYLE = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  border: 0
 }
 
 const RecipeList = ({
@@ -314,10 +281,6 @@ const RecipeList = ({
     saveGroupBy(next)
   }
 
-  const toggleGroup = (label, currentlyOpen) => {
-    setCollapsedGroups(prev => ({ ...prev, [label]: currentlyOpen }))
-  }
-
   let recipes = _.sortBy(recipesCore, 'title')
   const searching = !_.isEmpty(search)
   if (searching) {
@@ -333,21 +296,29 @@ const RecipeList = ({
   const grouper = activeGroupBy && GROUPERS[activeGroupBy]
   const grouped = grouper ? grouper(recipes, { collections }) : null
 
+  const Item = isGrid ? RecipeGridCard : RecipeListItem
   const renderItems = items =>
-    items.map(recipe =>
-      isGrid ? (
-        <RecipeGridCard recipe={recipe} pub={pub} key={recipe.id} />
-      ) : (
-        <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
-      )
-    )
+    items.map(recipe => (
+      <Item
+        recipe={recipe}
+        pub={pub}
+        showSource={activeGroupBy !== 'source'}
+        key={recipe.id}
+      />
+    ))
+
+  const liveStatus = searching
+    ? recipes.length === 0
+      ? 'No search results'
+      : `Showing ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`
+    : ''
 
   return (
     <div className={className}>
       <SearchBar
         onChange={e => setSearch(e.target.value)}
         count={_.size(recipesCore)}
-        className={isGrid ? 'recipe-grid__search' : undefined}
+        className={N.cxs(['recipe-list__search', isGrid && 'recipe-grid__search'])}
         autoFocus
       >
         {onViewModeChange && (
@@ -368,12 +339,18 @@ const RecipeList = ({
           />
         )}
       </SearchBar>
+      <div role="status" aria-live="polite" style={SR_ONLY_STYLE}>
+        {liveStatus}
+      </div>
       {grouped ? (
         <ul className="recipe-list list-reset mx-auto mbn">
           {grouped.map(({ label, items, collapsed }, idx) => {
             const defaultOpen = !collapsed || grouped.length === 1
-            const open =
-              label in collapsedGroups ? !collapsedGroups[label] : defaultOpen
+            const open = searching
+              ? true
+              : label in collapsedGroups
+              ? !collapsedGroups[label]
+              : defaultOpen
             const panelId = `recipe-group-panel-${idx}`
             return (
               <li
@@ -386,7 +363,9 @@ const RecipeList = ({
                   showFavicon={activeGroupBy === 'source'}
                   panelId={panelId}
                   open={open}
-                  onToggle={() => toggleGroup(label, open)}
+                  onToggle={() =>
+                    setCollapsedGroups(prev => ({ ...prev, [label]: open }))
+                  }
                 />
                 <div
                   id={panelId}
@@ -407,21 +386,6 @@ const RecipeList = ({
               </li>
             )
           })}
-          {searching && _.isEmpty(recipes) && (
-            <BlankSlate>
-              <h3 className="man">No search results 🔍</h3>
-              <p className={createFromSearch ? 'mb2' : 'mbn'}>
-                Try searching for something less specific.
-              </p>
-              {createFromSearch && (
-                <Button
-                  color="blue"
-                  href={`/recipes/new?${$.param({ title: search })}`}
-                  children="New recipe with this title"
-                />
-              )}
-            </BlankSlate>
-          )}
         </ul>
       ) : (
         <ul
@@ -431,22 +395,22 @@ const RecipeList = ({
           ])}
         >
           {renderItems(recipes)}
-          {searching && _.isEmpty(recipes) && (
-            <BlankSlate>
-              <h3 className="man">No search results 🔍</h3>
-              <p className={createFromSearch ? 'mb2' : 'mbn'}>
-                Try searching for something less specific.
-              </p>
-              {createFromSearch && (
-                <Button
-                  color="blue"
-                  href={`/recipes/new?${$.param({ title: search })}`}
-                  children="New recipe with this title"
-                />
-              )}
-            </BlankSlate>
-          )}
         </ul>
+      )}
+      {searching && _.isEmpty(recipes) && (
+        <BlankSlate>
+          <h3 className="man">No search results 🔍</h3>
+          <p className={createFromSearch ? 'mb2' : 'mbn'}>
+            Try searching for something less specific.
+          </p>
+          {createFromSearch && (
+            <Button
+              color="blue"
+              href={`/recipes/new?${$.param({ title: search })}`}
+              children="New recipe with this title"
+            />
+          )}
+        </BlankSlate>
       )}
     </div>
   )

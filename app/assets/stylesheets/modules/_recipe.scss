@@ -164,6 +164,11 @@ h1.checklist__item {
   border-right: 0;
   border-bottom: 0;
   text-align: left;
+
+  &:focus-visible {
+    outline: 2px solid $blue;
+    outline-offset: -2px;
+  }
 }
 
 .recipe-group__caret {
@@ -188,9 +193,22 @@ h1.checklist__item {
   overflow: hidden;
 }
 
+.recipe-list__search {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: $grey-6;
+  border-radius: $border-radius $border-radius 0 0;
+
+  @media screen and (min-width: 48em) {
+    position: relative;
+  }
+}
+
 .recipe-list-container--grid {
   background-color: transparent;
   box-shadow: none;
+  container-type: inline-size;
 }
 
 .recipe-grid__search {
@@ -207,7 +225,7 @@ h1.checklist__item {
   padding: $space-1 0 $space-2;
 }
 
-@media screen and (min-width: 48em) {
+@container (min-width: 38rem) {
   .recipe-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -249,6 +267,7 @@ h1.checklist__item {
 .recipe-card--photo {
   background-color: $grey-4;
   border-color: transparent;
+  aspect-ratio: 1 / 1;
 }
 
 .recipe-card__img {
@@ -259,6 +278,12 @@ h1.checklist__item {
   object-fit: cover;
   object-position: center;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.recipe-card__img--loaded {
+  opacity: 1;
 }
 
 .recipe-card__scrim {
@@ -281,11 +306,25 @@ h1.checklist__item {
   width: 100%;
   padding: $space-2;
   box-sizing: border-box;
+  border-radius: inherit;
+
+  &:focus-visible {
+    outline: 2px solid $blue;
+    outline-offset: -2px;
+  }
+}
+
+.recipe-card__source {
+  font-family: $font-family;
+  font-weight: 500;
+  opacity: 0.9;
 }
 
 .recipe-card__title {
   margin: 0;
   line-height: 1.25;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .recipe-card__desc {
