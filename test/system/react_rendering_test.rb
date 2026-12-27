@@ -210,11 +210,11 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector 'li.groceries__item', text: 'Milk'
     milk = Grocery.find_by!(user: users(:one), name: 'Milk')
 
-    # Clicking a grocery item runs native onclick -> synchronous React setState + PATCH,
-    # then GroceriesController#update's redirect_to triggers a Turbolinks revisit of /groceries.
+    # Clicking a grocery item runs native onclick -> synchronous React setState + XHR PATCH (204 No Content),
+    # leaving the item struck through in place so accidental taps can be undone before reload.
     milk_item = find('li.groceries__item', text: 'Milk')
     milk_item.find('span', text: 'Milk').click
-    assert_no_selector 'li.groceries__item', text: 'Milk'
+    assert_selector 'li.groceries__item[style*="line-through"]', text: 'Milk'
     assert_not_nil milk.reload.completed_at
 
     find('#grocery_name').set('Spinach')

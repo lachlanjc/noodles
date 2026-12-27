@@ -29,8 +29,12 @@ class GroceriesController < ApplicationController
   # PATCH/PUT /groceries/1
   def update
     if @grocery.update(grocery_params)
-      flash[:success] = 'Item saved.' unless @grocery.previous_changes[:completed_at]
-      redirect_to groceries_url
+      if request.xhr?
+        head :no_content
+      else
+        flash[:success] = 'Item saved.' unless @grocery.previous_changes[:completed_at]
+        redirect_to groceries_url
+      end
     else
       render :show
     end
