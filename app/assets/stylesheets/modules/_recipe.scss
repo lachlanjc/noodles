@@ -152,3 +152,38 @@ h1.checklist__item {
 .feel:hover {
   background-color: white;
 }
+
+.recipe-list > li:last-child,
+.recipe-list > .recipe-group:last-child .recipe-group__list > li:last-child {
+  border-radius: 0 0 $border-radius $border-radius;
+}
+
+.recipe-group__trigger {
+  appearance: none;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  text-align: left;
+}
+
+.recipe-group__caret {
+  transition: transform $transition;
+}
+
+.recipe-group__trigger:not([data-open]) .recipe-group__caret {
+  transform: rotate(90deg);
+}
+
+.recipe-group__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows $transition;
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+  }
+}
+
+.recipe-group__list {
+  overflow: hidden;
+}

@@ -6,6 +6,7 @@ import Controls from 'supercons/Controls'
 import Copy from 'supercons/Copy'
 import Delete from 'supercons/Delete'
 import DoorLeave from 'supercons/DoorLeave'
+import DownCaret from 'supercons/DownCaret'
 import Edit from 'supercons/Edit'
 import Embed from 'supercons/Embed'
 import Emoji from 'supercons/Emoji'
@@ -41,6 +42,7 @@ const GLYPHS = {
   copy: Copy,
   delete: Delete,
   'door-leave': DoorLeave,
+  'down-caret': DownCaret,
   edit: Edit,
   embed: Embed,
   emoji: Emoji,

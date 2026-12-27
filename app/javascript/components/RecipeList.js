@@ -9,7 +9,7 @@ import RecipeListItem from './RecipeListItem'
 import SearchBar from './SearchBar'
 
 const GROUP_BY_STORAGE_KEY = 'noodles:recipeListGroupBy'
-const SEARCH_KEYS = ['title', 'description', 'source']
+const SEARCH_KEYS = ['title', 'description', 'source', 'author']
 
 const GROUP_OPTIONS = [
   { key: 'alphabetical', label: 'Alphabetical' },
@@ -260,22 +260,33 @@ const GroupByMenu = ({ value, onChange, options }) => {
   )
 }
 
-const GroupHeading = ({ label, showFavicon }) => {
+const GroupHeading = ({ label, count, showFavicon, panelId, open, onToggle }) => {
   const domain = showFavicon ? getSourceDomain(label) : null
   return (
-    <li className="border-top phm pvs bg-grey-5 grey-2 f5 b sans flex fac">
-      {domain && (
-        <img
-          src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&size=32`}
-          alt=""
-          width={16}
-          height={16}
-          className="mrs"
-          style={{ borderRadius: 2 }}
-        />
-      )}
-      <span>{label}</span>
-    </li>
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={panelId}
+      data-open={open ? '' : undefined}
+      className="recipe-group__trigger border-top phm pvs bg-grey-5 grey-2 f5 b sans flex fac fjb w-100 pointer"
+      onClick={onToggle}
+    >
+      <span className="flex fac">
+        {domain && (
+          <img
+            src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&size=32`}
+            alt=""
+            width={16}
+            height={16}
+            className="mrs"
+            style={{ borderRadius: 2 }}
+          />
+        )}
+        <span>{label}</span>
+        {count > 1 && <span className="grey-3 normal f5 mls">{count}</span>}
+      </span>
+      <Icon glyph="down-caret" size={20} className="grey-3 recipe-group__caret" />
+    </button>
   )
 }
 
@@ -289,10 +300,16 @@ const RecipeList = ({
 }) => {
   const [search, setSearch] = useState('')
   const [groupBy, setGroupBy] = useState(() => (pub ? null : loadGroupBy()))
+  const [collapsedGroups, setCollapsedGroups] = useState({})
 
   const handleGroupChange = next => {
     setGroupBy(next)
+    setCollapsedGroups({})
     saveGroupBy(next)
+  }
+
+  const toggleGroup = label => {
+    setCollapsedGroups(prev => ({ ...prev, [label]: !prev[label] }))
   }
 
   let recipes = _.sortBy(recipesCore, 'title')
@@ -322,16 +339,37 @@ const RecipeList = ({
           />
         )}
       </SearchBar>
-      <ul className="list-reset mx-auto mbn">
+      <ul className="recipe-list list-reset mx-auto mbn">
         {grouped
-          ? grouped.map(({ label, items }) => (
-              <React.Fragment key={label}>
-                <GroupHeading label={label} showFavicon={groupBy === 'source'} />
-                {items.map(recipe => (
-                  <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
-                ))}
-              </React.Fragment>
-            ))
+          ? grouped.map(({ label, items }, idx) => {
+              const open = !collapsedGroups[label]
+              const panelId = `recipe-group-panel-${idx}`
+              return (
+                <li key={label} className="recipe-group">
+                  <GroupHeading
+                    label={label}
+                    count={items.length}
+                    showFavicon={activeGroupBy === 'source'}
+                    panelId={panelId}
+                    open={open}
+                    onToggle={() => toggleGroup(label)}
+                  />
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-hidden={!open}
+                    data-open={open ? '' : undefined}
+                    className="recipe-group__panel"
+                  >
+                    <ul className="recipe-group__list list-reset man pan">
+                      {items.map(recipe => (
+                        <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              )
+            })
           : recipes.map(recipe => (
               <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
             ))}
