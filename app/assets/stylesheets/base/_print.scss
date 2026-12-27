@@ -55,6 +55,17 @@
     background: #fff !important;
   }
 
+  .recipe__ingredients h1,
+  .recipe__ingredients h2 {
+    font-family: $font-family !important;
+    font-size: $f4 !important;
+    font-weight: $heading-font-weight !important;
+    line-height: inherit !important;
+    margin-top: $space-1 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+  }
+
   .recipe__shared-by,
   .image-header .f3 {
     font-size: 1rem !important;
@@ -84,19 +95,16 @@
 
   .content.recipe__instructions {
     ol {
-      list-style: none !important;
+      list-style: decimal !important;
+      list-style-position: inside !important;
       padding-left: 0 !important;
     }
 
     li {
-      counter-increment: item;
       margin-bottom: $space-1 !important;
     }
 
-    li:before {
-      content: counter(item) '. ' !important;
-      display: inline !important;
-      margin-top: 0 !important;
+    li::marker {
       font-family: $serif-font-family !important;
       font-weight: $bold-font-weight !important;
     }

@@ -22,7 +22,11 @@ const SearchBar = ({ count, className, children, ...props }) => {
   useFocusable(input)
   return (
     <section role="search" className={N.cxs(['flex fac mvs phm dn-p', className])}>
-      <Icon glyph="search" className="grey-3 fsn" />
+      <Icon
+        glyph="search"
+        className="grey-3 fsn"
+        style={{ marginLeft: -6, marginRight: 4 }}
+      />
       <div className="flex-auto relative">
         <input
           type="text"

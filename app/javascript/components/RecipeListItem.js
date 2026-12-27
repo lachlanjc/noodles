@@ -13,7 +13,7 @@ const RecipeListItem = ({ recipe, pub }) => {
       <a href={link} className="link-reset">
         <div className="fr dn-p grey-3">
           {recipe.collections && <CollectionsIcon size={28} className="mls" />}
-          {recipe.notes && <RecipeListItemIcon glyph="post" />}
+          {recipe.notes && <RecipeListItemIcon glyph="card-text" />}
           {recipe.photo && <RecipeListItemIcon glyph="photo" />}
           {recipe.web && <RecipeListItemIcon glyph="web" />}
           {recipe.favorite && <RecipeListItemIcon glyph="like-fill" className="mls pink" />}

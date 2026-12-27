@@ -1,5 +1,5 @@
-<span class="db b grey-2">Collections</span>
 <% if @collections.any? %>
+  <span class="db b grey-2">Collections</span>
   <%= form_for(@recipe, remote: true, data: { behavior: 'recipe_colls_form' }) do |f| %>
     <div class="flex-ns flex-rows fas lh-title">
       <%= collection_check_boxes(:recipe, :collections, @collections, :id, :name) do |b| %>
@@ -32,9 +32,4 @@
       %>
     </div>
   <% end %>
-<% else %>
-  <p class="serif grey-3">
-    You don't have any collections yet.
-    <%= link_to 'Make one!', collections_path(new_collection: true), class: 'green mts' %>
-  </p>
 <% end %>

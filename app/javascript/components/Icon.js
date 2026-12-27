@@ -1,4 +1,5 @@
 import React from 'react'
+import CardText from 'supercons/CardText'
 import Checkmark from 'supercons/Checkmark'
 import CloudDownload from 'supercons/CloudDownload'
 import Copy from 'supercons/Copy'
@@ -32,6 +33,7 @@ import ViewForward from 'supercons/ViewForward'
 import Web from 'supercons/Web'
 
 const GLYPHS = {
+  'card-text': CardText,
   checkmark: Checkmark,
   'cloud-download': CloudDownload,
   copy: Copy,

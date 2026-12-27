@@ -1,5 +1,5 @@
 .btn {
-  border-radius: $border-radius;
+  border-radius: 8px;
   border: 0;
   box-shadow: $shadow-1;
   color: $white;
@@ -37,7 +37,7 @@
   }
 
   svg {
-    margin-left: -2px;
+    margin-left: -6px;
     margin-right: 6px;
   }
 }

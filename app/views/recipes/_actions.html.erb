@@ -7,7 +7,7 @@
     </a>
     <%= link_to export_pdf_recipe_path(@recipe), class: 'menu__action' do %>
       <%= react_component 'Icon', glyph: 'cloud-download', size: 28 %>
-      <span>PDF</span>
+      <span>Download as PDF</span>
     <% end %>
     <a href="#embed" class="menu__action" data-behavior="modal_trigger embed_trigger">
       <%= react_component 'Icon', glyph: 'embed', size: 28 %>

@@ -6,7 +6,7 @@
 
 <main class="document meta-split mw8">
   <% password_errors = resource.errors.attribute_names.intersect?(%i[password current_password password_confirmation]) %>
-  <div class="meta-split__col meta-split__col--left">
+  <div>
     <%= section_header 'My account', 2, class: 'mtn mbm grey-2 f3' %>
     <%= form_for resource_name, url: registration_path(resource_name), html: { method: :patch } do |f| %>
 
@@ -18,10 +18,10 @@
       <%= f.label t('.email_a'), class: 'label' %>
       <%= f.email_field :email, class: 'text-input', autocomplete: 'email' %>
 
-      <div class="flex fac mts">
+      <!--<div class="flex fac mts">
         <%= f.check_box :want_newsletter, class: 'mrs' %>
-        <%= f.label :want_newsletter, 'Receive the (hasn’t-gone-out-in-2-years) newsletter', class: 'man' %>
-      </div>
+        <%= f.label :want_newsletter, 'Receive the (hasn’t-gone-out-in-8-years) newsletter', class: 'man' %>
+      </div>-->
 
       <!--
       <%= f.label :phone, 'Phone number (+ intl code)', class: 'label' %>
@@ -33,11 +33,7 @@
 
     <% end %>
 
-    <%= section_header 'Help', 2, class: 'mtl mbs grey-2 f3' %>
-    <%= render 'shared/help', hide_footer: true %>
-  </div>
-  <div class="meta-split__col meta-split__col--right">
-    <%= section_header 'Change your password?', 2, class: 'mtn mbm grey-2 f3' %>
+    <%= section_header 'Change your password?', 2, class: 'mtm mbm grey-2 f3' %>
     <%= form_for resource_name, url: registration_path(resource_name), html: { method: :patch, id: 'edit_user_password' } do |f| %>
       <%= devise_error_messages! if password_errors %>
 
@@ -49,10 +45,11 @@
 
       <%= f.submit t('general.update'), class: 'btn bg-blue mtm' %>
     <% end %>
-
-    <%= section_header 'Passkeys', 2, class: 'mtl mbs grey-2 f3' %>
+  </div>
+  <div>
+    <%= section_header 'Passkeys', 2, class: 'mtn mbs grey-2 f3' %>
     <p class="grey-3 f5 mtn mbm">
-      Passkeys are a faster, more secure way to sign in with your device’s biometrics.
+      Passkeys are an optional, faster & more secure way to sign in with your device’s biometrics.
     </p>
     <div data-passkey-container>
       <%= passkey_creation_form_for(resource_name, class: 'flex fac mts') do |form| %>
@@ -111,7 +108,7 @@
     } %>
 
     <%= section_header 'Delete your account', 2, class: 'mtl mbs grey-2 f3' %>
-    <p>
+    <p class="grey-3 f5">
       If you’re not feeling Noodles, and want to delete your account, click the button below. All your recipes, as well as shared recipes, will be erased forever.
     </p>
 

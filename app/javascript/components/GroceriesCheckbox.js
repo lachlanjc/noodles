@@ -92,8 +92,7 @@ class GroceriesCheckbox extends Component {
           <span className="man">{name}</span>
         </div>
         <div className="flex fac" ref={a => (this.delete = a)}>
-          <Icon glyph="delete" size={22} className="groceries__item__delete red mls" />
-          {date && <span className="f5 grey-3 mls" children={date} />}
+          <Icon glyph="delete" size={22} className="groceries__item__delete tooltipped red mls" />
         </div>
       </li>
     )

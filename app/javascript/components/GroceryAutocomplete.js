@@ -111,6 +111,8 @@ export default [
   'Mustard',
   'Napkins',
   'Nectarines',
+  'Oats',
+  'Oat milk',
   'Olive oil',
   'Onions',
   'Orange juice',

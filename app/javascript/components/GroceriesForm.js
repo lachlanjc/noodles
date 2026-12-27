@@ -68,7 +68,7 @@ class GroceriesForm extends Component {
           <input
             name="grocery[name]"
             id="grocery_name"
-            placeholder="Add an item…"
+            placeholder="New item…"
             ref={a => (this.input = a)}
             onChange={e => this.updateName(e.target.value, true)}
             value={name}
@@ -83,7 +83,7 @@ class GroceriesForm extends Component {
               paddingBottom: 4
             }}
           />
-          {!hideSubmit && <Button is="input" type="submit" color="blue" sm value="Save" />}
+          {!hideSubmit && <Button is="input" type="submit" color="grey-3" sm value="Add" />}
         </div>
         {makeSuggestions && !_.isEmpty(suggestions) && (
           <div

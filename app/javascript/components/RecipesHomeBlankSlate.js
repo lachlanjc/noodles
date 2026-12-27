@@ -14,7 +14,7 @@ const RecipesHomeBlank = () => (
 )
 
 const RecipesHomeBlankSlate = () => (
-  <article>
+  <article className="phm">
     <h2 className="f1 mtm mbs orange">Let’s get cooking!</h2>
     <p className="sans grey-3 f2">
       Noodles is a place to keep your recipes. So let’s add your first few recipes.
