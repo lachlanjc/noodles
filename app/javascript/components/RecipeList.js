@@ -5,6 +5,8 @@ import Fuse from 'fuse.js'
 import BlankSlate from './BlankSlate'
 import Button from './Button'
 import Icon from './Icon'
+import RecipeGridCard from './RecipeGridCard'
+import RecipeListComplication from './RecipeListComplication'
 import RecipeListItem from './RecipeListItem'
 import SearchBar from './SearchBar'
 
@@ -293,11 +295,13 @@ const GroupHeading = ({ label, count, showFavicon, panelId, open, onToggle }) =>
 const RecipeList = ({
   recipesCore,
   collections = [],
+  viewMode = 'list',
+  onViewModeChange,
   createFromSearch,
   className,
-  pub,
-  children
+  pub
 }) => {
+  const isGrid = viewMode === 'grid'
   const [search, setSearch] = useState('')
   const [groupBy, setGroupBy] = useState(() => (pub ? null : loadGroupBy()))
   const [collapsedGroups, setCollapsedGroups] = useState({})
@@ -327,10 +331,33 @@ const RecipeList = ({
   const grouper = activeGroupBy && GROUPERS[activeGroupBy]
   const grouped = grouper ? grouper(recipes, { collections }) : null
 
+  const renderItems = items =>
+    items.map(recipe =>
+      isGrid ? (
+        <RecipeGridCard recipe={recipe} pub={pub} key={recipe.id} />
+      ) : (
+        <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
+      )
+    )
+
   return (
     <div className={className}>
-      <SearchBar onChange={e => setSearch(e.target.value)} count={_.size(recipesCore)} autoFocus>
-        {children}
+      <SearchBar
+        onChange={e => setSearch(e.target.value)}
+        count={_.size(recipesCore)}
+        className={isGrid ? 'recipe-grid__search' : undefined}
+        autoFocus
+      >
+        {onViewModeChange && (
+          <RecipeListComplication
+            is="button"
+            type="button"
+            onClick={() => onViewModeChange(isGrid ? 'list' : 'grid')}
+            glyph={isGrid ? 'grid-rows' : 'grid'}
+            tooltip={isGrid ? 'List view' : 'Grid view'}
+            style={{ background: 'transparent', border: 0, padding: 0 }}
+          />
+        )}
         {!pub && (
           <GroupByMenu
             value={activeGroupBy}
@@ -339,56 +366,84 @@ const RecipeList = ({
           />
         )}
       </SearchBar>
-      <ul className="recipe-list list-reset mx-auto mbn">
-        {grouped
-          ? grouped.map(({ label, items }, idx) => {
-              const open = !collapsedGroups[label]
-              const panelId = `recipe-group-panel-${idx}`
-              return (
-                <li key={label} className="recipe-group">
-                  <GroupHeading
-                    label={label}
-                    count={items.length}
-                    showFavicon={activeGroupBy === 'source'}
-                    panelId={panelId}
-                    open={open}
-                    onToggle={() => toggleGroup(label)}
-                  />
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-hidden={!open}
-                    data-open={open ? '' : undefined}
-                    className="recipe-group__panel"
+      {grouped ? (
+        <ul className="recipe-list list-reset mx-auto mbn">
+          {grouped.map(({ label, items }, idx) => {
+            const open = !collapsedGroups[label]
+            const panelId = `recipe-group-panel-${idx}`
+            return (
+              <li
+                key={label}
+                className={N.cxs(['recipe-group', isGrid && 'recipe-group--grid'])}
+              >
+                <GroupHeading
+                  label={label}
+                  count={items.length}
+                  showFavicon={activeGroupBy === 'source'}
+                  panelId={panelId}
+                  open={open}
+                  onToggle={() => toggleGroup(label)}
+                />
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-hidden={!open}
+                  data-open={open ? '' : undefined}
+                  className="recipe-group__panel"
+                >
+                  <ul
+                    className={N.cxs([
+                      'recipe-group__list list-reset man',
+                      isGrid ? 'recipe-grid' : 'pan'
+                    ])}
                   >
-                    <ul className="recipe-group__list list-reset man pan">
-                      {items.map(recipe => (
-                        <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
-                      ))}
-                    </ul>
-                  </div>
-                </li>
-              )
-            })
-          : recipes.map(recipe => (
-              <RecipeListItem recipe={recipe} pub={pub} key={recipe.id} />
-            ))}
-        {searching && _.isEmpty(recipes) && (
-          <BlankSlate>
-            <h3 className="man">No search results 🔍</h3>
-            <p className={createFromSearch ? 'mb2' : 'mbn'}>
-              Try searching for something less specific.
-            </p>
-            {createFromSearch && (
-              <Button
-                color="blue"
-                href={`/recipes/new?${$.param({ title: search })}`}
-                children="New recipe with this title"
-              />
-            )}
-          </BlankSlate>
-        )}
-      </ul>
+                    {renderItems(items)}
+                  </ul>
+                </div>
+              </li>
+            )
+          })}
+          {searching && _.isEmpty(recipes) && (
+            <BlankSlate>
+              <h3 className="man">No search results 🔍</h3>
+              <p className={createFromSearch ? 'mb2' : 'mbn'}>
+                Try searching for something less specific.
+              </p>
+              {createFromSearch && (
+                <Button
+                  color="blue"
+                  href={`/recipes/new?${$.param({ title: search })}`}
+                  children="New recipe with this title"
+                />
+              )}
+            </BlankSlate>
+          )}
+        </ul>
+      ) : (
+        <ul
+          className={N.cxs([
+            'list-reset mx-auto mbn',
+            isGrid ? 'recipe-grid' : 'recipe-list'
+          ])}
+        >
+          {renderItems(recipes)}
+          {searching && _.isEmpty(recipes) && (
+            <BlankSlate>
+              <h3 className="man">No search results 🔍</h3>
+              <p className={createFromSearch ? 'mb2' : 'mbn'}>
+                Try searching for something less specific.
+              </p>
+              {createFromSearch && (
+                <Button
+                  color="blue"
+                  href={`/recipes/new?${$.param({ title: search })}`}
+                  children="New recipe with this title"
+                />
+              )}
+            </BlankSlate>
+          )}
+        </ul>
+      )}
     </div>
   )
 }
@@ -396,6 +451,8 @@ const RecipeList = ({
 RecipeList.propTypes = {
   recipesCore: PropTypes.array.isRequired,
   collections: PropTypes.array,
+  viewMode: PropTypes.oneOf(['list', 'grid']),
+  onViewModeChange: PropTypes.func,
   pub: PropTypes.bool,
   createFromSearch: PropTypes.bool,
   className: PropTypes.string
@@ -404,6 +461,7 @@ RecipeList.propTypes = {
 RecipeList.defaultProps = {
   recipesCore: [],
   collections: [],
+  viewMode: 'list',
   createFromSearch: false,
   pub: false
 }

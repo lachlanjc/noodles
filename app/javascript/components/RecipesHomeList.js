@@ -1,34 +1,57 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 
 import Document from './Document'
 import RecipeList from './RecipeList'
-import RecipeListComplication from './RecipeListComplication'
 
-const RecipesHomeList = ({ recipes, collections = [] }) => (
-  <Document
-    mw={7}
-    className="pan"
-    style={{
-      height: 'intrinsic',
-      borderRadius: 10
-    }}
-  >
-    <RecipeList
-      recipesCore={recipes}
-      collections={collections}
-      pub={false}
-      createFromSearch
-      searchCommands
+const VIEW_STORAGE_KEY = 'noodles:recipeListView'
+
+const loadViewMode = () => {
+  try {
+    const saved = window.localStorage.getItem(VIEW_STORAGE_KEY)
+    if (saved === 'grid' || saved === 'list') return saved
+  } catch (_e) {
+    // Ignore storage errors (e.g. private browsing)
+  }
+  return 'list'
+}
+
+const saveViewMode = mode => {
+  try {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, mode)
+  } catch (_e) {
+    // Ignore storage errors
+  }
+}
+
+const RecipesHomeList = ({ recipes, collections = [] }) => {
+  const [viewMode, setViewMode] = useState(loadViewMode)
+
+  const handleViewModeChange = next => {
+    setViewMode(next)
+    saveViewMode(next)
+  }
+
+  return (
+    <Document
+      mw={7}
+      className={N.cxs(['pan', viewMode === 'grid' && 'recipe-list-container--grid'])}
+      style={{
+        height: 'intrinsic',
+        borderRadius: 10
+      }}
     >
-      <RecipeListComplication
-        href={_.sample(_.map(recipes, _.property('path')))}
-        glyph="rep"
-        tooltip="Open a random recipe"
+      <RecipeList
+        recipesCore={recipes}
+        collections={collections}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+        pub={false}
+        createFromSearch
       />
-    </RecipeList>
-  </Document>
-)
+    </Document>
+  )
+}
 
 RecipesHomeList.propTypes = {
   recipes: PropTypes.array.isRequired,

@@ -21,7 +21,7 @@ const SearchBar = ({ count, className, children, ...props }) => {
   const input = useRef(null)
   useFocusable(input)
   return (
-    <section role="search" className={N.cxs(['flex fac mvs phm dn-p', className])}>
+    <section role="search" className={N.cxs(['flex fac pvs phm dn-p', className])}>
       <Icon
         glyph="search"
         className="grey-3 fsn"
@@ -32,7 +32,7 @@ const SearchBar = ({ count, className, children, ...props }) => {
           type="text"
           inputMode="search"
           placeholder={
-            `Search ${count !== 1 ? 'these' : 'for'}` +
+            `Search` +
             ` ${count} ${count !== 1 ? 'recipes' : 'recipe'}…`
           }
           style={{

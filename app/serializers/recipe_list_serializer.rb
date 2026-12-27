@@ -1,8 +1,8 @@
 class RecipeListSerializer < BaseSerializer
-  cache_key_prefix 'recipe_list_v3'
+  cache_key_prefix 'recipe_list_v5'
 
   attributes :id, :title, :description, :path, :public_path,
-             :favorite, :notes, :photo, :source, :author,
+             :favorite, :notes, :photo_url, :source, :author,
              :collections, :collection_ids,
              :created_at, :last_cooked_at
 
@@ -10,8 +10,8 @@ class RecipeListSerializer < BaseSerializer
     object.notes.present?
   end
 
-  def photo
-    object.imaged?
+  def photo_url
+    object.imaged? ? object.img.url : nil
   end
 
   def collections

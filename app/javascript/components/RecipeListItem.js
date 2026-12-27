@@ -16,7 +16,7 @@ const RecipeListItem = ({ recipe, pub }) => {
         <div className="fr dn-p grey-3" style={{ opacity: 0.75 }}>
           {recipe.collections && <CollectionsIcon size={24} className="mls" />}
           {recipe.notes && <RecipeListItemIcon glyph="card-text" />}
-          {recipe.photo && <RecipeListItemIcon glyph="photo" />}
+          {recipe.photo_url && <RecipeListItemIcon glyph="photo" />}
           {recipe.favorite && (
             <RecipeListItemIcon glyph="like-fill" className="mls pink" />
           )}

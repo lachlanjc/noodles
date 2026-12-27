@@ -11,11 +11,14 @@ import Edit from 'supercons/Edit'
 import Embed from 'supercons/Embed'
 import Emoji from 'supercons/Emoji'
 import Explore from 'supercons/Explore'
+import Grid from 'supercons/Grid'
+import GridRows from 'supercons/GridRows'
 import History from 'supercons/History'
 import Home from 'supercons/Home'
 import Like from 'supercons/Like'
 import LikeFill from 'supercons/LikeFill'
 import Link from 'supercons/Link'
+import List from 'supercons/List'
 import Menu from 'supercons/Menu'
 import Notification from 'supercons/Notification'
 import Photo from 'supercons/Photo'
@@ -47,11 +50,14 @@ const GLYPHS = {
   embed: Embed,
   emoji: Emoji,
   explore: Explore,
+  grid: Grid,
+  'grid-rows': GridRows,
   history: History,
   home: Home,
   like: Like,
   'like-fill': LikeFill,
   link: Link,
+  list: List,
   menu: Menu,
   notification: Notification,
   photo: Photo,
@@ -71,12 +77,18 @@ const GLYPHS = {
   web: Web
 }
 
-const Icon = ({ glyph, ...props }) => {
+const Icon = ({ glyph, 'aria-label': ariaLabel, ...props }) => {
   const Component = GLYPHS[glyph]
   if (!Component) {
     return null
   }
-  return <Component {...props} />
+  return (
+    <Component
+      aria-hidden={ariaLabel ? undefined : true}
+      aria-label={ariaLabel}
+      {...props}
+    />
+  )
 }
 
 export default Icon

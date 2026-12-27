@@ -110,10 +110,6 @@ GEM
       aws-eventstream (~> 1, >= 1.0.2)
     base64 (0.3.0)
     bcrypt (3.1.22)
-    better_errors (2.10.1)
-      erubi (>= 1.0.0)
-      rack (>= 0.9.0)
-      rouge (>= 1.0.0)
     bigdecimal (3.3.1)
     bindata (2.5.1)
     bindex (0.8.1)
@@ -349,8 +345,6 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
     rexml (3.4.5)
-    rouge (5.1.0)
-      strscan (~> 3.1)
     rubyzip (3.7.1)
     safely_block (1.0.0)
     safety_net_attestation (0.5.0)
@@ -362,7 +356,6 @@ GEM
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
     simpleidn (0.3.0)
-    strscan (3.1.8)
     terrapin (1.1.1)
       climate_control
     thor (1.5.0)
@@ -423,7 +416,6 @@ DEPENDENCIES
   aws-actionmailer-ses (~> 1.2)
   aws-sdk-s3 (~> 1)
   aws-sdk-ses (~> 1)
-  better_errors
   binding_of_caller
   capybara (~> 3.40)
   cssbundling-rails (~> 1.4)
