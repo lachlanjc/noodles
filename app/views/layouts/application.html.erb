@@ -20,6 +20,7 @@
     <meta name="twitter:domain" content="getnoodl.es">
   <% end %>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="view-transition" content="same-origin">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
   <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16">
@@ -33,9 +34,9 @@
   <%= render 'shared/analytics' %>
   <%= stylesheet_link_tag 'application', media: 'all' %>
   <%= csrf_meta_tags %>
-  <%= javascript_include_tag 'application', 'data-turbolinks-track': 'reload' %>
-  <%= javascript_include_tag 'components', 'data-turbolinks-track': 'reload' %>
-  <%= javascript_include_tag 'devise/webauthn', type: 'module', 'data-turbolinks-track': 'reload' %>
+  <%= javascript_include_tag 'application', 'data-turbo-track': 'reload' %>
+  <%= javascript_include_tag 'components', 'data-turbo-track': 'reload' %>
+  <%= javascript_include_tag 'devise/webauthn', type: 'module', 'data-turbo-track': 'reload' %>
   <%= yield :javascript %>
 </head>
 <body

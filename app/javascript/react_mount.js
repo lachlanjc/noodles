@@ -44,11 +44,11 @@ export function setupReactComponents(components) {
 
   if (!initialized) {
     initialized = true
-    if (typeof window.Turbolinks !== 'undefined' && window.Turbolinks.supported) {
-      document.addEventListener('turbolinks:load', mountComponents)
-      document.addEventListener('turbolinks:render', mountComponents)
-      document.addEventListener('turbolinks:before-cache', unmountComponents)
-      document.addEventListener('turbolinks:before-render', unmountComponents)
+    if (typeof window.Turbo !== 'undefined') {
+      document.addEventListener('turbo:load', mountComponents)
+      document.addEventListener('turbo:render', mountComponents)
+      document.addEventListener('turbo:before-cache', unmountComponents)
+      document.addEventListener('turbo:before-render', unmountComponents)
     } else {
       document.addEventListener('DOMContentLoaded', mountComponents)
     }

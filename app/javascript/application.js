@@ -1,6 +1,6 @@
 import $ from 'jquery'
 import Rails from '@rails/ujs'
-import Turbolinks from 'turbolinks'
+import * as Turbo from '@hotwired/turbo'
 import _ from 'lodash'
 import ClipboardJS from 'clipboard'
 
@@ -11,10 +11,10 @@ import { initPasskeys } from './passkeys'
 window.$ = window.jQuery = $
 window._ = _
 window.Rails = Rails
-window.Turbolinks = Turbolinks
+window.Turbo = Turbo
+Turbo.setFormMode('off')
 
 Rails.start()
-Turbolinks.start()
 
 $.ajaxPrefilter((options, _originalOptions, xhr) => {
   if (!options.crossDomain) {
@@ -60,7 +60,7 @@ function clipboardReset(t) {
   setTimeout(() => t.text('Copy'), 1500)
 }
 
-// Bind delegated document listeners once so Turbolinks navigation never stacks handlers
+// Bind delegated document listeners once so Turbo navigation never stacks handlers
 $(document).on('click', e => {
   const o = $(N.openMenuSelector)
   const c = $(e.target).closest('[data-behavior~=menu_toggle]')
@@ -176,7 +176,7 @@ $(document).on('click', '.stripe-button-el', () => {
   N.track('clicks-subscribe', {})
 })
 
-$(document).on('turbolinks:load', () => {
+$(document).on('turbo:load', () => {
   N.user = $('body').data('user')
   N.signed_in = _.isNumber(N.user)
   N.anonymous = !N.signed_in

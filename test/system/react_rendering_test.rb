@@ -308,7 +308,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector 'h1', text: 'Noodles Explore'
     assert evaluate_script('document.querySelector("link[rel=stylesheet][href*=\\"/assets/application-\\"]") !== null')
     assert evaluate_script('document.querySelector("script[src*=\\"/assets/application-\\"]") !== null')
-    assert evaluate_script('typeof window.$ === "function" && typeof window._ === "function" && typeof window.N === "object" && typeof window.Turbolinks === "object" && typeof window.Rails === "object"')
+    assert evaluate_script('typeof window.$ === "function" && typeof window._ === "function" && typeof window.N === "object" && typeof window.Turbo === "object" && typeof window.Rails === "object"')
 
     csrf_check = evaluate_script(<<~JS)
       (() => {

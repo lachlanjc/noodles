@@ -4,7 +4,7 @@ import imagesLoaded from 'imagesloaded'
 const DEFAULT_SRC = 'epicurious'
 const ACTIVE_CLASSES = 'bg-orange b tsn'
 
-$(document).on('turbolinks:load', () => {
+$(document).on('turbo:load', () => {
   const { $, _, N } = window
   let currentSearchXhr = null
   let searchRequestId = 0

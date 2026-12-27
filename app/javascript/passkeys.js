@@ -60,7 +60,7 @@ export function initPasskeys() {
     }
   })
 
-  document.addEventListener('turbolinks:load', () => {
+  document.addEventListener('turbo:load', () => {
     syncRememberMe()
   })
 
@@ -102,7 +102,7 @@ export function initPasskeys() {
     if (unsupportedEl) unsupportedEl.classList.remove('dn')
   })
 
-  document.addEventListener('turbolinks:before-cache', () => {
+  document.addEventListener('turbo:before-cache', () => {
     document.querySelectorAll('webauthn-create, webauthn-get').forEach(el => {
       delete el.dataset.ceremonyCompleted
       setSubmitting(el.closest('form'), false)
