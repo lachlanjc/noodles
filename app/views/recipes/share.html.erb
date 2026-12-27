@@ -2,45 +2,7 @@
 <% activate_nav!(:shared_recipe) %>
 <% remove_grey_bg! if @image_layout %>
 
-<% content_for :meta do -%>
-  <% if @recipe.imaged? %>
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:image" content="<%= @recipe.media_url %>"/>
-    <meta name="twitter:image" content="<%= @recipe.media_url %>">
-  <% else %>
-    <meta name="twitter:card" content="summary">
-  <% end %>
-  <meta property="og:site_name" content="Noodles" />
-  <meta property="og:url" content="<%= @recipe.public_url %>">
-  <meta property="og:title" content="<%= @recipe.title %>">
-  <meta name="twitter:title" content="<%= @recipe.title %>">
-  <% @description = "Recipe published on Noodles by #{@recipe.publisher}." if @recipe.description.blank? %>
-  <meta property="og:description" content="<%= @description || @recipe.description %>">
-  <meta name="twitter:description" content="<%= @description || @recipe.description %>">
-  <meta name="description" content="<%= @description || @recipe.description %>">
-  <%= make_schema({
-    '@context': 'http://schema.org',
-    '@type': 'Recipe',
-    dateCreated: @recipe.created_at,
-    dateModified: @recipe.updated_at,
-    name: @recipe.title,
-    description: @recipe.description,
-    image: @recipe.photo_url,
-    recipeIngredient: @recipe.ingredients.to_s.lines.map(&:chomp!),
-    recipeInstructions: @recipe.instructions.to_s.lines.map(&:chomp!),
-    recipeYield: @recipe.serves,
-    author: {
-      '@type': 'Person',
-      name: @recipe.publisher,
-    },
-    isAccessibleForFree: true,
-    provider: org_schema,
-    url: @recipe.public_url,
-    potentialAction: {
-      '@type': 'CookAction'
-    }
-  }) %>
-<% end -%>
+<%= render 'meta', recipe: @recipe, meta_url: @recipe.public_url %>
 
 <% cache ['share', 'v1', @recipe] do %>
   <% if @image_layout %>
@@ -50,7 +12,7 @@
     </article>
   <% else %>
     <article class="document mw7 mtl mbm">
-      <h1 class="mvn" itemprop="name"><%= @recipe.title %></h1>
+      <h1 class="mvn"><%= @recipe.title %></h1>
       <%= content_tag :p,
         "Shared by #{@recipe.publisher}",
         class: 'grey-3 recipe__shared-by' if @recipe.user
@@ -66,8 +28,7 @@
       
       <%= content_tag :div,
         markdown(@recipe.description),
-        class: 'text content',
-        itemprop: 'description' if @recipe.description
+        class: 'text content' if @recipe.description
       %>
 
       <%= render 'recipe_body' %>

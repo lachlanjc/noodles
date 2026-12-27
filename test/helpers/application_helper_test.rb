@@ -20,9 +20,15 @@ class ApplicationHelperTest < ActionView::TestCase
 
   test 'making a schema' do
     assert_not_nil make_schema
+    html = make_schema(name: '</script><script>alert(1)</script>')
+    assert_not_includes html, '</script><script>'
+    assert_includes html, '\u003c/script\u003e'
   end
 
   test 'org schema' do
-    assert_not_nil org_schema
+    schema = org_schema
+    assert_equal 'https://schema.org', schema[:'@context']
+    assert_equal 'Organization', schema[:'@type']
+    assert_not org_schema(include_context: false).key?(:'@context')
   end
 end

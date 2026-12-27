@@ -1,6 +1,7 @@
 <%- title @recipe.title.html_safe %>
 <% activate_nav!(:recipes) %>
 <% remove_grey_bg! if @image_layout %>
+<%= render 'meta', recipe: @recipe, meta_url: recipe_url(@recipe) %>
 
 <% cache ['show', 'v1', @recipe] do %>
   <%= render 'shared/nav', no_margin: @image_layout %>

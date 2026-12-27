@@ -78,4 +78,69 @@ module RecipesHelper
                     name: "#{model}[#{field}]",
                     id: [model, field].join('_')
   end
+
+  def recipe_schema(recipe = @recipe)
+    author_name = recipe.author.presence || recipe.publisher.presence
+    ingredients = recipe_schema_ingredients(recipe.ingredients)
+    instructions = recipe_schema_instructions(recipe.instructions)
+
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Recipe',
+      name: recipe.title,
+      dateCreated: recipe.created_at&.iso8601,
+      datePublished: recipe.created_at&.iso8601,
+      dateModified: recipe.updated_at&.iso8601,
+      description: recipe.description.presence,
+      image: absolute_schema_image_url(recipe),
+      recipeIngredient: ingredients.presence,
+      recipeInstructions: instructions.presence,
+      recipeYield: recipe.serves.presence,
+      author: author_name ? { '@type': 'Person', name: author_name } : nil,
+      isAccessibleForFree: true,
+      provider: org_schema(include_context: false),
+      url: recipe.public_url,
+      potentialAction: {
+        '@type': 'CookAction'
+      }
+    }.compact
+  end
+
+  private
+
+  def recipe_schema_ingredients(raw_ingredients)
+    raw_ingredients.to_s.lines.filter_map do |line|
+      cleaned = line.chomp.gsub(/\A\s*[-*•]\s*/, '').squish
+      next if cleaned.blank? || cleaned.match?(/\A#+\s*/)
+
+      cleaned
+    end
+  end
+
+  def recipe_schema_instructions(raw_instructions)
+    raw_instructions.to_s.lines.filter_map do |line|
+      cleaned = line.chomp.squish
+      next if cleaned.blank? || cleaned.match?(/\A#+\s*/)
+
+      step_text = cleaned.sub(/\A(?:step\s*)?\d+[.)]\s+/i, '').squish
+      next if step_text.blank?
+
+      {
+        '@type': 'HowToStep',
+        text: step_text
+      }
+    end
+  end
+
+  def absolute_schema_image_url(recipe)
+    raw_url = if recipe.imaged?
+                recipe.img.url
+              elsif ENV['SPLATTERED_URL'].present?
+                recipe.photo_url
+              end
+    return nil if raw_url.blank?
+
+    url = raw_url.start_with?('//') ? "https:#{raw_url}" : raw_url
+    url if url.start_with?('http://', 'https://')
+  end
 end

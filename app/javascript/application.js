@@ -28,9 +28,14 @@ const N = initGlobal($, _)
 initPasskeys()
 
 N.toggleMenu = m => {
-  $(m).find('[data-behavior~=menu_content]').slideToggle(100)
-  const o = $(m).attr('aria-expanded') === 'true'
-  $(m).attr('aria-expanded', !o)
+  const content = $(m).find('[data-behavior~=menu_content]')
+  const isOpen = $(m).attr('aria-expanded') === 'true'
+  if (isOpen) {
+    content.stop(true, true).slideUp(50)
+  } else {
+    content.stop(true, true).show()
+  }
+  $(m).attr('aria-expanded', !isOpen)
 }
 
 N.addGroceries = el => {

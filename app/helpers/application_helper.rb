@@ -29,12 +29,11 @@ module ApplicationHelper
   end
 
   def make_schema(data = {})
-    content_tag 'script', data.to_json.html_safe, type: 'application/ld+json'
+    content_tag 'script', ERB::Util.json_escape(data.to_json).html_safe, type: 'application/ld+json'
   end
 
-  def org_schema
-    {
-      '@context': 'http://schema.org',
+  def org_schema(include_context: true)
+    schema = {
       '@type': 'Organization',
       name: 'Noodles',
       url: 'https://getnoodl.es',
@@ -51,5 +50,6 @@ module ApplicationHelper
         url: 'https://getnoodl.es/help'
       }]
     }
+    include_context ? { '@context': 'https://schema.org' }.merge(schema) : schema
   end
 end

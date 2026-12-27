@@ -187,4 +187,35 @@ class RecipesAndPdfTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to root_path
   end
+
+  test 'show and share pages include valid schema.org Recipe JSON-LD without orphan itemprop' do
+    @recipe.update!(
+      author: 'Test Author',
+      ingredients: "2 cups flour\n1 tsp salt",
+      instructions: "1. Mix dry ingredients.\n2. Bake."
+    )
+    sign_in users(:one)
+
+    [recipe_path(@recipe), share_path(@recipe.shared_id)].each do |path|
+      get path
+      assert_response :success
+      assert_not_includes response.body, 'itemprop='
+
+      doc = Nokogiri::HTML(response.body)
+      script = doc.at_css('script[type="application/ld+json"]')
+      assert_not_nil script, "Expected JSON-LD script on #{path}"
+
+      data = JSON.parse(script.text)
+      assert_equal 'https://schema.org', data['@context']
+      assert_equal 'Recipe', data['@type']
+      assert_equal @recipe.title, data['name']
+      assert_equal ['2 cups flour', '1 tsp salt'], data['recipeIngredient']
+      assert_equal [
+        { '@type' => 'HowToStep', 'text' => 'Mix dry ingredients.' },
+        { '@type' => 'HowToStep', 'text' => 'Bake.' }
+      ], data['recipeInstructions']
+      assert_equal({ '@type' => 'Person', 'name' => 'Test Author' }, data['author'])
+      assert_nil data['provider']['@context']
+    end
+  end
 end
