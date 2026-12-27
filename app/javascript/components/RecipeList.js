@@ -108,6 +108,7 @@ const groupByMonth = (field, fallback) => recipes => {
     .sort(compareFallbackLast(fallback, (a, b) => maxTime[b] - maxTime[a]))
     .map(label => ({
       label,
+      collapsed: label === fallback,
       items:
         label === fallback
           ? _.sortBy(groups[label], 'title')
@@ -143,6 +144,7 @@ const groupByText = (getLabel, fallback) => recipes => {
   return Object.keys(groups)
     .map(key => ({
       label: key === fallback ? key : pickPreferredLabel(counts[key]),
+      collapsed: key === fallback,
       items: groups[key]
     }))
     .sort((a, b) =>
@@ -157,7 +159,7 @@ const groupByFavorite = recipes => {
   const others = recipes.filter(r => !r.favorite)
   return [
     favorites.length > 0 && { label: 'Favorites', items: favorites },
-    others.length > 0 && { label: 'Other recipes', items: others }
+    others.length > 0 && { label: 'Other recipes', items: others, collapsed: true }
   ].filter(Boolean)
 }
 
@@ -184,7 +186,7 @@ const groupByCollections = (recipes, { collections = [] } = {}) => {
         a.localeCompare(b, undefined, { sensitivity: 'base' })
       )
     )
-    .map(label => ({ label, items: groups[label] }))
+    .map(label => ({ label, collapsed: label === 'Uncollected', items: groups[label] }))
 }
 
 const formatAuthorLabel = recipe => _.trim(recipe.author) || null
@@ -312,8 +314,8 @@ const RecipeList = ({
     saveGroupBy(next)
   }
 
-  const toggleGroup = label => {
-    setCollapsedGroups(prev => ({ ...prev, [label]: !prev[label] }))
+  const toggleGroup = (label, currentlyOpen) => {
+    setCollapsedGroups(prev => ({ ...prev, [label]: currentlyOpen }))
   }
 
   let recipes = _.sortBy(recipesCore, 'title')
@@ -368,8 +370,10 @@ const RecipeList = ({
       </SearchBar>
       {grouped ? (
         <ul className="recipe-list list-reset mx-auto mbn">
-          {grouped.map(({ label, items }, idx) => {
-            const open = !collapsedGroups[label]
+          {grouped.map(({ label, items, collapsed }, idx) => {
+            const defaultOpen = !collapsed || grouped.length === 1
+            const open =
+              label in collapsedGroups ? !collapsedGroups[label] : defaultOpen
             const panelId = `recipe-group-panel-${idx}`
             return (
               <li
@@ -382,7 +386,7 @@ const RecipeList = ({
                   showFavicon={activeGroupBy === 'source'}
                   panelId={panelId}
                   open={open}
-                  onToggle={() => toggleGroup(label)}
+                  onToggle={() => toggleGroup(label, open)}
                 />
                 <div
                   id={panelId}
