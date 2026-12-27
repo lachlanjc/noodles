@@ -9,7 +9,7 @@ const RecipesHome = ({ recipes = [], groceries = [], collections = [] }) => (
   <SplitLayout
     heading="Recipes"
     sidebar={
-      <RecipesHomeSidebar recipes={recipes} groceries={groceries} collections={collections} />
+      <RecipesHomeSidebar groceries={groceries} collections={collections} />
     }
     content={<RecipesHomeList recipes={recipes} collections={collections} />}
   />

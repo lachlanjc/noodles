@@ -8,7 +8,6 @@ import GroceriesMini from './GroceriesMini'
 import CollectionsMini from './CollectionsMini'
 
 const RecipesHomeSidebar = ({
-  recipes = [],
   collections = [],
   groceries = [],
   hideModules = false,
@@ -34,7 +33,6 @@ const RecipesHomeSidebar = ({
 )
 
 RecipesHomeSidebar.propTypes = {
-  recipes: PropTypes.array,
   collections: PropTypes.array,
   groceries: PropTypes.array,
   hideModules: PropTypes.bool

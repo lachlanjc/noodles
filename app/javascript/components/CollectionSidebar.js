@@ -6,7 +6,7 @@ import Icon from './Icon'
 import ModalLink from './ModalLink'
 import Spacer from './Spacer'
 
-const CollectionSidebar = ({ id, recipes, createdAt, updatedAt }) => (
+const CollectionSidebar = ({ id, createdAt, updatedAt }) => (
   <div className="dn-p">
     <ModalLink primary is="btn" name="edit" color="green" className="flex-i fac">
       <Icon glyph="edit" size={28} />
@@ -31,7 +31,6 @@ const CollectionSidebar = ({ id, recipes, createdAt, updatedAt }) => (
 
 CollectionSidebar.propTypes = {
   id: PropTypes.number.isRequired,
-  recipes: PropTypes.array,
   createdAt: PropTypes.string,
   updatedAt: PropTypes.string
 }

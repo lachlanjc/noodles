@@ -439,4 +439,69 @@ class ReactRenderingTest < ApplicationSystemTestCase
   ensure
     users(:one).api_tokens.where(name: ['Existing CLI', 'Raycast']).destroy_all
   end
+
+  test 'recipe list grouping menu, collapsible headings, counts, persistence, and share page hiding' do
+    extra = Recipe.create!(
+      title: 'Zesty Pasta',
+      description: 'Quick pasta.',
+      ingredients: 'Pasta',
+      instructions: '1. Boil.',
+      source: 'https://www.bonappetit.com/recipe/zesty-pasta',
+      author: 'Samin Nosrat',
+      user: users(:one)
+    )
+    second_ba = Recipe.create!(
+      title: 'Simple Pasta',
+      description: 'Another pasta.',
+      ingredients: 'Pasta',
+      instructions: '1. Simmer.',
+      source: 'Bon Appétit, May 2024',
+      author: 'Samin Nosrat',
+      user: users(:one)
+    )
+    sign_in users(:one)
+    visit recipes_path
+    execute_script("window.localStorage.removeItem('noodles:recipeListGroupBy')")
+    visit recipes_path
+
+    # Default group is Source; check that domain heading strips www. and renders favicon.
+    assert_selector 'ul.recipe-list button.recipe-group__trigger', text: 'bonappetit.com'
+    assert_selector 'ul.recipe-list button.recipe-group__trigger img[src*="google.com/s2/favicons?domain=bonappetit.com"]'
+
+    # Author search works
+    search_input = find('input[inputmode="search"]')
+    search_input.set('Samin Nosrat')
+    assert_text 'Zesty Pasta'
+    assert_text 'Simple Pasta'
+    search_input.set('')
+
+    # Switch to Author grouping and verify count (>1) next to label and collapse/expand
+    find('action[aria-label="Group by"]').click
+    find('popmenu a', text: 'Author').click
+
+    author_heading = find('ul.recipe-list button.recipe-group__trigger', text: 'Samin Nosrat')
+    within(author_heading) do
+      assert_selector 'span', text: '2'
+    end
+    author_heading.click
+    assert_selector 'ul.recipe-list button.recipe-group__trigger[aria-expanded="false"]', text: 'Samin Nosrat'
+    assert_no_selector '.recipe-group__panel[data-open]', text: 'Zesty Pasta'
+    author_heading.click
+    assert_selector 'ul.recipe-list button.recipe-group__trigger[aria-expanded="true"]', text: 'Samin Nosrat'
+    assert_selector '.recipe-group__panel[data-open]', text: 'Zesty Pasta'
+
+    # Persists in localStorage across reload
+    assert_equal 'author', evaluate_script("window.localStorage.getItem('noodles:recipeListGroupBy')")
+    visit recipes_path
+    assert_selector 'ul.recipe-list button.recipe-group__trigger', text: 'Samin Nosrat'
+
+    # Hidden on public collection share pages
+    sign_out users(:one)
+    visit coll_share_path(collections(:one).shared_id)
+    assert_no_selector 'action[aria-label="Group by"]'
+    assert_no_selector 'ul.recipe-list button.recipe-group__trigger'
+  ensure
+    extra&.destroy
+    second_ba&.destroy
+  end
 end

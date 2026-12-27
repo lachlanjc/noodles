@@ -20,7 +20,6 @@ const CollectionPage = ({ collection, edit = false, pub = false }) => {
           sidebar={
             <CollectionSidebar
               id={collection.id}
-              recipes={recipes}
               createdAt={created_at}
               updatedAt={updated_at}
             />
