@@ -44,8 +44,10 @@ function openModal(trigger) {
   modal.style.position = 'fixed'
   modal.style.opacity = '1'
   modal.style.zIndex = '100'
-  modal.style.left = '50%'
-  modal.style.marginLeft = `${-Math.round(modal.offsetWidth / 2)}px`
+  if (!modal.classList.contains('modal--photo')) {
+    modal.style.left = '50%'
+    modal.style.marginLeft = `${-Math.round(modal.offsetWidth / 2)}px`
+  }
 
   const autoselect = modal.querySelector('[data-behavior~=autoselect]')
   if (autoselect) {

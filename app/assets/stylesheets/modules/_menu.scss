@@ -4,6 +4,7 @@
 
   &[aria-expanded='true'] {
     outline: none;
+    z-index: 20;
 
     &:before,
     &:after {
@@ -13,7 +14,7 @@
       content: '';
       position: absolute;
       pointer-events: none;
-      z-index: 3;
+      z-index: 21;
     }
 
     &:before {
@@ -40,7 +41,7 @@
   box-shadow: $shadow-6;
   font-family: $font-family;
   overflow: hidden;
-  z-index: 2;
+  z-index: 20;
 }
 
 .menu__action {

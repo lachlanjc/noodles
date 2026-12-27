@@ -21,6 +21,7 @@ import LikeFill from 'supercons/LikeFill'
 import Link from 'supercons/Link'
 import List from 'supercons/List'
 import Menu from 'supercons/Menu'
+import More from 'supercons/More'
 import Notification from 'supercons/Notification'
 import Photo from 'supercons/Photo'
 import PhotoFill from 'supercons/PhotoFill'
@@ -60,6 +61,7 @@ const GLYPHS = {
   link: Link,
   list: List,
   menu: Menu,
+  more: More,
   notification: Notification,
   photo: Photo,
   'photo-fill': PhotoFill,

@@ -222,6 +222,7 @@ h1.checklist__item {
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: $space-2;
   padding: $space-1 0 $space-2;
 }
@@ -252,7 +253,7 @@ h1.checklist__item {
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 14rem;
+  aspect-ratio: 1 / 1;
   border-radius: $border-radius + 4px;
   background-color: #fff;
   box-shadow: $shadow-1;
@@ -269,8 +270,6 @@ h1.checklist__item {
 .recipe-card--photo {
   background-color: $grey-4;
   border-color: transparent;
-  min-height: 0;
-  aspect-ratio: 1 / 1;
 }
 
 .recipe-card__media {

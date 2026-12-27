@@ -69,9 +69,9 @@
   </div>
 </header>
 
-<section id="photo" role="dialog" class="modal w-initial mw-100 pan oh lh0">
-  <div class="pointer absolute pas white r0" data-behavior="modal_close">
+<section id="photo" role="dialog" class="modal modal--photo pan oh lh0">
+  <div class="pointer absolute pas white r0" data-behavior="modal_close" style="z-index: 1; filter: drop-shadow(0 1px 4px rgba(0,0,0,0.6));">
     <%= react_component 'Icon', glyph: 'view-close' %>
   </div>
-  <%= image_tag @recipe.img.url, alt: @recipe.title %>
+  <%= image_tag @recipe.img.url, alt: @recipe.title, class: 'modal__photo' %>
 </section>

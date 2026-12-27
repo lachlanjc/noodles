@@ -14,7 +14,7 @@ const CollectionsHome = ({ collections, ...props }) => (
         <span>New collection</span>
       </ModalLink>
     }
-    content={<CollectionList collections={collections} className="phm" />}
+    content={<CollectionList collections={collections} className="phm mtm mtn-ns" />}
   />
 )
 
