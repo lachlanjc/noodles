@@ -8,6 +8,7 @@ import Edit from 'supercons/Edit'
 import Embed from 'supercons/Embed'
 import Emoji from 'supercons/Emoji'
 import Explore from 'supercons/Explore'
+import History from 'supercons/History'
 import Home from 'supercons/Home'
 import Like from 'supercons/Like'
 import LikeFill from 'supercons/LikeFill'
@@ -40,6 +41,7 @@ const GLYPHS = {
   embed: Embed,
   emoji: Emoji,
   explore: Explore,
+  history: History,
   home: Home,
   like: Like,
   'like-fill': LikeFill,
