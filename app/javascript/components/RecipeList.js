@@ -38,6 +38,12 @@ const formatSourceLabel = source => {
   return value || 'No source'
 }
 
+const normalizeSourceKey = label =>
+  label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
 const getSourceDomain = label => {
   if (!label || label === 'No source' || /\s/.test(label)) return null
   if (!label.includes('.')) return null
@@ -109,16 +115,40 @@ const groupRecipes = (recipes, groupBy) => {
   }
 
   if (groupBy === 'source') {
-    const groups = _.groupBy(recipes, recipe =>
-      formatSourceLabel(recipe.source)
-    )
-    return Object.keys(groups)
-      .sort((a, b) => {
-        if (a === 'No source') return 1
-        if (b === 'No source') return -1
-        return a.localeCompare(b, undefined, { sensitivity: 'base' })
+    const groups = {}
+    const labelCounts = {}
+
+    recipes.forEach(recipe => {
+      const label = formatSourceLabel(recipe.source)
+      const key = label === 'No source' ? label : normalizeSourceKey(label)
+      if (!groups[key]) {
+        groups[key] = []
+        labelCounts[key] = {}
+      }
+      groups[key].push(recipe)
+      labelCounts[key][label] = (labelCounts[key][label] || 0) + 1
+    })
+
+    const pickLabel = key => {
+      if (key === 'No source') return key
+      const entries = Object.entries(labelCounts[key])
+      entries.sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1]
+        const aScore = a[0] !== normalizeSourceKey(a[0]) ? 1 : 0
+        const bScore = b[0] !== normalizeSourceKey(b[0]) ? 1 : 0
+        if (aScore !== bScore) return bScore - aScore
+        return a[0].localeCompare(b[0])
       })
-      .map(label => ({ label, items: groups[label] }))
+      return entries[0][0]
+    }
+
+    return Object.keys(groups)
+      .map(key => ({ label: pickLabel(key), items: groups[key] }))
+      .sort((a, b) => {
+        if (a.label === 'No source') return 1
+        if (b.label === 'No source') return -1
+        return a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+      })
   }
 
   return null

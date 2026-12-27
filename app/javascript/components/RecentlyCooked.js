@@ -8,7 +8,15 @@ import SidebarModule, {
 } from './SidebarModule'
 
 const findRecents = recipes =>
-  _.slice(_.sortBy(_.filter(recipes, 'last_cooked_at'), 'last_cooked_at'), 0, 5)
+  _.slice(
+    _.orderBy(
+      _.filter(recipes, 'last_cooked_at'),
+      r => new Date(r.last_cooked_at).getTime(),
+      'desc'
+    ),
+    0,
+    5
+  )
 
 const RecentlyCooked = ({ recipes, ...props }) => {
   const recents = findRecents(recipes)
