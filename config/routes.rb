@@ -55,7 +55,7 @@ Rails.application.routes.draw do
     get  'login',     to: 'sessions#new',                 as: :log_in
     get  'sign_in',   to: 'sessions#new',                 as: :sign_in
     post 'login',     to: 'devise/sessions#create',       as: :update_user_session
-    get  'sign_out',  to: 'devise/sessions#destroy',      as: :sign_out
+    delete 'sign_out', to: 'devise/sessions#destroy',    as: :sign_out
 
     get    'sign_up', to: 'devise/registrations#new',     as: :sign_up
     post   'sign_up', to: 'devise/registrations#create',  as: :add_user

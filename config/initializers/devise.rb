@@ -101,10 +101,13 @@ Devise.setup do |config|
 
   # ==> Configuration for :rememberable
   # The time the user will be remembered without asking for credentials again.
-  config.remember_for = 1.month
+  config.remember_for = 1.year
 
   # If true, extends the user's remember period when remembered via cookie.
-  config.extend_remember_period = false
+  config.extend_remember_period = true
+
+  # Keep remember-me tokens on other devices valid when signing out on one device.
+  config.expire_all_remember_me_on_sign_out = false
 
   # Options to be passed to the created cookie. For instance, you can set
   # secure: true in order to force SSL only cookies.

@@ -53,7 +53,13 @@ const Nav = ({ active = 'recipes', referer = null }) => (
           <Icon glyph="support" />
           <span>Help &amp; feedback</span>
         </a>
-        <a className="menu__action" href="/sign_out">
+        <a
+          className="menu__action"
+          href="/users/sign_out"
+          data-method="delete"
+          data-turbo="false"
+          data-turbo-prefetch="false"
+        >
           <Icon glyph="door-leave" />
           <span>Sign out</span>
         </a>

@@ -17,7 +17,7 @@
     <%= f.password_field :password, class: 'text-input', required: true, autocomplete: 'current-password' %>
 
     <div>
-      <%= f.check_box :remember_me %>
+      <%= f.check_box :remember_me, checked: true %>
       <%= f.label :remember_me, class: 'mts' %>
     </div>
 
@@ -27,7 +27,7 @@
 
   <div class="mtm" data-passkey-container>
     <%= login_with_passkey_form_for(resource_name) do |form| %>
-      <%= form.hidden_field :remember_me, id: nil, value: '0', data: { passkey_remember_me: true } %>
+      <%= form.hidden_field :remember_me, id: nil, value: '1', data: { passkey_remember_me: true } %>
       <%= form.button type: 'submit',
         class: 'btn bg-white flex-i fac',
         data: { disable_with: false, passkey_submit: true } do %>

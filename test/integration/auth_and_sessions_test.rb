@@ -38,7 +38,7 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     assert_equal 'New', user.first_name
     assert_equal true, user.want_newsletter
 
-    get sign_out_path
+    delete sign_out_path
 
     assert_difference 'User.count', 1 do
       post user_registration_path, params: {
@@ -160,7 +160,7 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     }
     assert_response :redirect
 
-    get sign_out_path
+    delete sign_out_path
     assert_redirected_to root_path
 
     post user_session_path, params: {
@@ -181,7 +181,7 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'sign out via GET /sign_out and DELETE /users/sign_out clears authentication' do
+  test 'sign out via DELETE /sign_out and DELETE /users/sign_out clears authentication without logging out other devices' do
     post user_session_path, params: {
       user: {
         email: 'noodles@lachlanjc.com',
@@ -190,20 +190,18 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
       }
     }
     assert_redirected_to recipes_path
+    other_device_token = cookies['remember_user_token']
+    assert other_device_token.present?
 
-    get sign_out_path
+    delete sign_out_path
     assert_redirected_to root_path
 
     get recipes_path
     assert_redirected_to new_user_registration_path
 
-    post user_session_path, params: {
-      user: {
-        email: 'noodles@lachlanjc.com',
-        password: 'password'
-      }
-    }
-    assert_redirected_to recipes_path
+    # Signing out on one device must not invalidate remember tokens on other devices
+    get recipes_path, headers: { 'HTTP_COOKIE' => "remember_user_token=#{other_device_token}" }
+    assert_response :success
 
     delete destroy_user_session_path
     assert_redirected_to root_path

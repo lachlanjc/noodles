@@ -213,7 +213,7 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     get recipes_path
     assert_response :success
 
-    get sign_out_path
+    delete sign_out_path
     assert_redirected_to root_path
 
     post user_passkey_authentication_options_path, as: :json
