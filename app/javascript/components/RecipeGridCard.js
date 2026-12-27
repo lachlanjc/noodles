@@ -1,26 +1,11 @@
 import React, { useState, useRef, useLayoutEffect } from 'react'
 import PropTypes from 'prop-types'
+import { readSession, writeSession } from '../storage'
 import { RecipeMetaIcons } from './RecipeListItem'
 import SourcePreview from './SourcePreview'
 
 const loadedImages = new Set()
-const LAST_TRANSITION_KEY = 'noodles:lastTransitionRecipeId'
-
-export const getLastTransitionRecipeId = () => {
-  try {
-    return window.sessionStorage.getItem(LAST_TRANSITION_KEY)
-  } catch (_e) {
-    return null
-  }
-}
-
-export const setLastTransitionRecipeId = id => {
-  try {
-    window.sessionStorage.setItem(LAST_TRANSITION_KEY, String(id))
-  } catch (_e) {
-    // Ignore storage errors
-  }
-}
+export const LAST_RECIPE_KEY = 'noodles:lastTransitionRecipeId'
 
 export const applyCardViewTransition = card => {
   document
@@ -38,6 +23,9 @@ export const applyCardViewTransition = card => {
   }
   if (titleEl) titleEl.style.viewTransitionName = 'recipe-title'
 }
+
+export const getLastTransitionRecipeId = () => readSession(LAST_RECIPE_KEY)
+export const setLastTransitionRecipeId = id => writeSession(LAST_RECIPE_KEY, String(id))
 
 const RecipeGridCard = ({ recipe, pub, showSource = false }) => {
   const { title, description, photo_url, source, path, public_path } = recipe

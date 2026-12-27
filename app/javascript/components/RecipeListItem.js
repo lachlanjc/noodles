@@ -37,7 +37,7 @@ const RecipeListItem = ({ recipe, pub, showSource = true }) => {
   return (
     <li className="border-top feel pam">
       <a href={pub ? public_path : path} className="link-reset">
-        <div className="fr dn-p grey-3 flex fac" style={{ opacity: 0.75 }}>
+        <div className="fr dn-p grey-3 flex fac o-80">
           <RecipeMetaIcons recipe={recipe} size={24} iconClass="mls" />
         </div>
         <h3 className="man">{title}</h3>

@@ -19,9 +19,6 @@ const CollectionHeader = ({ coll, pub }) => (
       {!_.isEmpty(coll.description) && (
         <p className="c--inherit f3 mtm mx-auto mw6">{coll.description}</p>
       )}
-      <p className="c--inherit o-80 mts">
-        {coll.recipes.length === 1 ? '1 recipe' : `${coll.recipes.length} recipes`}
-      </p>
       {pub && <p className="c--inherit o-80 mts">Published by {coll.publisher}</p>}
     </main>
   </header>

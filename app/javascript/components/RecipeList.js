@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import PropTypes from 'prop-types'
 import Fuse from 'fuse.js'
 
+import { useStoredState } from '../storage'
 import BlankSlate from './BlankSlate'
 import Button from './Button'
 import Icon from './Icon'
@@ -27,25 +28,7 @@ const GROUP_OPTIONS = [
   { key: 'last_cooked_at', label: 'Last cooked' },
   { key: 'source', label: 'Source' }
 ]
-
-const loadGroupBy = () => {
-  try {
-    const saved = window.localStorage.getItem(GROUP_BY_STORAGE_KEY)
-    if (saved === 'none') return null
-    if (GROUP_OPTIONS.some(option => option.key === saved)) return saved
-  } catch (_e) {
-    // Ignore storage errors (e.g. private browsing)
-  }
-  return 'source'
-}
-
-const saveGroupBy = value => {
-  try {
-    window.localStorage.setItem(GROUP_BY_STORAGE_KEY, value || 'none')
-  } catch (_e) {
-    // Ignore storage errors
-  }
-}
+const GROUP_KEYS = GROUP_OPTIONS.map(option => option.key)
 
 const stripDiacritics = str =>
   str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -268,7 +251,7 @@ const SR_ONLY_STYLE = {
 const RecipeList = ({
   recipesCore,
   collections = [],
-  viewMode = 'list',
+  viewMode = 'grid',
   onViewModeChange,
   createFromSearch,
   className,
@@ -276,7 +259,12 @@ const RecipeList = ({
 }) => {
   const isGrid = viewMode === 'grid'
   const [search, setSearch] = useState('')
-  const [groupBy, setGroupBy] = useState(() => (pub ? null : loadGroupBy()))
+  const [storedGroupBy, setStoredGroupBy] = useStoredState(
+    GROUP_BY_STORAGE_KEY,
+    'source',
+    GROUP_KEYS
+  )
+  const groupBy = pub ? null : storedGroupBy
   const [collapsedGroups, setCollapsedGroups] = useState({})
 
   useLayoutEffect(() => {
@@ -299,9 +287,8 @@ const RecipeList = ({
   }, [isGrid])
 
   const handleGroupChange = next => {
-    setGroupBy(next)
+    setStoredGroupBy(next)
     setCollapsedGroups({})
-    saveGroupBy(next)
   }
 
   let recipes = _.sortBy(recipesCore, 'title')
@@ -452,7 +439,7 @@ RecipeList.propTypes = {
 RecipeList.defaultProps = {
   recipesCore: [],
   collections: [],
-  viewMode: 'list',
+  viewMode: 'grid',
   createFromSearch: false,
   pub: false
 }

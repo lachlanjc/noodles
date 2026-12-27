@@ -1,23 +1,11 @@
 import React from 'react'
 import PropTypes from 'prop-types'
+import { readSession, writeSession } from '../storage'
 
 const LAST_COLLECTION_KEY = 'noodles:lastTransitionCollectionId'
 
-export const getLastTransitionCollectionId = () => {
-  try {
-    return window.sessionStorage.getItem(LAST_COLLECTION_KEY)
-  } catch (_e) {
-    return null
-  }
-}
-
-export const setLastTransitionCollectionId = id => {
-  try {
-    window.sessionStorage.setItem(LAST_COLLECTION_KEY, String(id))
-  } catch (_e) {
-    // Ignore storage errors
-  }
-}
+export const getLastTransitionCollectionId = () => readSession(LAST_COLLECTION_KEY)
+export const setLastTransitionCollectionId = id => writeSession(LAST_COLLECTION_KEY, String(id))
 
 export const applyCollectionViewTransition = card => {
   document
