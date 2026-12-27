@@ -13,13 +13,12 @@ const RecipesHomeSidebar = ({
   ...props
 }) => (
   <div className="dn-p">
-    <div className="flex flex-rows">
-      <Button primary color="green" href="/recipes/new" className="flex-i fac mbm">
+    <div className="flex flex-rows fjb mbm" style={{ gap: '0.75rem' }}>
+      <Button primary color="green" href="/recipes/new" className="flex-i fac">
         <Icon glyph="post" size={28} />
         <span>New recipe</span>
       </Button>
-      <div className="flex-auto" />
-      <ModalLink primary is="btn" name="import" color="blue" className="flex-i fac mbm">
+      <ModalLink primary is="btn" name="import" color="blue" className="flex-i fac">
         <Icon glyph="link" size={28} />
         <span>Import</span>
       </ModalLink>

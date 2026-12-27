@@ -20,9 +20,9 @@ const SplitLayout = ({
     }}
     className={N.cxs(['flex-md', className || 'pvm phl-ns'])}
   >
-    <aside className="w-50-m w-third-l measure--narrow-ns pam mbm pan-ns man-ns">
+    <aside className="w-50-m w-third-l measure--narrow-ns phm ptm pbs pan-ns man-ns">
       {heading && (
-        <SuperHeading className={N.cxs(['mbs mbl-ns', headingClassName])} children={heading} />
+        <SuperHeading className={N.cxs(['mbm mbl-ns', headingClassName])} children={heading} />
       )}
       {sidebar}
     </aside>

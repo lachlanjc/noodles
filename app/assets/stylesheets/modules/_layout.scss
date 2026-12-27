@@ -12,8 +12,17 @@
 
 .meta-split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-2;
   width: 100%;
+
+  > * {
+    min-width: 0;
+  }
+
+  .text-input {
+    min-width: 0;
+  }
 }
 
 @media screen and (min-width: 32em) {
@@ -33,4 +42,16 @@
   .two-columns-ns {
     column-count: 2;
   }
+}
+
+@keyframes flash-fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+[data-behavior~='flash'] {
+  animation: flash-fade-out 250ms ease-out 5s forwards;
 }

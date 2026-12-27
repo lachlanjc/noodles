@@ -363,9 +363,6 @@ document.addEventListener('turbo:load', () => {
   N.object_user = Number(N.s('object')?.dataset.user)
   N.my_object = (N.signed_in && N.user === N.object_user) || false
 
-  const flash = N.s('flash')
-  if (flash) setTimeout(() => hide(flash), 5)
-
   window.totalModalize()
 
   if (N.signed_in) {
