@@ -11,7 +11,7 @@ const RecipesHome = ({ recipes = [], groceries = [], collections = [] }) => (
     sidebar={
       <RecipesHomeSidebar recipes={recipes} groceries={groceries} collections={collections} />
     }
-    content={<RecipesHomeList recipes={recipes} />}
+    content={<RecipesHomeList recipes={recipes} collections={collections} />}
   />
 )
 

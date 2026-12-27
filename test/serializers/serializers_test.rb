@@ -15,7 +15,8 @@ class SerializersTest < ActiveSupport::TestCase
 
     expected_keys = %i[
       id title description path public_path
-      favorite notes photo source collections created_at last_cooked_at
+      favorite notes photo source author collections collection_ids
+      created_at last_cooked_at
     ]
     assert_equal expected_keys, json.keys
 
@@ -155,7 +156,8 @@ class SerializersTest < ActiveSupport::TestCase
     recipe_json = json[:recipes].first
     assert_equal %i[
       id title description path public_path
-      favorite notes photo source collections created_at last_cooked_at
+      favorite notes photo source author collections collection_ids
+      created_at last_cooked_at
     ], recipe_json.keys
     assert_equal recipes(:one).id, recipe_json[:id]
     assert_instance_of TrueClass, recipe_json[:collections]

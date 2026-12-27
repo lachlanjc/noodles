@@ -13,9 +13,12 @@ const SEARCH_KEYS = ['title', 'description', 'source']
 
 const GROUP_OPTIONS = [
   { key: 'alphabetical', label: 'Alphabetical' },
+  { key: 'author', label: 'Author' },
+  { key: 'collections', label: 'Collection' },
   { key: 'created_at', label: 'Date added' },
+  { key: 'favorite', label: 'Favorites' },
   { key: 'last_cooked_at', label: 'Last cooked' },
-  { key: 'source', label: 'Source' }
+  { key: 'source', label: 'Source' },
 ]
 
 const loadGroupBy = () => {
@@ -123,13 +126,13 @@ const pickPreferredLabel = counts =>
     return aLabel.localeCompare(bLabel)
   })[0][0]
 
-const groupBySource = recipes => {
+const groupByText = (getLabel, fallback) => recipes => {
   const groups = {}
   const counts = {}
 
   recipes.forEach(recipe => {
-    const label = formatSourceLabel(recipe.source)
-    const key = label === 'No source' ? label : stripDiacritics(label)
+    const label = getLabel(recipe) || fallback
+    const key = label === fallback ? label : stripDiacritics(label)
     ;(groups[key] ||= []).push(recipe)
     counts[key] ||= {}
     counts[key][label] = (counts[key][label] || 0) + 1
@@ -137,24 +140,64 @@ const groupBySource = recipes => {
 
   return Object.keys(groups)
     .map(key => ({
-      label: key === 'No source' ? key : pickPreferredLabel(counts[key]),
+      label: key === fallback ? key : pickPreferredLabel(counts[key]),
       items: groups[key]
     }))
     .sort((a, b) =>
-      compareFallbackLast('No source', (x, y) =>
+      compareFallbackLast(fallback, (x, y) =>
         x.localeCompare(y, undefined, { sensitivity: 'base' })
       )(a.label, b.label)
     )
 }
 
-const GROUPERS = {
-  alphabetical: groupByAlphabetical,
-  created_at: groupByMonth('created_at', 'Unknown date'),
-  last_cooked_at: groupByMonth('last_cooked_at', 'Never cooked'),
-  source: groupBySource
+const groupByFavorite = recipes => {
+  const favorites = recipes.filter(r => r.favorite)
+  const others = recipes.filter(r => !r.favorite)
+  return [
+    favorites.length > 0 && { label: 'Favorites', items: favorites },
+    others.length > 0 && { label: 'Other recipes', items: others }
+  ].filter(Boolean)
 }
 
-const GroupByMenu = ({ value, onChange }) => {
+const groupByCollections = (recipes, { collections = [] } = {}) => {
+  const namesById = {}
+  collections.forEach(c => {
+    namesById[String(c.id)] = c.name
+  })
+
+  const groups = {}
+  recipes.forEach(recipe => {
+    const names = (recipe.collection_ids || [])
+      .map(id => namesById[String(id)])
+      .filter(Boolean)
+    const labels = names.length > 0 ? names : ['Uncollected']
+    labels.forEach(label => {
+      ;(groups[label] ||= []).push(recipe)
+    })
+  })
+
+  return Object.keys(groups)
+    .sort(
+      compareFallbackLast('Uncollected', (a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: 'base' })
+      )
+    )
+    .map(label => ({ label, items: groups[label] }))
+}
+
+const formatAuthorLabel = recipe => _.trim(recipe.author) || null
+
+const GROUPERS = {
+  alphabetical: groupByAlphabetical,
+  favorite: groupByFavorite,
+  collections: groupByCollections,
+  created_at: groupByMonth('created_at', 'Unknown date'),
+  last_cooked_at: groupByMonth('last_cooked_at', 'Never cooked'),
+  source: groupByText(r => formatSourceLabel(r.source), 'No source'),
+  author: groupByText(formatAuthorLabel, 'No author')
+}
+
+const GroupByMenu = ({ value, onChange, options }) => {
   const [open, setOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -192,7 +235,7 @@ const GroupByMenu = ({ value, onChange }) => {
         className="menu__content tl"
         style={{ right: 0, width: '11rem', display: open ? 'block' : 'none' }}
       >
-        {GROUP_OPTIONS.map(({ key, label }) => {
+        {options.map(({ key, label }) => {
           const active = value === key
           return (
             <a
@@ -236,7 +279,14 @@ const GroupHeading = ({ label, showFavicon }) => {
   )
 }
 
-const RecipeList = ({ recipesCore, createFromSearch, className, pub, children }) => {
+const RecipeList = ({
+  recipesCore,
+  collections = [],
+  createFromSearch,
+  className,
+  pub,
+  children
+}) => {
   const [search, setSearch] = useState('')
   const [groupBy, setGroupBy] = useState(() => (pub ? null : loadGroupBy()))
 
@@ -251,14 +301,26 @@ const RecipeList = ({ recipesCore, createFromSearch, className, pub, children })
     recipes = new Fuse(recipes, { threshold: 0.4, keys: SEARCH_KEYS }).search(search)
   }
 
-  const grouper = groupBy && GROUPERS[groupBy]
-  const grouped = grouper ? grouper(recipes) : null
+  const menuOptions =
+    collections.length > 0
+      ? GROUP_OPTIONS
+      : GROUP_OPTIONS.filter(option => option.key !== 'collections')
+  const activeGroupBy =
+    groupBy === 'collections' && collections.length === 0 ? null : groupBy
+  const grouper = activeGroupBy && GROUPERS[activeGroupBy]
+  const grouped = grouper ? grouper(recipes, { collections }) : null
 
   return (
     <div className={className}>
       <SearchBar onChange={e => setSearch(e.target.value)} count={_.size(recipesCore)} autoFocus>
         {children}
-        {!pub && <GroupByMenu value={groupBy} onChange={handleGroupChange} />}
+        {!pub && (
+          <GroupByMenu
+            value={activeGroupBy}
+            onChange={handleGroupChange}
+            options={menuOptions}
+          />
+        )}
       </SearchBar>
       <ul className="list-reset mx-auto mbn">
         {grouped
@@ -295,6 +357,7 @@ const RecipeList = ({ recipesCore, createFromSearch, className, pub, children })
 
 RecipeList.propTypes = {
   recipesCore: PropTypes.array.isRequired,
+  collections: PropTypes.array,
   pub: PropTypes.bool,
   createFromSearch: PropTypes.bool,
   className: PropTypes.string
@@ -302,6 +365,7 @@ RecipeList.propTypes = {
 
 RecipeList.defaultProps = {
   recipesCore: [],
+  collections: [],
   createFromSearch: false,
   pub: false
 }

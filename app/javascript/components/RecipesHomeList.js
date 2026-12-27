@@ -5,7 +5,7 @@ import Document from './Document'
 import RecipeList from './RecipeList'
 import RecipeListComplication from './RecipeListComplication'
 
-const RecipesHomeList = ({ recipes }) => (
+const RecipesHomeList = ({ recipes, collections = [] }) => (
   <Document
     mw={7}
     className="pan"
@@ -14,7 +14,13 @@ const RecipesHomeList = ({ recipes }) => (
       borderRadius: 10
     }}
   >
-    <RecipeList recipesCore={recipes} pub={false} createFromSearch searchCommands>
+    <RecipeList
+      recipesCore={recipes}
+      collections={collections}
+      pub={false}
+      createFromSearch
+      searchCommands
+    >
       <RecipeListComplication
         href={_.sample(_.map(recipes, _.property('path')))}
         glyph="rep"
@@ -25,7 +31,8 @@ const RecipesHomeList = ({ recipes }) => (
 )
 
 RecipesHomeList.propTypes = {
-  recipes: PropTypes.array.isRequired
+  recipes: PropTypes.array.isRequired,
+  collections: PropTypes.array
 }
 
 export default RecipesHomeList
