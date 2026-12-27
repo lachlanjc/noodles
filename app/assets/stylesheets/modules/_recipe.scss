@@ -181,6 +181,7 @@ h1.checklist__item {
 
 .recipe-group__panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   transition: grid-template-rows $transition;
 
@@ -222,6 +223,7 @@ h1.checklist__item {
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   align-items: stretch;
   gap: $space-2;
   padding: $space-1 0 $space-2;
@@ -251,9 +253,11 @@ h1.checklist__item {
 
 .recipe-card {
   position: relative;
-  display: flex;
+  display: block;
   min-width: 0;
-  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 12.5rem;
   border-radius: $border-radius + 4px;
   background-color: #fff;
   box-shadow: $shadow-1;
@@ -316,9 +320,11 @@ h1.checklist__item {
   flex-direction: column;
   min-width: 0;
   width: 100%;
-  padding: $space-2;
+  height: 100%;
+  padding: 0.875rem;
   box-sizing: border-box;
   border-radius: inherit;
+  overflow: hidden;
 
   &:focus-visible {
     outline: 2px solid $blue;
@@ -329,6 +335,7 @@ h1.checklist__item {
 .recipe-card__source {
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
   font-family: $font-family;
   font-weight: 500;
   opacity: 0.9;
