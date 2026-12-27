@@ -50,10 +50,7 @@ class RecipeImporter
   def import_shared_recipe(uri)
     shared_id = uri.path.delete_prefix('/s/').split('/').first
     source_recipe = Recipe.find_by(shared_id: shared_id)
-    unless source_recipe
-      return Result.new(recipe: nil, source_recipe: nil, status: :not_found,
-                        error: 'Shared recipe not found', domain: nil)
-    end
+    return import_web_recipe unless source_recipe
 
     copied = source_recipe.dup
     copied.user = current_user

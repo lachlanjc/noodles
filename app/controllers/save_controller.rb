@@ -8,16 +8,19 @@ class SaveController < ApplicationController
     result = RecipeImporter.new(user: current_user, url: params[:url]).call
 
     if result.success?
-      @recipe = result.source_recipe || result.recipe
+      @recipe = result.recipe
       msg = if result.status == :duplicated
               'Saved to your library.'
             else
               "Saved #{@recipe.title} from #{result.domain}."
             end
       action_supported msg
-    else
-      EmailMeJob.perform_later(subject: 'Escargot issue', body: params[:url]) if result.status == :unsupported
+    elsif result.status == :unsupported
+      EmailMeJob.perform_later(subject: 'Escargot issue', body: params[:url])
       action_unsupported
+    else
+      flash_or_text :danger, result.error.presence || 'Could not import recipe.'
+      go_back unless request.xhr?
     end
   end
 

@@ -28,9 +28,38 @@ class SaveControllerTest < ActionController::TestCase
     assert_difference 'Recipe.count' do
       get :save, params: { url: 'https://getnoodl.es' + share_path(recipes(:one).shared_id) }
     end
-    assert_redirected_to recipe_url(recipes(:one))
+    assert_redirected_to recipe_url(Recipe.last)
     assert_not_empty flash[:success]
     assert_equal recipes(:one).title, Recipe.last.title
+  end
+
+  test 'should fall back to web import when shared noodles recipe is not in local database' do
+    sign_in users(:one)
+    url = 'https://getnoodl.es/s/koe'
+    json_ld = {
+      '@context' => 'http://schema.org',
+      '@type' => 'Recipe',
+      'name' => 'Favorite Orange Cake',
+      'description' => 'Dense, moist cake with bright citrus flavor.',
+      'recipeIngredient' => ['2 medium oranges', '2 cups flour', nil],
+      'recipeInstructions' => ['1. Boil oranges.', '2. Bake cake.'],
+      'recipeYield' => '8 to 10',
+      'author' => 'Helen Goh'
+    }.to_json
+    stub_request(:get, url)
+      .to_return(
+        status: 200,
+        body: "<html><head><script type=\"application/ld+json\">#{json_ld}</script></head><body></body></html>",
+        headers: { 'Content-Type' => 'text/html; charset=utf-8' }
+      )
+
+    assert_difference 'Recipe.count' do
+      get :save, params: { url: url }
+    end
+    assert_redirected_to recipe_url(Recipe.last)
+    assert_equal 'Favorite Orange Cake', Recipe.last.title
+    assert_equal users(:one), Recipe.last.user
+    assert_equal url, Recipe.last.source
   end
 
   test 'should recognize invalid url' do
