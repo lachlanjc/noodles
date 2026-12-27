@@ -371,30 +371,38 @@ h1.checklist__item {
 
 ::view-transition-group(recipe-photo),
 ::view-transition-group(recipe-card),
-::view-transition-group(recipe-title) {
+::view-transition-group(recipe-title),
+::view-transition-group(collection-photo),
+::view-transition-group(collection-title) {
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-group(recipe-photo),
-::view-transition-group(recipe-card) {
+::view-transition-group(recipe-card),
+::view-transition-group(collection-photo) {
   overflow: clip;
 }
 
 ::view-transition-old(recipe-photo),
-::view-transition-new(recipe-photo) {
+::view-transition-new(recipe-photo),
+::view-transition-old(collection-photo),
+::view-transition-new(collection-photo) {
   width: 100%;
   height: 100%;
   object-fit: cover;
   overflow: clip;
 }
 
-::view-transition-group(recipe-title) {
+::view-transition-group(recipe-title),
+::view-transition-group(collection-title) {
   z-index: 2;
 }
 
 ::view-transition-old(recipe-title),
-::view-transition-new(recipe-title) {
+::view-transition-new(recipe-title),
+::view-transition-old(collection-title),
+::view-transition-new(collection-title) {
   width: auto;
   height: auto;
 }

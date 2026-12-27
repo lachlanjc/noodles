@@ -15,12 +15,12 @@ const RecipesHomeSidebar = ({
 }) => (
   <div className="dn-p">
     <div className="flex flex-rows">
-      <Button primary color="green" href="/recipes/new" className="flex-i fac mvs">
+      <Button primary color="green" href="/recipes/new" className="flex-i fac mbm">
         <Icon glyph="post" size={28} />
         <span>New recipe</span>
       </Button>
       <div className="flex-auto" />
-      <ModalLink primary is="btn" name="import" color="blue" className="flex-i fac mvs">
+      <ModalLink primary is="btn" name="import" color="blue" className="flex-i fac mbm">
         <Icon glyph="link" size={28} />
         <span>Import</span>
       </ModalLink>

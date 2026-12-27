@@ -8,7 +8,7 @@ import Spacer from './Spacer'
 
 const CollectionSidebar = ({ id, createdAt, updatedAt }) => (
   <div className="dn-p">
-    <ModalLink primary is="btn" name="edit" color="green" className="flex-i fac">
+    <ModalLink primary is="btn" name="edit" color="blue" className="flex-i fac">
       <Icon glyph="edit" size={28} />
       <span>Edit</span>
     </ModalLink>
@@ -18,7 +18,7 @@ const CollectionSidebar = ({ id, createdAt, updatedAt }) => (
       <span>Share</span>
     </ModalLink>
     <Spacer x={12} y={16} className="dib db-ns" />
-    <Button primary color="blue" href={`/recipes/new?collection=${id}`} className="flex-i fac">
+    <Button primary color="green" href={`/recipes/new?collection=${id}`} className="flex-i fac">
       <Icon glyph="post" size={28} />
       <span>New recipe</span>
     </Button>
