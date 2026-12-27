@@ -21,7 +21,7 @@ class PasskeysTest < ActionDispatch::IntegrationTest
     get settings_path
     assert_response :success
     assert_includes response.body, 'Passkeys'
-    assert_includes response.body, 'Passkeys are a faster, more secure way'
+    assert_includes response.body, 'Passkeys are an optional, faster & more secure way'
     assert_includes response.body, 'mcp.getnoodl.es'
     assert_includes response.body, 'https://noodles.apidocumentation.com'
     assert_includes response.body, 'No passkeys yet.'

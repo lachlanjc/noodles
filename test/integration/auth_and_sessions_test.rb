@@ -107,14 +107,12 @@ class AuthAndSessionsTest < ActionDispatch::IntegrationTest
     get settings_path
     assert_response :success
 
-    assert_select '.meta-split__col--left h2', text: 'My account'
-    assert_select '.meta-split__col--left h2', text: 'Help'
-    assert_select '.meta-split__col--left h2', text: 'Change your password?', count: 0
+    assert_select '.meta-split > div:nth-child(1) h2', text: 'My account'
+    assert_select '.meta-split > div:nth-child(1) h2', text: 'Change your password?'
 
-    assert_select '.meta-split__col--right h2', text: 'Change your password?'
-    assert_select '.meta-split__col--right h2', text: 'Passkeys'
-    assert_select '.meta-split__col--right h2', text: 'API keys'
-    assert_select '.meta-split__col--right h2', text: 'Help', count: 0
+    assert_select '.meta-split > div:nth-child(2) h2', text: 'Passkeys'
+    assert_select '.meta-split > div:nth-child(2) h2', text: 'API keys'
+    assert_select '.meta-split > div:nth-child(2) h2', text: 'Delete your account'
 
     patch user_registration_path, params: {
       user: {

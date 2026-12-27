@@ -367,9 +367,6 @@ GEM
     tsort (0.2.0)
     ttfunk (1.8.0)
       bigdecimal (~> 3.1)
-    turbolinks (5.2.1)
-      turbolinks-source (~> 5.2)
-    turbolinks-source (5.2.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uri (1.1.2)
@@ -440,7 +437,6 @@ DEPENDENCIES
   redcarpet (~> 3.6)
   safely_block
   selenium-webdriver (~> 4.24)
-  turbolinks
   web-console
   webmock (~> 3.18)
 

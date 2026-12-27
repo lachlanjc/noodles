@@ -31,7 +31,6 @@ gem 'rake'
 gem 'redcarpet', '~> 3.6'
 gem 'safely_block'
 # gem 'stripe'
-gem 'turbolinks'
 # gem 'twilio-ruby'
 
 group :development do

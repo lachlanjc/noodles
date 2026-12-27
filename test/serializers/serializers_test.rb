@@ -33,7 +33,7 @@ class SerializersTest < ActiveSupport::TestCase
     assert_instance_of FalseClass, json[:favorite]
     assert_instance_of TrueClass, json[:notes]
     assert_nil json[:photo_url]
-    assert_equal recipe.source, json[:source]
+    assert_nil json[:source]
     assert_instance_of FalseClass, json[:collections]
     assert_respond_to json[:created_at], :iso8601
     assert_respond_to json[:last_cooked_at], :iso8601

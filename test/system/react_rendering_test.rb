@@ -61,7 +61,8 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector '#recipe_notes .tiptap strong', text: 'Serve warm'
 
     # Copy serializes selection back to Markdown text/plain
-    notes_editor.send_keys([:control, 'a'])
+    select_all_key = RUBY_PLATFORM.include?('darwin') ? :meta : :control
+    notes_editor.send_keys([select_all_key, 'a'])
     copied_markdown = evaluate_script(<<~JS)
       (() => {
         const el = document.querySelector('#recipe_notes .tiptap');
@@ -204,7 +205,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector '[data-behavior="grocery_suggestion"]', text: 'Bananas'
 
     grocery_input.set('Milk')
-    click_button 'Save'
+    click_button 'Add'
 
     assert_selector 'li.groceries__item', text: 'Milk'
     milk = Grocery.find_by!(user: users(:one), name: 'Milk')
@@ -217,7 +218,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_not_nil milk.reload.completed_at
 
     find('#grocery_name').set('Spinach')
-    click_button 'Save'
+    click_button 'Add'
     assert_selector 'li.groceries__item', text: 'Spinach'
     assert Grocery.exists?(user: users(:one), name: 'Spinach')
 
@@ -448,6 +449,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
       instructions: '1. Boil.',
       source: 'https://www.bonappetit.com/recipe/zesty-pasta',
       author: 'Samin Nosrat',
+      collections: [collections(:one).id.to_s],
       user: users(:one)
     )
     second_ba = Recipe.create!(
