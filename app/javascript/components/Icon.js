@@ -2,6 +2,7 @@ import React from 'react'
 import CardText from 'supercons/CardText'
 import Checkmark from 'supercons/Checkmark'
 import CloudDownload from 'supercons/CloudDownload'
+import Controls from 'supercons/Controls'
 import Copy from 'supercons/Copy'
 import Delete from 'supercons/Delete'
 import DoorLeave from 'supercons/DoorLeave'
@@ -36,6 +37,7 @@ const GLYPHS = {
   'card-text': CardText,
   checkmark: Checkmark,
   'cloud-download': CloudDownload,
+  controls: Controls,
   copy: Copy,
   delete: Delete,
   'door-leave': DoorLeave,

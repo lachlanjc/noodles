@@ -8,7 +8,7 @@ import RecipeListComplication from './RecipeListComplication'
 const RecipesHomeList = ({ recipes }) => (
   <Document
     mw={7}
-    className="pan oh"
+    className="pan"
     style={{
       height: 'intrinsic',
       borderRadius: 10

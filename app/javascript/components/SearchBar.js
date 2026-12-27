@@ -32,7 +32,7 @@ const SearchBar = ({ count, className, children, ...props }) => {
           type="text"
           inputMode="search"
           placeholder={
-            `Search ${count !== 1 ? 'these' : 'for the'}` +
+            `Search ${count !== 1 ? 'these' : 'for'}` +
             ` ${count} ${count !== 1 ? 'recipes' : 'recipe'}…`
           }
           style={{
