@@ -10,7 +10,7 @@
 
   <% if !@image_layout %>
     <main class="document mw7 mtm recipe-show">
-      <h1 class="f1 f0-ns lh mtn"><%= @recipe.title %></h1>
+      <h1 class="f1 f0-ns lh mtn" style="view-transition-name: recipe-title;"><%= @recipe.title %></h1>
       <div class="mtm mbm dn-p flex fac flex-rows lh0">
         <%= link_to 'Cook this', cook_recipe_path(@recipe.id), class: 'btn bg-orange mrm' %>
         <%= form_for(@recipe) do |f| %>

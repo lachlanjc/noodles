@@ -13,6 +13,19 @@ const RecipeGridCard = ({ recipe, pub, showSource = false }) => {
     if (hasPhoto && imgRef.current?.complete) setImgLoaded(true)
   }, [hasPhoto, photo_url])
 
+  const handleLinkClick = e => {
+    document
+      .querySelectorAll('[style*="view-transition-name"]')
+      .forEach(el => {
+        el.style.viewTransitionName = ''
+      })
+    const card = e.currentTarget.closest('.recipe-card')
+    const photoEl = card?.querySelector('.recipe-card__img')
+    const titleEl = card?.querySelector('.recipe-card__title')
+    if (photoEl) photoEl.style.viewTransitionName = 'recipe-photo'
+    if (titleEl) titleEl.style.viewTransitionName = 'recipe-title'
+  }
+
   return (
     <li className={N.cxs(['recipe-card', hasPhoto && 'recipe-card--photo'])}>
       {hasPhoto && (
@@ -31,6 +44,7 @@ const RecipeGridCard = ({ recipe, pub, showSource = false }) => {
       )}
       <a
         href={pub ? public_path : path}
+        onClick={handleLinkClick}
         className={N.cxs(['link-reset recipe-card__link', hasPhoto && 'white'])}
       >
         {showSource && source && (

@@ -341,3 +341,27 @@ h1.checklist__item {
   margin-top: auto;
   padding-top: $space-1;
 }
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(recipe-photo),
+::view-transition-group(recipe-title) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(recipe-title),
+::view-transition-new(recipe-title) {
+  width: auto;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
