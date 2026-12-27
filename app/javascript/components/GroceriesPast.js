@@ -11,27 +11,21 @@ const formatDateKey = date =>
   ).padStart(2, '0')}`
 
 const groupByCompletedDate = groceries => {
-  const groups = {}
+  const grouped = Object.groupBy(
+    groceries.filter(item => item.completed_at),
+    item => formatDateKey(new Date(item.completed_at))
+  )
 
-  groceries.forEach(item => {
-    if (!item.completed_at) return
-    const date = new Date(item.completed_at)
-    const key = formatDateKey(date)
-
-    if (!groups[key]) {
-      const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-      groups[key] = {
+  return Object.entries(grouped)
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, items]) => {
+      const [year, month, day] = key.split('-').map(Number)
+      return {
         key,
-        timestamp: dayStart.getTime(),
-        label: dayStart.toLocaleDateString(),
-        items: []
+        label: new Date(year, month - 1, day).toLocaleDateString(),
+        items
       }
-    }
-
-    groups[key].items.push(item)
-  })
-
-  return Object.values(groups).sort((a, b) => b.timestamp - a.timestamp)
+    })
 }
 
 const GroceriesPast = ({ groceries }) => {
