@@ -1,70 +1,84 @@
-export function initModals($) {
-  $.fn.extend({
-    modalize(options) {
-      const defaults = {
-        top: 33,
-        overlay: 0.8
+let activeModalId = null
+let listenersBound = false
+
+function ensureOverlay() {
+  let overlay = document.querySelector('.modal__overlay')
+  if (!overlay) {
+    overlay = document.createElement('div')
+    overlay.className = 'modal__overlay'
+    overlay.setAttribute('data-behavior', 'modal_overlay')
+    document.body.appendChild(overlay)
+  }
+  return overlay
+}
+
+function closeActiveModal() {
+  if (activeModalId) {
+    const modal = document.querySelector(activeModalId)
+    if (modal) modal.style.display = 'none'
+    activeModalId = null
+  }
+  const overlay = document.querySelector('[data-behavior~=modal_overlay]')
+  if (overlay) overlay.style.display = 'none'
+}
+
+function openModal(trigger) {
+  const modalId = trigger.getAttribute('href')
+  if (!modalId || !modalId.startsWith('#')) return
+  const modal = document.querySelector(modalId)
+  if (!modal) return
+
+  const behavior = trigger.dataset.behavior || ''
+  if (behavior.includes('modal_close_first')) {
+    const parentModal = trigger.closest('.modal')
+    if (parentModal) parentModal.style.display = 'none'
+  }
+
+  activeModalId = modalId
+  const overlay = ensureOverlay()
+  overlay.style.display = 'block'
+  overlay.style.opacity = '0.8'
+
+  const scrollable = modal.classList.contains('modal--scrollable')
+  modal.style.display = scrollable ? 'flex' : 'block'
+  modal.style.position = 'fixed'
+  modal.style.opacity = '1'
+  modal.style.zIndex = '100'
+  modal.style.left = '50%'
+  modal.style.marginLeft = `${-Math.round(modal.offsetWidth / 2)}px`
+
+  const autoselect = modal.querySelector('[data-behavior~=autoselect]')
+  if (autoselect) {
+    autoselect.focus()
+    autoselect.select?.()
+  }
+}
+
+export function initModals() {
+  if (!listenersBound) {
+    listenersBound = true
+    document.addEventListener('click', e => {
+      const trigger = e.target.closest?.('[data-behavior~=modal_trigger]')
+      if (trigger) {
+        e.preventDefault()
+        openModal(trigger)
+        return
       }
-      const overlay = $('<div class="modal__overlay" data-behavior="modal_overlay"></div>')
-      if ($('.modal__overlay').length === 0) {
-        $('body').append(overlay)
+      if (
+        e.target.closest?.('[data-behavior~=modal_overlay]') ||
+        e.target.closest?.('[data-behavior~=modal_close]')
+      ) {
+        closeActiveModal()
       }
-      const settings = $.extend({}, defaults, options)
-
-      return this.each(function eachTrigger() {
-        const o = settings
-        $(this)
-          .off('click.modalize')
-          .on('click.modalize', function onTriggerClick(e) {
-            const modalId = $(this).attr('href')
-
-            const closeModal = id => {
-              $(id).hide()
-              $('[data-behavior~=modal_overlay]').hide()
-            }
-
-            $(document)
-              .off('.modalize_close')
-              .on('click.modalize_close', '[data-behavior~=modal_overlay]', () => {
-                closeModal(modalId)
-              })
-              .on('click.modalize_close', '[data-behavior~=modal_close]', () => {
-                closeModal(modalId)
-              })
-              .on('keydown.modalize_close', event => {
-                if (event.keyCode === 27) {
-                  closeModal(modalId)
-                }
-              })
-
-            const behavior = $(this).data('behavior') || ''
-            if (behavior.match('modal_close_first')) {
-              $(this).closest('.modal').hide()
-            }
-
-            const modalWidth = $(modalId).outerWidth()
-            $('[data-behavior~=modal_overlay]').fadeTo(200, o.overlay)
-
-            const modalClasses = $(modalId).attr('class') || ''
-            const scrollable = modalClasses.match('modal--scrollable') !== null
-
-            $(modalId).css({
-              display: scrollable ? 'flex' : 'block',
-              position: 'fixed',
-              opacity: 0,
-              zIndex: 100,
-              left: '50%',
-              marginLeft: `${-Math.round(modalWidth / 2)}px`
-            })
-            $(modalId).fadeTo(200, 1)
-            e.preventDefault()
-            $(modalId).children('[data-behavior~=autoselect]').focus().select()
-          })
-      })
-    }
-  })
+    })
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && activeModalId) {
+        closeActiveModal()
+      }
+    })
+  }
 
   window.totalModalize = () => {
-    $('[data-behavior~=modal_trigger]').modalize()
+    ensureOverlay()
   }
 }

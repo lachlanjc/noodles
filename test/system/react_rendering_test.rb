@@ -309,7 +309,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     assert_selector 'h1', text: 'Noodles Explore'
     assert evaluate_script('document.querySelector("link[rel=stylesheet][href*=\\"/assets/application-\\"]") !== null')
     assert evaluate_script('document.querySelector("script[src*=\\"/assets/application-\\"]") !== null')
-    assert evaluate_script('typeof window.$ === "function" && typeof window.N === "object" && typeof window.Turbo === "object" && typeof window.Rails === "object"')
+    assert evaluate_script('typeof window.N === "object" && typeof window.Turbo === "object" && typeof window.N.csrfToken === "function"')
 
     csrf_check = evaluate_script(<<~JS)
       (() => {
@@ -322,27 +322,18 @@ class ReactRenderingTest < ApplicationSystemTestCase
           document.head.appendChild(meta);
           injectedMeta = true;
         }
-        const expected = meta.content;
-        let sentToken = null;
-        const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
-        XMLHttpRequest.prototype.setRequestHeader = function(name, value) {
-          if (name.toLowerCase() === 'x-csrf-token') sentToken = value;
-          return origSetHeader.apply(this, arguments);
-        };
         try {
-          window.$.ajax({ url: '/recipes.json', method: 'GET', async: false });
+          return window.N.csrfToken() === meta.content;
         } finally {
-          XMLHttpRequest.prototype.setRequestHeader = origSetHeader;
           if (injectedMeta) meta.remove();
         }
-        return Boolean(expected) && sentToken === expected;
       })()
     JS
-    assert csrf_check, 'Expected $.ajaxPrefilter to send X-CSRF-Token matching meta[name="csrf-token"]'
+    assert csrf_check, 'Expected window.N.csrfToken() to match meta[name="csrf-token"]'
 
     # Epicurious is active by default
     find('[data-behavior~=explore_search_field]').set('cheese')
-    execute_script("window.$('[data-behavior~=explore_search_field]').trigger('keypress')")
+    execute_script("document.querySelector('[data-behavior~=explore_search_field]').dispatchEvent(new Event('input', { bubbles: true }))")
 
     assert_selector '[data-behavior~=explore_masonry_grid] [data-behavior~=explore_result_item]', text: 'Sheet-Pan Grilled Cheese'
     assert_equal 'grid', evaluate_script("getComputedStyle(document.querySelector('[data-behavior~=explore_masonry_grid]')).display")

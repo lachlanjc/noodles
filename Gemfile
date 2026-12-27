@@ -29,8 +29,6 @@ gem 'rails', '~> 8.1.4.1'
 gem 'rake'
 gem 'redcarpet', '~> 3.6'
 gem 'safely_block'
-# gem 'stripe'
-# gem 'twilio-ruby'
 
 group :development do
   gem 'binding_of_caller'

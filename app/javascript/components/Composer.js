@@ -10,7 +10,8 @@ function Composer({ name, id }) {
 
   useEffect(() => {
     const fieldSelector = `${FIELD_SELECTOR}[name='${name}']`
-    const initialValue = $(fieldSelector).val() || ''
+    const fieldEl = document.querySelector(fieldSelector)
+    const initialValue = fieldEl ? fieldEl.value || '' : ''
 
     const editor = new Editor({
       element: containerRef.current,
@@ -37,7 +38,8 @@ function Composer({ name, id }) {
         }
       },
       onUpdate: ({ editor: currentEditor }) => {
-        $(fieldSelector).val(currentEditor.getMarkdown())
+        const targetField = document.querySelector(fieldSelector)
+        if (targetField) targetField.value = currentEditor.getMarkdown()
       }
     })
 

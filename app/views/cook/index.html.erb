@@ -92,7 +92,13 @@
   <script>
     N.object_user = <%= @recipe.user_id %>
     <% if is_my? @recipe %>
-      $.post(window.location.href, function() {})
+      fetch(window.location.href, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': window.N && window.N.csrfToken ? window.N.csrfToken() : '',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
     <% end %>
   </script>
 <% end -%>

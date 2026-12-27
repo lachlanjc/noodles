@@ -1,5 +1,7 @@
+import { ajaxHeaders, hide, show } from './global'
+
 const DEFAULT_SRC = 'epicurious'
-const ACTIVE_CLASSES = 'bg-orange b tsn'
+const ACTIVE_CLASSES = ['bg-orange', 'b', 'tsn']
 
 const debounce = (fn, wait) => {
   let timer = null
@@ -14,233 +16,264 @@ const titleCase = str =>
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, c => c.toUpperCase())
 
-$(document).on('turbo:load', () => {
-  const { $, N } = window
-  let currentSearchXhr = null
-  let searchRequestId = 0
-  let currentPreviewXhr = null
-  let previewRequestId = 0
+let listenersBound = false
+let searchController = null
+let searchRequestId = 0
+let previewController = null
+let previewRequestId = 0
 
-  const activateSrc = src => {
-    const b = $('[data-behavior~=explore_src_pick_bar]')
-    const requested = src || DEFAULT_SRC
-    let c = b.find(`[data-behavior~=explore_src_pick][data-src-name="${requested}"]`)
-    const resolvedSrc = c.length ? requested : DEFAULT_SRC
-    if (!c.length) {
-      c = b.find(`[data-behavior~=explore_src_pick][data-src-name="${DEFAULT_SRC}"]`)
-    }
-    b.find('[data-behavior~=explore_src_pick]').removeClass(ACTIVE_CLASSES)
-    c.addClass(ACTIVE_CLASSES)
-    b.data('src-selected', resolvedSrc)
+function getBar() {
+  return document.querySelector('[data-behavior~=explore_src_pick_bar]')
+}
+
+function getSelectedSrc() {
+  return getBar()?.dataset.srcSelected || DEFAULT_SRC
+}
+
+function activateSrc(src) {
+  const bar = getBar()
+  if (!bar) return
+  const requested = src || DEFAULT_SRC
+  let active = bar.querySelector(`[data-behavior~=explore_src_pick][data-src-name="${requested}"]`)
+  const resolved = active ? requested : DEFAULT_SRC
+  if (!active) {
+    active = bar.querySelector(`[data-behavior~=explore_src_pick][data-src-name="${DEFAULT_SRC}"]`)
+  }
+  bar.querySelectorAll('[data-behavior~=explore_src_pick]').forEach(el => {
+    el.classList.remove(...ACTIVE_CLASSES)
+  })
+  active?.classList.add(...ACTIVE_CLASSES)
+  bar.dataset.srcSelected = resolved
+}
+
+function logSearchToAnalytics() {
+  const { N } = window
+  if (!N?.signed_in || typeof window.heap === 'undefined') return
+  window.heap.track('Searches Explore', {
+    query: String(N.s('explore_search_field')?.value || '').trim(),
+    source: getSelectedSrc()
+  })
+}
+
+function searchActions() {
+  const { N } = window
+  const field = N.s('explore_search_field')
+  if (!field) return
+  const q = String(field.value || '').trim()
+  if (!q) {
+    hide(N.s('explore_clear_search'))
+    return
   }
 
-  $(document).off('.explore')
-
-  const logSearchToAnalytics = () => {
-    if (N.signed_in) {
-      const e = {
-        user_id: N.user,
-        query: String($('[data-behavior~=explore_search_field]').val() || '').trim(),
-        source: $('[data-behavior~=explore_src_pick_bar]').data('src-selected')
-      }
-      if (typeof window.heap !== 'undefined') {
-        const { user_id: _ignored, ...heapPayload } = e
-        window.heap.track('Searches Explore', heapPayload)
-      }
-    }
+  const results = N.s('explore_results_container')
+  if (results) {
+    results.innerHTML = ''
+    results.classList.remove('tc', 'mw7')
+    results.classList.add('busy', 'busy--large', 'mx-auto', 'mw8')
   }
 
-  const searchActions = () => {
-    const t = $('[data-behavior~=explore_search_field]')
-    const q = String(t.val() || '').trim()
-    if (!q) {
-      $('[data-behavior~=explore_clear_search]').hide('fast')
+  const params = `?q=${encodeURIComponent(q)}&src=${encodeURIComponent(getSelectedSrc())}`
+  window.history.replaceState(null, null, params)
+
+  show(N.s('explore_clear_search'))
+  hide(N.s('explore_suggestions'))
+
+  searchController?.abort()
+  searchController = new AbortController()
+  const requestId = ++searchRequestId
+
+  fetch(`/explore/results${params}`, {
+    signal: searchController.signal,
+    headers: ajaxHeaders()
+  })
+    .then(res => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    .then(html => {
+      if (requestId !== searchRequestId || !results) return
+      results.classList.remove('busy', 'busy--large')
+      results.innerHTML = html
+      window.totalModalize()
+    })
+    .catch(err => {
+      if (err.name === 'AbortError' || requestId !== searchRequestId || !results) return
+      results.classList.remove('busy', 'busy--large')
+      results.innerHTML =
+        '<div class="mw6 bg-grey-4 rounded mvm pal tc mx-auto">' +
+        '<h3 class="mtn">Something went wrong searching recipes. 😞</h3>' +
+        '<p class="mbn">Please try again in a moment.</p>' +
+        '</div>'
+    })
+}
+
+const debouncedSearch = debounce(searchActions, 400)
+const debouncedAnalytics = debounce(logSearchToAnalytics, 1000)
+
+function bindExploreListeners() {
+  if (listenersBound) return
+  listenersBound = true
+
+  document.addEventListener('click', e => {
+    const target = e.target
+    if (!(target instanceof Element)) return
+    const { N } = window
+
+    const srcPick = target.closest('[data-behavior~=explore_src_pick]')
+    if (srcPick) {
+      const src = srcPick.dataset.srcName || DEFAULT_SRC
+      activateSrc(src)
+      const q = String(N.s('explore_search_field')?.value || '').trim()
+      if (q) {
+        window.history.replaceState(
+          null,
+          null,
+          `?q=${encodeURIComponent(q)}&src=${encodeURIComponent(src)}`
+        )
+        searchActions()
+      }
       return
     }
 
-    const r = $('[data-behavior~=explore_results_container]')
-    r.html(null)
-    r.removeClass('tc mw7')
-    r.addClass('busy busy--large mx-auto mw8')
-
-    const s = $('[data-behavior~=explore_src_pick_bar]').data('src-selected') || DEFAULT_SRC
-    const p = `?q=${encodeURIComponent(q)}&src=${encodeURIComponent(s)}`
-    window.history.replaceState(null, null, p)
-
-    $('[data-behavior~=explore_clear_search]').show('fast')
-    $('[data-behavior~=explore_suggestions]').fadeOut()
-
-    if (currentSearchXhr) {
-      currentSearchXhr.abort()
-    }
-    const requestId = ++searchRequestId
-    const u = `/explore/results${p}`
-
-    currentSearchXhr = $.get(u)
-      .done(html => {
-        if (requestId !== searchRequestId) return
-        r.removeClass('busy busy--large')
-        r.html(html)
-        window.totalModalize()
-      })
-      .fail((_xhr, status) => {
-        if (status === 'abort' || requestId !== searchRequestId) return
-        r.removeClass('busy busy--large')
-        r.html(
-          '<div class="mw6 bg-grey-4 rounded mvm pal tc mx-auto">' +
-            '<h3 class="mtn">Something went wrong searching recipes. 😞</h3>' +
-            '<p class="mbn">Please try again in a moment.</p>' +
-            '</div>'
-        )
-      })
-  }
-
-  $(document).on('click.explore', '[data-behavior~=explore_src_pick]', function onSrcPick() {
-    const src = $(this).data('src-name') || DEFAULT_SRC
-    activateSrc(src)
-    const q = String($('[data-behavior~=explore_search_field]').val() || '').trim()
-    if (q) {
-      window.history.replaceState(
-        null,
-        null,
-        `?q=${encodeURIComponent(q)}&src=${encodeURIComponent(src)}`
-      )
-      searchActions()
-    }
-  })
-
-  if (typeof window.urlParams !== 'undefined' && Object.keys(window.urlParams).length > 0) {
-    const field = $('[data-behavior~=explore_search_field]')
-    const initialQuery = String(window.urlParams.q || '').trim()
-    if (initialQuery) {
-      field.val(initialQuery)
-    }
-    const s = window.urlParams.src || DEFAULT_SRC
-    activateSrc(s)
-    if (initialQuery) {
-      setTimeout(searchActions, 1)
-    }
-  } else {
-    activateSrc(DEFAULT_SRC)
-  }
-
-  const f = $('[data-behavior~=explore_search_field]')
-  const debouncedSearch = debounce(searchActions, 400)
-  f.off('.explore')
-  f.on('input.explore keypress.explore', debouncedSearch)
-  f.on('change.explore', debounce(logSearchToAnalytics, 1000))
-
-  $(document).on(
-    'click.explore',
-    '[data-behavior~=explore_clear_search]',
-    function onClearSearch() {
-      if (currentSearchXhr) {
-        currentSearchXhr.abort()
-        currentSearchXhr = null
-      }
+    if (target.closest('[data-behavior~=explore_clear_search]')) {
+      searchController?.abort()
+      searchController = null
       searchRequestId += 1
-      $(this).hide('fast')
-      $('[data-behavior~=explore_search_field]').val(null)
-      $('[data-behavior~=explore_results_container]').removeClass('busy busy--large')
-      $('[data-behavior~=explore_masonry_grid]').remove()
-      $('[data-behavior~=explore_suggestions]').fadeIn()
+      hide(N.s('explore_clear_search'))
+      const field = N.s('explore_search_field')
+      if (field) field.value = ''
+      N.s('explore_results_container')?.classList.remove('busy', 'busy--large')
+      N.s('explore_masonry_grid')?.remove()
+      show(N.s('explore_suggestions'))
       window.history.replaceState(null, null, '/explore')
-    }
-  )
-
-  $(document).on('click.explore', '[data-behavior~=explore_preview]', function onPreview() {
-    const t = $(this)
-    const r = t.closest('[data-behavior~=explore_result_item]')
-
-    const u = r.data('url')
-    $('[data-behavior~=explore_clip_from_preview]').data('url', u)
-    $('[data-behavior~=explore_open_original]').attr('href', u)
-
-    const n = String(r.data('title') || '').trim()
-    if (n) {
-      $('[data-behavior~=explore_preview_title]').text(n)
+      return
     }
 
-    const activeSrc =
-      $('[data-behavior~=explore_src_pick_bar]').data('src-selected') || DEFAULT_SRC
-    const activeBtn = $(`[data-behavior~=explore_src_pick][data-src-name="${activeSrc}"]`)
-    const sourceLabel = activeBtn.text().trim() || titleCase(activeSrc)
-    $('[data-behavior~=explore_preview_description]').text(`Source: ${sourceLabel}`)
+    const previewBtn = target.closest('[data-behavior~=explore_preview]')
+    if (previewBtn) {
+      const item = previewBtn.closest('[data-behavior~=explore_result_item]')
+      const url = item?.dataset.url || ''
+      const clipBtn = N.s('explore_clip_from_preview')
+      if (clipBtn) clipBtn.dataset.url = url
+      const openOrig = N.s('explore_open_original')
+      if (openOrig) openOrig.setAttribute('href', url)
 
-    const c = N.s('explore_preview_body')
-    c.html(null)
-    c.addClass('busy busy--large mx-auto')
+      const title = String(item?.dataset.title || '').trim()
+      const previewTitle = N.s('explore_preview_title')
+      if (title && previewTitle) previewTitle.textContent = title
 
-    $('[data-behavior~=explore_clipped_open]').hide(0)
-    const p = $('[data-behavior~=explore_clip_from_preview]')
-    p.show(0)
-    p.text('Clip')
-    p.attr('class', 'btn btn--primary bg-blue')
+      const activeSrc = getSelectedSrc()
+      const activeBtn = document.querySelector(
+        `[data-behavior~=explore_src_pick][data-src-name="${activeSrc}"]`
+      )
+      const sourceLabel = activeBtn?.textContent?.trim() || titleCase(activeSrc)
+      const previewDesc = N.s('explore_preview_description')
+      if (previewDesc) previewDesc.textContent = `Source: ${sourceLabel}`
 
-    if (currentPreviewXhr) {
-      currentPreviewXhr.abort()
-    }
-    const requestId = ++previewRequestId
+      const body = N.s('explore_preview_body')
+      if (body) {
+        body.innerHTML = ''
+        body.classList.add('busy', 'busy--large', 'mx-auto')
+      }
 
-    currentPreviewXhr = $.get(`/explore/preview?url=${encodeURIComponent(u)}`)
-      .done(d => {
-        if (requestId !== previewRequestId) return
-        c.removeClass('busy busy--large mx-auto')
-        c.html(d)
-        if (c.find('[data-behavior~=explore_preview_unavailable]').length > 0) {
-          p.hide(0)
-          return
-        }
-        if (N.signed_in) {
-          for (const li of c.find('[data-behavior~=recipe_ingredients] li').toArray()) {
-            N.addGroceries(li)
-          }
-        }
+      hide(N.s('explore_clipped_open'))
+      if (clipBtn) {
+        show(clipBtn)
+        clipBtn.textContent = 'Clip'
+        clipBtn.className = 'btn btn--primary bg-blue'
+      }
+
+      previewController?.abort()
+      previewController = new AbortController()
+      const requestId = ++previewRequestId
+
+      fetch(`/explore/preview?url=${encodeURIComponent(url)}`, {
+        signal: previewController.signal,
+        headers: ajaxHeaders()
       })
-      .fail((_xhr, status) => {
-        if (status === 'abort' || requestId !== previewRequestId) return
-        c.removeClass('busy busy--large mx-auto')
-        p.hide(0)
-        c.html(
-          '<div class="tc pam" data-behavior="explore_preview_unavailable">' +
+        .then(res => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+        .then(html => {
+          if (requestId !== previewRequestId || !body) return
+          body.classList.remove('busy', 'busy--large', 'mx-auto')
+          body.innerHTML = html
+          if (body.querySelector('[data-behavior~=explore_preview_unavailable]')) {
+            hide(clipBtn)
+            return
+          }
+          if (N.signed_in) {
+            body.querySelectorAll('[data-behavior~=recipe_ingredients] li').forEach(N.addGroceries)
+          }
+        })
+        .catch(err => {
+          if (err.name === 'AbortError' || requestId !== previewRequestId || !body) return
+          body.classList.remove('busy', 'busy--large', 'mx-auto')
+          hide(clipBtn)
+          body.innerHTML =
+            '<div class="tc pam" data-behavior="explore_preview_unavailable">' +
             '<p class="grey-2 mtm mbm">Couldn’t load a preview for this recipe.</p>' +
             '</div>'
-        )
-      })
-  })
+        })
+      return
+    }
 
-  $(document).on(
-    'click.explore',
-    '[data-behavior~=explore_clip_from_preview]',
-    function onClip() {
-      const t = $(this)
-      t.text('')
-      t.attr('class', 'btn busy db mtm mx-auto')
-      const u = t.data('url')
+    const clipBtn = target.closest('[data-behavior~=explore_clip_from_preview]')
+    if (clipBtn) {
+      clipBtn.textContent = ''
+      clipBtn.className = 'btn busy db mtm mx-auto'
+      const url = clipBtn.dataset.url || ''
 
-      $.get(`/save?url=${encodeURIComponent(u)}`)
-        .done(s => {
-          $('[data-behavior~=explore_clipped_open]').attr('href', `/recipes/${s}`)
-          t.fadeOut(128)
-          $('[data-behavior~=explore_clipped_open]').fadeIn(128)
+      fetch(`/save?url=${encodeURIComponent(url)}`, { headers: ajaxHeaders() })
+        .then(res => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+        .then(slug => {
+          const openLink = N.s('explore_clipped_open')
+          if (openLink) {
+            openLink.setAttribute('href', `/recipes/${slug}`)
+            show(openLink)
+          }
+          hide(clipBtn)
 
           if (typeof window.heap !== 'undefined') {
-            window.heap.track('Clips Recipe', { URL: u })
+            window.heap.track('Clips Recipe', { URL: url })
           }
 
           setTimeout(() => {
-            $('[data-behavior~=modal_overlay]').fadeOut(256)
-            $('[data-behavior~=explore_preview_modal]').fadeOut(256, () => {
-              t.text('Clip')
-              t.attr('class', 'btn btn--primary bg-blue')
-              t.hide(0)
-            })
+            hide(N.s('modal_overlay'))
+            hide(N.s('explore_preview_modal'))
+            clipBtn.textContent = 'Clip'
+            clipBtn.className = 'btn btn--primary bg-blue'
+            hide(clipBtn)
           }, 1024)
         })
-        .fail(() => {
-          t.text('Clip')
-          t.attr('class', 'btn btn--primary bg-blue')
+        .catch(() => {
+          clipBtn.textContent = 'Clip'
+          clipBtn.className = 'btn btn--primary bg-blue'
         })
     }
-  )
+  })
+
+  ;['input', 'keypress'].forEach(evt => {
+    document.addEventListener(evt, e => {
+      if (e.target instanceof Element && e.target.matches('[data-behavior~=explore_search_field]')) {
+        debouncedSearch()
+      }
+    })
+  })
+
+  document.addEventListener('change', e => {
+    if (e.target instanceof Element && e.target.matches('[data-behavior~=explore_search_field]')) {
+      debouncedAnalytics()
+    }
+  })
+}
+
+bindExploreListeners()
+
+document.addEventListener('turbo:load', () => {
+  if (!getBar()) return
+  if (typeof window.urlParams !== 'undefined' && Object.keys(window.urlParams).length > 0) {
+    const field = window.N.s('explore_search_field')
+    const initialQuery = String(window.urlParams.q || '').trim()
+    if (initialQuery && field) field.value = initialQuery
+    activateSrc(window.urlParams.src || DEFAULT_SRC)
+    if (initialQuery) setTimeout(searchActions, 1)
+  } else {
+    activateSrc(DEFAULT_SRC)
+  }
 })

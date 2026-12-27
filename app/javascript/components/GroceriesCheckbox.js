@@ -28,21 +28,27 @@ class GroceriesCheckbox extends Component {
     const data = JSON.stringify({
       grocery: { completed_at: completedAt }
     })
-    $.ajax({
-      url: `/groceries/${this.props.id}`,
+    fetch(`/groceries/${this.props.id}`, {
       method: 'PATCH',
-      contentType: 'application/json',
-      data
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': window.N?.csrfToken?.() || '',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: data
     })
   }
 
   handleDelete(e) {
     e.preventDefault()
-    $.ajax({
-      url: `/groceries/${this.props.id}`,
-      method: 'DELETE'
-    }).done(() => {
-      this.setState({ deleted: true })
+    fetch(`/groceries/${this.props.id}`, {
+      method: 'DELETE',
+      headers: {
+        'X-CSRF-Token': window.N?.csrfToken?.() || '',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    }).then(res => {
+      if (res.ok) this.setState({ deleted: true })
     })
   }
 

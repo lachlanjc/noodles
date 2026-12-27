@@ -274,7 +274,7 @@ const RecipeList = ({
           {createFromSearch && (
             <Button
               color="blue"
-              href={`/recipes/new?${$.param({ title: search })}`}
+              href={`/recipes/new?${new URLSearchParams({ title: search }).toString()}`}
               children="New recipe with this title"
             />
           )}

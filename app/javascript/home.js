@@ -1,9 +1,9 @@
-import $ from 'jquery'
 import { initModals } from './modals'
 
-window.$ = window.jQuery = $
-initModals($)
+initModals()
 
-$(document).ready(() => {
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => window.totalModalize())
+} else {
   window.totalModalize()
-})
+}

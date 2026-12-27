@@ -1,77 +1,46 @@
-import $ from 'jquery'
-import Rails from '@rails/ujs'
 import * as Turbo from '@hotwired/turbo'
 
 import { initModals } from './modals'
-import { initGlobal } from './global'
+import { ajaxHeaders, csrfToken, hide, initGlobal, show } from './global'
 import { initPasskeys } from './passkeys'
 
-window.$ = window.jQuery = $
-window.Rails = Rails
 window.Turbo = Turbo
 Turbo.setFormMode('off')
 
-Rails.start()
-
-$.ajaxPrefilter((options, _originalOptions, xhr) => {
-  if (!options.crossDomain) {
-    const token = $('meta[name="csrf-token"]').attr('content')
-    if (token) xhr.setRequestHeader('X-CSRF-Token', token)
-  }
-})
-
-initModals($)
-const N = initGlobal($)
+initModals()
+const N = initGlobal()
 initPasskeys()
 
-N.toggleMenu = m => {
-  const content = $(m).find('[data-behavior~=menu_content]')
-  const isOpen = $(m).attr('aria-expanded') === 'true'
-  if (isOpen) {
-    content.stop(true, true).slideUp(50)
-  } else {
-    content.stop(true, true).show()
-  }
-  $(m).attr('aria-expanded', !isOpen)
+const submitRemoteForm = form =>
+  fetch(form.action, {
+    method: (form.getAttribute('method') || 'POST').toUpperCase(),
+    headers: ajaxHeaders(),
+    body: new FormData(form)
+  })
+
+N.toggleMenu = menu => {
+  if (!menu) return
+  const content = menu.querySelector('[data-behavior~=menu_content]')
+  const isOpen = menu.getAttribute('aria-expanded') === 'true'
+  if (content) content.style.display = isOpen ? 'none' : 'block'
+  menu.setAttribute('aria-expanded', String(!isOpen))
 }
 
 N.addGroceries = el => {
-  const t = $(el).text().trim()
-  const p =
-    "class='add-grocery sans tooltipped tooltipped--n' aria-label='Add to your grocery list'"
-  if (!N.exists($(el).find(N.s('add_grocery')))) {
-    $(el)
-      .append(`<div data-behavior='add_grocery' ${p} data-value='${t}'></div>`)
-      .find('[data-behavior~=add_grocery]')
-  }
+  if (!el || el.querySelector('[data-behavior~=add_grocery]')) return
+  const div = document.createElement('div')
+  div.setAttribute('data-behavior', 'add_grocery')
+  div.className = 'add-grocery sans tooltipped tooltipped--n'
+  div.setAttribute('aria-label', 'Add to your grocery list')
+  div.setAttribute('data-value', el.textContent.trim())
+  el.appendChild(div)
 }
 
-N.getFontSize = () => Number($('html').css('font-size').replace('px', ''))
+N.getFontSize = () => Number(getComputedStyle(document.documentElement).fontSize.replace('px', ''))
 
-N.changeFontSize = a => {
-  $('html').css('font-size', N.getFontSize() + a)
+N.changeFontSize = delta => {
+  document.documentElement.style.fontSize = `${N.getFontSize() + delta}px`
 }
-
-function clipboardReset(t) {
-  t.text('Copied!')
-  setTimeout(() => t.text('Copy'), 1500)
-}
-
-// Bind delegated document listeners once so Turbo navigation never stacks handlers
-$(document).on('click', e => {
-  const o = $(N.openMenuSelector)
-  const c = $(e.target).closest('[data-behavior~=menu_toggle]')
-  if (o.length > 0 || c.length > 0) {
-    N.toggleMenu(o.length > 0 ? o : c)
-  }
-})
-
-$(document).on('keydown', e => {
-  // Close popover menus on esc
-  if (e.keyCode === 27 && $(N.openMenuSelector).length > 0) {
-    N.toggleMenu($(N.openMenuSelector))
-  }
-})
 
 function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
@@ -94,115 +63,291 @@ function copyText(text) {
   })
 }
 
-$(document).on('click', '[data-behavior~=copy]', function onCopyClick(e) {
-  e.preventDefault()
-  const trigger = $(this)
-  const text = trigger.attr('data-clipboard-text')
-  if (!text) return
-  copyText(text).then(() => clipboardReset(trigger))
-})
+function submitMethodLink(link) {
+  const method = (link.getAttribute('data-method') || 'POST').toLowerCase()
+  const form = document.createElement('form')
+  form.method = 'POST'
+  form.action = link.getAttribute('href')
+  form.style.display = 'none'
 
-$(document).on('click', '[data-behavior~=flash]', function onFlashClick() {
-  $(this).fadeOut('fast')
-})
+  const methodInput = document.createElement('input')
+  methodInput.type = 'hidden'
+  methodInput.name = '_method'
+  methodInput.value = method
+  form.appendChild(methodInput)
 
-$(document).on('keydown', 'action, [data-behavior~=r_fav]', function onKeyTrigger(e) {
-  if (e.keyCode === 32 || e.keyCode === 13) {
-    $(this).click()
+  const token = csrfToken()
+  if (token) {
+    const csrfInput = document.createElement('input')
+    csrfInput.type = 'hidden'
+    csrfInput.name = 'authenticity_token'
+    csrfInput.value = token
+    form.appendChild(csrfInput)
   }
-})
 
-$(document).on(
-  'ajax:success',
-  '[data-behavior~=inline_signup_form]',
-  function onSignupSuccess() {
-    const t = $(this)
-    const b = $('[data-behavior~=inline_signup_btn]')
-    if (b.length) {
-      b.blur()
-      b.hide()
-      b.parent().append('<p class="blue b">Signed up! Thanks 😊</p>')
+  document.body.appendChild(form)
+  form.submit()
+}
+
+// Lightweight delegated handlers (replaces jQuery + @rails/ujs)
+document.addEventListener('click', e => {
+  const target = e.target
+  if (!(target instanceof Element)) return
+
+  // data-confirm on links and buttons
+  const confirmEl = target.closest('[data-confirm]')
+  if (confirmEl && !window.confirm(confirmEl.getAttribute('data-confirm'))) {
+    e.preventDefault()
+    e.stopPropagation()
+    return
+  }
+
+  // data-method="delete" links
+  const methodLink = target.closest('a[data-method]')
+  if (methodLink) {
+    e.preventDefault()
+    submitMethodLink(methodLink)
+    return
+  }
+
+  // Popover menus
+  const openMenu = document.querySelector(N.openMenuSelector)
+  const toggle = target.closest('[data-behavior~=menu_toggle]')
+  if (openMenu || toggle) {
+    N.toggleMenu(openMenu || toggle)
+  }
+
+  const copyTrigger = target.closest('[data-behavior~=copy]')
+  if (copyTrigger) {
+    e.preventDefault()
+    const text = copyTrigger.getAttribute('data-clipboard-text')
+    if (!text) return
+    copyText(text).then(() => {
+      copyTrigger.textContent = 'Copied!'
+      setTimeout(() => {
+        copyTrigger.textContent = 'Copy'
+      }, 1500)
+    })
+    return
+  }
+
+  const flash = target.closest('[data-behavior~=flash]')
+  if (flash) {
+    hide(flash)
+    return
+  }
+
+  if (target.closest('[data-behavior~=print]')) {
+    window.print()
+    return
+  }
+
+  const addGrocery = target.closest('[data-behavior~=add_grocery]')
+  if (addGrocery) {
+    fetch('/groceries', {
+      method: 'POST',
+      headers: ajaxHeaders({ 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }),
+      body: new URLSearchParams({ 'grocery[name]': addGrocery.dataset.value || '' })
+    }).then(res => {
+      if (res.ok) {
+        addGrocery.classList.add('add-grocery--done')
+        addGrocery.setAttribute('aria-label', 'Added!')
+      }
+    })
+    return
+  }
+
+  const suggestion = target.closest('[data-behavior~=grocery_suggestion]')
+  if (suggestion && typeof N.updateGroceryName === 'function') {
+    N.updateGroceryName(suggestion.textContent, false)
+    return
+  }
+
+  if (target.matches('[data-behavior~=autoselect]')) {
+    target.selectionStart = 0
+    target.selectionEnd = 999
+    return
+  }
+
+  if (target.closest('[data-behavior~=photo_button]')) {
+    N.s('photo_field')?.click()
+    return
+  }
+
+  const removePhoto = target.closest('[data-behavior~=remove_current_photo]')
+  if (removePhoto) {
+    const desc = removePhoto.querySelector('[data-behavior~=description]')
+    const preview = N.s('editor_photo_preview')
+    if (desc) desc.textContent = 'Removing photo...'
+    if (preview) {
+      preview.style.filter = 'blur(1px) grayscale(1)'
+      preview.style.webkitFilter = 'blur(1px) grayscale(1)'
     }
-    t.closest('.modal').find('[data-behavior~=modal_close]').click()
-    const u = window.location.pathname
-    const r = u.includes('explore')
-      ? () => location.reload()
-      : () => {
-          window.location = '/recipes'
-        }
-    setTimeout(r, 600)
+    const field = N.s('photo_field')
+    if (field) field.value = ''
+    fetch(removePhoto.dataset.href, { headers: ajaxHeaders() }).then(() => {
+      if (desc) desc.textContent = 'Removed!'
+      hide(N.s('editor_photo_cont'))
+      if (preview) preview.removeAttribute('style')
+      hide(removePhoto)
+    })
+    hide(N.s('recipe_errors'))
+    return
   }
-)
 
-$(document).on('ajax:error', '[data-behavior~=inline_signup_form]', function onSignupError() {
-  $(this).toggleClass('busy busy--large mx-auto bg-darken-1 border rounded pvm mt2 tc')
-  $('[data-behavior~=inline_signup_error]').toggleClass('dn')
+  if (target.closest('[data-behavior~=font_dec]')) {
+    N.changeFontSize(-2)
+    return
+  }
+
+  if (target.closest('[data-behavior~=font_inc]')) {
+    N.changeFontSize(2)
+    return
+  }
+
+  const checklistItem = target.closest('[data-behavior~=checklist_item]')
+  if (checklistItem) {
+    checklistItem.classList.toggle('checked')
+    return
+  }
+
+  if (target.closest('[data-behavior~=embed_trigger]')) {
+    const embed = document.getElementById('embed')
+    if (embed && !embed.dataset.previewLoaded) {
+      embed.dataset.previewLoaded = 'true'
+      const copyBtn = embed.querySelector('[data-behavior~=copy]')
+      if (copyBtn) {
+        embed.insertAdjacentHTML('beforeend', copyBtn.dataset.clipboardText || '')
+      }
+      embed.querySelectorAll('.section-header').forEach(show)
+    }
+    return
+  }
+
+  if (target.closest('[data-behavior~=recipe_add_colls]')) {
+    hide(N.s('recipe_add_colls'))
+    N.all('recipe_colls_inactive').forEach(show)
+    return
+  }
+
+  if (target.closest('.stripe-button-el')) {
+    N.track('clicks-subscribe', {})
+  }
 })
 
-$(document).on('click', '[data-behavior~=print]', () => {
-  window.print()
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const openMenu = document.querySelector(N.openMenuSelector)
+    if (openMenu) N.toggleMenu(openMenu)
+    return
+  }
+
+  if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof Element) {
+    const trigger = e.target.closest('action, [data-behavior~=r_fav]')
+    if (trigger && trigger === e.target) trigger.click()
+  }
 })
 
-$(document).on('click', '[data-behavior~=add_grocery]', function onAddGrocery() {
-  const t = $(this)
-  $.post('/groceries', { grocery: { name: t.data('value') } }, () => {
-    t.addClass('add-grocery--done')
-    t.attr('aria-label', 'Added!')
-  })
+document.addEventListener('change', e => {
+  const target = e.target
+  if (!(target instanceof Element)) return
+
+  if (target.matches('[data-behavior~=r_fav_trigger], [data-behavior~=cook_photo_field]')) {
+    target.form?.submit()
+    return
+  }
+
+  if (target.matches('[data-behavior~=recipe_colls_check]')) {
+    if (window.location.pathname.includes('/edit')) {
+      const form = N.s('recipe_colls_form')
+      if (form) submitRemoteForm(form)
+    } else {
+      show(N.s('recipe_colls_submit'))
+    }
+    return
+  }
+
+  if (target.matches('[data-behavior~=photo_field]')) {
+    const desc = N.s('photo_button')?.querySelector('[data-behavior~=description]')
+    const match = target.value.match(/[^/\\]+$/)
+    if (desc && match) desc.textContent = match[0]
+    hide(N.s('recipe_errors'))
+    const file = target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.addEventListener('load', () => {
+        const photo = N.s('editor_photo')
+        const preview = N.s('editor_photo_preview')
+        if (photo) photo.style.height = '64px'
+        if (preview) preview.src = reader.result
+        show(N.s('editor_photo_cont'))
+      })
+      reader.readAsDataURL(file)
+    }
+  }
 })
 
-$(document).on('click', '[data-behavior~=grocery_suggestion]', function onGrocerySuggestion() {
-  N.updateGroceryName($(this).text(), false)
+document.addEventListener('submit', e => {
+  const form = e.target
+  if (!(form instanceof HTMLFormElement)) return
+
+  if (form.matches('[data-behavior~=clip_form]')) {
+    N.track('clips-recipe', { URL: N.s('clip_url')?.value })
+    return
+  }
+
+  if (form.matches('[data-behavior~=recipe_colls_form]')) {
+    e.preventDefault()
+    submitRemoteForm(form)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        hide(N.s('recipe_colls_submit'))
+      })
+      .catch(err => {
+        const submit = form.querySelector('input[type=submit]')
+        if (submit) submit.value = '!!!!'
+        console.error(err)
+      })
+    return
+  }
+
+  if (form.matches('[data-behavior~=inline_signup_form]')) {
+    e.preventDefault()
+    form.innerHTML = ''
+    form.classList.add('busy', 'busy--large', 'mx-auto')
+    form.querySelectorAll('[data-behavior~=hide_on_inline_submit]').forEach(hide)
+    submitRemoteForm(form)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const btn = N.s('inline_signup_btn')
+        if (btn) {
+          btn.blur()
+          hide(btn)
+          btn.parentElement?.insertAdjacentHTML(
+            'beforeend',
+            '<p class="blue b">Signed up! Thanks 😊</p>'
+          )
+        }
+        form.closest('.modal')?.querySelector('[data-behavior~=modal_close]')?.click()
+        setTimeout(() => {
+          if (window.location.pathname.includes('explore')) {
+            location.reload()
+          } else {
+            window.location = '/recipes'
+          }
+        }, 600)
+      })
+      .catch(() => {
+        form.classList.toggle('busy')
+        form.classList.toggle('busy--large')
+        form.classList.toggle('mx-auto')
+        form.classList.add('bg-darken-1', 'border', 'rounded', 'pvm', 'mt2', 'tc')
+        N.s('inline_signup_error')?.classList.toggle('dn')
+      })
+  }
 })
 
-$(document).on('click', '[data-behavior~=autoselect]', e => {
-  const t = e.target
-  t.selectionStart = 0
-  t.selectionEnd = 999
-})
-
-$(document).on('click', '[data-behavior~=photo_button]', () => {
-  const field = $('[data-behavior~=photo_field]')[0]
-  if (field) field.click()
-})
-
-$(document).on('click', '[data-behavior~=remove_current_photo]', function onRemovePhoto() {
-  const t = $(this)
-  const d = t.find('[data-behavior~=description]')
-  const p = N.s('editor_photo_preview')
-  d.text('Removing photo...')
-  const v = 'blur(1px) grayscale(1)'
-  p.css({ filter: v, '-webkit-filter': v })
-  $('[data-behavior~=photo_field]').val(null)
-  $.get($(this).data('href'), () => {
-    d.text('Removed!')
-    N.s('editor_photo_cont').hide(256, () => p.attr('style', ''))
-    t.hide('slow')
-  })
-  N.s('recipe_errors').hide(256)
-})
-
-$(document).on('click', '[data-behavior~=font_dec]', () => {
-  N.changeFontSize(-2)
-})
-
-$(document).on('click', '[data-behavior~=font_inc]', () => {
-  N.changeFontSize(2)
-})
-
-$(document).on('click', '[data-behavior~=checklist_item]', function onChecklistClick() {
-  $(this).toggleClass('checked')
-})
-
-$(document).on('submit', '[data-behavior~=clip_form]', () => {
-  N.track('clips-recipe', { URL: N.s('clip_url').val() })
-})
-
-$(document).on('click', '.stripe-button-el', () => {
-  N.track('clicks-subscribe', {})
-})
-
-$(document).on('turbo:load', () => {
+document.addEventListener('turbo:load', () => {
   // Keep permanent navbar active tab in sync across Turbo visits
   const path = window.location.pathname
   document.querySelectorAll('#app-nav .nav__tab').forEach(tab => {
@@ -210,127 +355,59 @@ $(document).on('turbo:load', () => {
     const active = href && (path === href || path.startsWith(`${href}/`))
     tab.setAttribute('aria-current', active ? 'true' : 'false')
   })
-  N.user = $('body').data('user')
+
+  const rawUser = document.body.dataset.user
+  N.user = rawUser && rawUser !== 'anon' ? Number(rawUser) : rawUser
   N.signed_in = typeof N.user === 'number' && !Number.isNaN(N.user)
   N.anonymous = !N.signed_in
+  N.object_user = Number(N.s('object')?.dataset.user)
   N.my_object = (N.signed_in && N.user === N.object_user) || false
 
-  N.s('flash').delay(5).fadeOut('fast')
+  const flash = N.s('flash')
+  if (flash) setTimeout(() => hide(flash), 5)
 
   window.totalModalize()
 
-  $('[data-behavior~=inline_signup_form]').on(
-    'ajax:beforeSend',
-    function onInlineSignupBeforeSend() {
-      const t = $(this)
-      t.html(null)
-      t.toggleClass('busy busy--large mx-auto')
-      t.find('[data-behavior~=hide_on_inline_submit]').hide()
-    }
-  )
-
-  $('[data-behavior~=r_fav_trigger]').on('change', function onFavChange() {
-    $(this)[0].form.submit()
-  })
-
-  // Add preview to embed modal, but only on the first open per page visit
-  $(document)
-    .off('click.embed_trigger')
-    .one('click.embed_trigger', '[data-behavior~=embed_trigger]', () => {
-      $('#embed').append($('#embed [data-behavior~=copy]').data('clipboard-text'))
-      $('.section-header').show(0)
-    })
-
   if (N.signed_in) {
-    for (const li of N.s('recipe_ingredients').find('li').toArray()) {
-      N.addGroceries(li)
-    }
+    N.s('recipe_ingredients')?.querySelectorAll('li').forEach(N.addGroceries)
   }
 
   const pn = window.location.pathname
-  $(document).off('.recipe_colls')
-  if (N.theres('recipe_colls_container') && pn.includes('/recipes/')) {
-    if (N.s('recipe_colls_container').data('user') === N.user) {
-      $.get(`${pn.replace('/edit', '')}/collections`, html => {
-        N.s('recipe_colls_container').html(html)
-        N.s('recipe_colls_inactive').hide(0)
-        $(document).off('.recipe_colls')
-        if (pn.includes('/edit')) {
-          N.s('recipe_colls_submit').remove()
-          N.s('recipe_add_colls').hide()
-          N.s('recipe_colls_inactive').show()
-          $(document).on('change.recipe_colls', '[data-behavior~=recipe_colls_check]', () => {
-            const form = N.s('recipe_colls_form')[0]
-            if (form) Rails.fire(form, 'submit')
-          })
-        }
-        $(document).on('click.recipe_colls', '[data-behavior~=recipe_add_colls]', () => {
-          N.s('recipe_add_colls').fadeOut('fast')
-          N.s('recipe_colls_inactive').fadeIn('fast')
-        })
-        $(document).on('change.recipe_colls', '[data-behavior~=recipe_colls_check]', () => {
-          N.s('recipe_colls_submit').fadeIn('fast')
-        })
-        $(document).on(
-          'ajax:error.recipe_colls',
-          '[data-behavior~=recipe_colls_form]',
-          (one, two) => {
-            N.s('recipe_colls_form').find('input[type=submit]').text('!!!!')
-            console.error(one, two)
+  const collsContainer = N.s('recipe_colls_container')
+  if (collsContainer && pn.includes('/recipes/')) {
+    if (Number(collsContainer.dataset.user) === N.user) {
+      fetch(`${pn.replace('/edit', '')}/collections`, { headers: ajaxHeaders() })
+        .then(res => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+        .then(html => {
+          collsContainer.innerHTML = html
+          N.all('recipe_colls_inactive').forEach(hide)
+          if (pn.includes('/edit')) {
+            N.s('recipe_colls_submit')?.remove()
+            hide(N.s('recipe_add_colls'))
+            N.all('recipe_colls_inactive').forEach(show)
           }
-        )
-        $(document).on(
-          'ajax:success.recipe_colls',
-          '[data-behavior~=recipe_colls_form]',
-          () => {
-            N.s('recipe_colls_submit').fadeOut('fast')
-          }
-        )
-      })
+        })
+        .catch(err => console.error(err))
     }
   }
 
-  // Switch .dn for inline style (prevents flash on load)
-  N.s('rehide').hide().removeClass('dn')
-
-  // Show when in various user states - conditionally fill in cached pages
-  if (N.anonymous) N.s('show_if_anonymous').removeClass('dn')
-  if (N.signed_in) N.s('show_if_signed_in').removeClass('dn')
-  if (!N.signed_in) N.s('show_unless_mine').removeClass('dn')
-  if (N.my_object) N.s('show_if_my_object').removeClass('dn')
-
-  if (N.theres('autoselect')) {
-    N.s('autoselect').focus().select()
-  }
-
-  $('[data-behavior~=photo_field]').on('change', function onPhotoChange() {
-    const d = N.s('photo_button').find('[data-behavior~=description]')
-    const match = this.value.match(/[^/\\]+$/)
-    if (match) d.text(match[0])
-    N.s('recipe_errors').hide(256)
-    const fileInput = document.querySelector('[data-behavior~=photo_field]')
-    const f = fileInput && fileInput.files && fileInput.files[0]
-    if (f) {
-      const r = new FileReader()
-      r.addEventListener(
-        'load',
-        () => {
-          $('[data-behavior~=editor_photo]').animate({ height: 64 }, 150, () => {
-            $('[data-behavior~=editor_photo_preview]').attr('src', r.result)
-            $('[data-behavior~=editor_photo_cont]').show()
-          })
-        },
-        false
-      )
-      r.readAsDataURL(f)
-    }
+  N.all('rehide').forEach(el => {
+    hide(el)
+    el.classList.remove('dn')
   })
+
+  if (N.anonymous) N.all('show_if_anonymous').forEach(el => el.classList.remove('dn'))
+  if (N.signed_in) N.all('show_if_signed_in').forEach(el => el.classList.remove('dn'))
+  if (!N.signed_in) N.all('show_unless_mine').forEach(el => el.classList.remove('dn'))
+  if (N.my_object) N.all('show_if_my_object').forEach(el => el.classList.remove('dn'))
+
+  const autoselect = N.s('autoselect')
+  if (autoselect) {
+    autoselect.focus()
+    autoselect.select?.()
+  }
 
   if (N.theres('font_dec')) {
-    $('html').css('font-size', 16)
+    document.documentElement.style.fontSize = '16px'
   }
-
-  $('[data-behavior~=cook_photo_field]').on('change', function onCookPhotoChange() {
-    $(this)[0].form.submit()
-  })
 })
