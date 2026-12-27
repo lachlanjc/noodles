@@ -19,13 +19,19 @@ const mailto = items =>
 const Groceries = ({ groceries }) => (
   <div>
     <Document mw={6} className="mbn">
-      <a
-        href="/groceries/new"
-        className="green dn-p"
-        style={{ float: 'right', marginTop: 4 }}
-        aria-label="Add item"
+      <span
+        className="dn db-p f5 sans grey-3"
+        style={{ float: 'right', marginTop: 8 }}
       >
-        <Icon glyph="plus" />
+        {new Date().toLocaleDateString()}
+      </span>
+      <a
+        href="/groceries/past"
+        className="grey-3 dn-p"
+        style={{ float: 'right', marginTop: 4 }}
+        aria-label="View past items"
+      >
+        <Icon glyph="history" />
       </a>
       <SuperHeading className="f1-ns mvn-ns">Grocery list</SuperHeading>
       {_.isEmpty(groceries) ? (
@@ -45,15 +51,6 @@ const Groceries = ({ groceries }) => (
           Print
         </Button>
       </div>
-      <Spacer x={16} y={8} />
-      <div
-        className="dn dib-ns grey-4"
-        style={{ width: 0, height: 32, borderLeft: '1px solid currentColor' }}
-      />
-      <Spacer x={16} y={8} />
-      <Button color="grey-3" sm href="/groceries/past">
-        View past items
-      </Button>
     </footer>
   </div>
 )
