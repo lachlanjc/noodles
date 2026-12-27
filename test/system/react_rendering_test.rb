@@ -440,7 +440,7 @@ class ReactRenderingTest < ApplicationSystemTestCase
     users(:one).api_tokens.where(name: ['Existing CLI', 'Raycast']).destroy_all
   end
 
-  test 'recipe list grouping menu, collapsible headings, counts, persistence, and share page hiding' do
+  test 'recipe list defaults to grid view, supports toggling, grouping, persistence, and hides grouping on share pages' do
     extra = Recipe.create!(
       title: 'Zesty Pasta',
       description: 'Quick pasta.',
@@ -461,14 +461,23 @@ class ReactRenderingTest < ApplicationSystemTestCase
     )
     sign_in users(:one)
     visit recipes_path
-    execute_script("window.localStorage.removeItem('noodles:recipeListGroupBy')")
+    execute_script("window.localStorage.removeItem('noodles:recipeListGroupBy'); window.localStorage.removeItem('noodles:recipeListView')")
     visit recipes_path
 
-    # Default group is Source; check that domain heading strips www. and renders favicon.
+    # Defaults to grid view with Source grouping
+    assert_selector 'ul.recipe-grid li.recipe-card[data-recipe-id]', text: 'Zesty Pasta'
     assert_selector 'ul.recipe-list button.recipe-group__trigger', text: 'bonappetit.com'
     assert_selector 'ul.recipe-list button.recipe-group__trigger img[src*="google.com/s2/favicons?domain=bonappetit.com"]'
 
-    # Author search works
+    # Toggle to list view and back to grid view
+    find('button[aria-label="List view"]').click
+    assert_equal 'list', evaluate_script("window.localStorage.getItem('noodles:recipeListView')")
+    assert_no_selector 'ul.recipe-grid'
+    find('button[aria-label="Grid view"]').click
+    assert_equal 'grid', evaluate_script("window.localStorage.getItem('noodles:recipeListView')")
+    assert_selector 'ul.recipe-grid li.recipe-card'
+
+    # Author search auto-expands matching groups
     search_input = find('input[inputmode="search"]')
     search_input.set('Samin Nosrat')
     assert_text 'Zesty Pasta'
@@ -495,9 +504,10 @@ class ReactRenderingTest < ApplicationSystemTestCase
     visit recipes_path
     assert_selector 'ul.recipe-list button.recipe-group__trigger', text: 'Samin Nosrat'
 
-    # Hidden on public collection share pages
+    # Hidden on public collection share pages (which also default to grid view)
     sign_out users(:one)
     visit coll_share_path(collections(:one).shared_id)
+    assert_selector 'ul.recipe-grid li.recipe-card'
     assert_no_selector 'action[aria-label="Group by"]'
     assert_no_selector 'ul.recipe-list button.recipe-group__trigger'
   ensure

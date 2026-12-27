@@ -1,19 +1,9 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { readSession, writeSession } from '../storage'
 
-const LAST_COLLECTION_KEY = 'noodles:lastTransitionCollectionId'
-
-export const getLastTransitionCollectionId = () => readSession(LAST_COLLECTION_KEY)
-export const setLastTransitionCollectionId = id => writeSession(LAST_COLLECTION_KEY, String(id))
+export const LAST_COLLECTION_KEY = 'noodles:lastTransitionCollectionId'
 
 export const applyCollectionViewTransition = card => {
-  document
-    .querySelectorAll('.coll-card [style*="view-transition-name"]')
-    .forEach(el => {
-      el.style.viewTransitionName = ''
-    })
-  if (!card) return
   const photoEl = card.querySelector('.coll-card__media')
   const titleEl = card.querySelector('.coll-card__title')
   if (photoEl) photoEl.style.viewTransitionName = 'collection-photo'
