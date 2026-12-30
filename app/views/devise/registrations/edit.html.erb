@@ -45,6 +45,35 @@
 
       <%= f.submit t('general.update'), class: 'btn bg-blue mtm' %>
     <% end %>
+
+    <%= section_header 'Import recipes', 2, class: 'mtl mbs grey-2 f3' %>
+    <p class="grey-3 f5 mtn mbm">
+      Bring in your existing recipe library. More importers coming soon.
+    </p>
+    <% BulkImports::Registry.all.each do |importer| %>
+      <%= form_with url: bulk_imports_path(importer: importer.key),
+                    method: :post,
+                    multipart: true,
+                    local: true,
+                    html: { class: 'mbs', data: { bulk_import_form: importer.key } } do %>
+        <input
+          type="file"
+          name="files[]"
+          multiple
+          accept="<%= importer.accept_attribute %>"
+          class="dn"
+          data-bulk-import-input="<%= importer.key %>"
+        >
+        <button
+          type="button"
+          class="btn btn-sm bg-grey-3 flex-i fac"
+          data-bulk-import-trigger="<%= importer.key %>"
+        >
+          <%= importer.button_label %>
+        </button>
+        <p class="red f5 mts mbn dn" role="alert" data-bulk-import-error></p>
+      <% end %>
+    <% end %>
   </div>
   <div>
     <%= section_header 'Passkeys', 2, class: 'mtn mbs grey-2 f3' %>

@@ -28,6 +28,7 @@ gem 'puma', '~> 7.2'
 gem 'rails', '~> 8.1.4.1'
 gem 'rake'
 gem 'redcarpet', '~> 3.6'
+gem 'rubyzip', '~> 3.0'
 gem 'safely_block'
 
 group :development do

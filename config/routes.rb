@@ -63,6 +63,7 @@ Rails.application.routes.draw do
     delete 'goodbye', to: 'devise/registrations#destroy', as: :destroy_user
 
     get 'my/settings', to: 'devise/registrations#edit',   as: :settings
+    post 'my/imports/:importer', to: 'bulk_imports#create', as: :bulk_imports
 
     get 'forgot_password', to: 'devise/passwords#new',    as: :forgot_password
     get 'change_password', to: 'devise/passwords#edit',   as: :change_password

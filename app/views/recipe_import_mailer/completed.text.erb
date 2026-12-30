@@ -1,0 +1,24 @@
+Hi <%= @user.first_name.presence || 'there' %>,
+
+<% if @result.imported_count.positive? %>
+Your <%= @result.importer_label %> import finished—<%= pluralize(@result.imported_count, 'recipe') %> <%= @result.imported_count == 1 ? 'is' : 'are' %> now in your Noodles library.
+<% else %>
+Your <%= @result.importer_label %> import finished, but no recipes could be imported from the file you uploaded. Please double-check your export file and try again.
+<% end %>
+<% if @result.import_collection.present? %>
+
+They’ve been added to a new collection: <%= @result.import_collection.name %> (<%= collection_url(@result.import_collection) %>).
+<% end %>
+<% if @result.collections_created.any? %>
+
+<%= @result.import_collection.present? ? 'Also created' : 'Created' %> <%= pluralize(@result.collections_created.size, 'new collection') %>: <%= @result.collections_created.to_sentence %>.
+<% end %>
+<% if @result.failed_count.positive? %>
+
+<%= pluralize(@result.failed_count, 'item') %> could not be imported:
+<% @result.failed_items.each do |item| %>
+- <%= item[:title] %>: <%= item[:error] %>
+<% end %>
+<% end %>
+
+View your recipes on Noodles: <%= recipes_url %>

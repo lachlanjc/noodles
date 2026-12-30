@@ -430,6 +430,7 @@ DEPENDENCIES
   rails (~> 8.1.4.1)
   rake
   redcarpet (~> 3.6)
+  rubyzip (~> 3.0)
   safely_block
   selenium-webdriver (~> 4.24)
   web-console

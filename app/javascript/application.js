@@ -3,6 +3,7 @@ import * as Turbo from '@hotwired/turbo'
 import { initModals } from './modals'
 import { ajaxHeaders, csrfToken, hide, initGlobal, show } from './global'
 import { initPasskeys } from './passkeys'
+import { initBulkImports } from './bulk_imports'
 
 window.Turbo = Turbo
 Turbo.setFormMode('off')
@@ -10,6 +11,7 @@ Turbo.setFormMode('off')
 initModals()
 const N = initGlobal()
 initPasskeys()
+initBulkImports()
 
 const submitRemoteForm = form =>
   fetch(form.action, {
